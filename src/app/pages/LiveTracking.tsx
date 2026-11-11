@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { motion } from 'motion/react';
-import { MapPin, Bus, Navigation, Clock, Users, Radio, AlertTriangle, Bell, BellOff } from 'lucide-react';
+import { MapPin, Bus, Navigation, Clock, Users, Radio, AlertTriangle, Bell, BellOff, Armchair } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../components/ui/button';
 import { DemoScenarioPanel } from '../components/DemoScenarioPanel';
@@ -13,6 +13,7 @@ import {
   unlockArrivalSound,
 } from '../lib/arrivalNotify';
 import { apiDelete, apiGet, apiPost } from '../lib/api';
+import { isPortalBookingRole } from '../lib/booking';
 import { getSocket } from '../lib/socket';
 import type { ArrivalAlertEvent, ArrivalSubscription, BusStatusChangeEvent, TrackingBus } from '../lib/types';
 
@@ -79,8 +80,9 @@ function mergeBusUpdate(buses: TrackingBus[], update: Partial<TrackingBus> & { b
 export function LiveTracking() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { isAuthenticated, isStudent } = useAuth();
+  const { user, isAuthenticated, isStudent } = useAuth();
   const isAdminView = location.pathname.startsWith('/admin/tracking');
+  const canBookSeat = isPortalBookingRole(user?.role);
   const [buses, setBuses] = useState<TrackingBus[]>([]);
   const [selectedBus, setSelectedBus] = useState<TrackingBus | null>(null);
   const [alertStop, setAlertStop] = useState(ROUTE_3_STOPS[0]);
@@ -229,6 +231,21 @@ export function LiveTracking() {
     }
 
     toast.warning(arrivalPermissionNote(permission));
+  }
+
+  function handleBookSeat() {
+    if (!selectedBus) {
+      return;
+    }
+
+    const bookingTo = `/booking?busId=${encodeURIComponent(selectedBus.id)}`;
+
+    if (!isAuthenticated || !canBookSeat) {
+      navigate('/login', { state: { from: { pathname: bookingTo } } });
+      return;
+    }
+
+    navigate(bookingTo);
   }
 
   async function handleArrivalAlert() {
@@ -459,6 +476,17 @@ export function LiveTracking() {
                   />
                 </div>
               </div>
+
+              {!isAdminView && (
+                <Button
+                  type="button"
+                  onClick={handleBookSeat}
+                  className="mb-4 w-full bg-emerald-700 text-white hover:bg-emerald-800"
+                >
+                  <Armchair className="mr-2 h-4 w-4" />
+                  Book Seat
+                </Button>
+              )}
 
               {!isAdminView && (
                 <div className="mb-4">
