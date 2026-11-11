@@ -1,0 +1,85 @@
+import { useEffect } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, Polyline } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import type { TrackingBus } from '../lib/types';
+
+const DHAKA_CENTER: [number, number] = [23.82, 90.36];
+
+const busIcon = L.divIcon({
+  className: '',
+  html: '<div style="background:#2563eb;color:white;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3)">🚌</div>',
+  iconSize: [28, 28],
+  iconAnchor: [14, 14],
+});
+
+const selectedBusIcon = L.divIcon({
+  className: '',
+  html: '<div style="background:#059669;color:white;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:16px;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.35)">🚌</div>',
+  iconSize: [34, 34],
+  iconAnchor: [17, 17],
+});
+
+const delayedBusIcon = L.divIcon({
+  className: '',
+  html: '<div style="background:#d97706;color:white;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3)">🚌</div>',
+  iconSize: [28, 28],
+  iconAnchor: [14, 14],
+});
+
+interface TrackingMapProps {
+  buses: TrackingBus[];
+  selectedBusId: string;
+  routePath?: [number, number][];
+}
+
+function getMarkerIcon(bus: TrackingBus, isSelected: boolean) {
+  if (isSelected) {
+    return selectedBusIcon;
+  }
+
+  if (bus.status === 'delayed') {
+    return delayedBusIcon;
+  }
+
+  return busIcon;
+}
+
+export function TrackingMap({ buses, selectedBusId, routePath = [] }: TrackingMapProps) {
+  const busesWithCoords = buses.filter((bus) => bus.coordinates);
+
+  useEffect(() => {
+    // Leaflet needs an explicit size recalculation when mounted inside animated layouts.
+    window.dispatchEvent(new Event('resize'));
+  }, [busesWithCoords.length, selectedBusId]);
+
+  return (
+    <MapContainer center={DHAKA_CENTER} zoom={12} className="h-96 w-full" scrollWheelZoom>
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      />
+
+      {routePath.length > 1 && (
+        <Polyline positions={routePath} pathOptions={{ color: '#2563eb', weight: 4, opacity: 0.7 }} />
+      )}
+
+      {busesWithCoords.map((bus) => (
+        <Marker
+          key={bus.id}
+          position={[bus.coordinates!.lat, bus.coordinates!.lng]}
+          icon={getMarkerIcon(bus, bus.id === selectedBusId)}
+        >
+          <Popup>
+            <div className="text-sm">
+              <div className="font-semibold">{bus.id}</div>
+              <div>{bus.route}</div>
+              <div>{bus.currentLocation}</div>
+              <div className="capitalize">{bus.status}</div>
+            </div>
+          </Popup>
+        </Marker>
+      ))}
+    </MapContainer>
+  );
+}
