@@ -20,3 +20,11 @@ export function disconnectSocket() {
     socket = null;
   }
 }
+
+export function joinTrip(tripId: string) {
+  getSocket().emit('joinTrip', { tripId });
+}
+
+export function leaveTrip(tripId: string) {
+  getSocket().emit('leaveTrip', { tripId });
+}

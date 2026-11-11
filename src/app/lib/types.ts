@@ -88,3 +88,99 @@ export interface AssistantAskResponse {
   intent: string;
   mode?: 'llm' | 'rules';
 }
+
+export type TripDirection = 'outbound' | 'return';
+
+export type TripStatus = 'scheduled' | 'boarding' | 'running' | 'completed' | 'cancelled';
+
+export type SeatState = 'free' | 'booked' | 'mine' | 'teacher_reserved';
+
+export type BookingStatus = 'booked' | 'boarded' | 'cancelled' | 'no_show';
+
+export type FineStatus = 'unpaid' | 'paid';
+
+export interface TripSummary {
+  id: string;
+  busId: string;
+  routeId: string;
+  routeLabel: string;
+  direction: TripDirection;
+  departureAt: string;
+  status: TripStatus;
+  totalSeats: number;
+  teacherSeatCount: number;
+  teacherSeatsReleased: boolean;
+  bookedCount?: number;
+  availableCount?: number;
+}
+
+export interface SeatCell {
+  seatNo: number;
+  state: SeatState;
+}
+
+export interface TripSeatsResponse {
+  tripId: string;
+  teacherSeatsReleased: boolean;
+  seats: SeatCell[];
+}
+
+export interface BookingTripSummary {
+  id: string;
+  busId: string;
+  routeId: string;
+  routeLabel: string;
+  direction: TripDirection;
+  departureAt: string;
+  status: TripStatus;
+}
+
+export interface SeatBookingRecord {
+  id: string;
+  tripId: string;
+  userId: string;
+  userName: string;
+  userRole: string;
+  seatNo: number;
+  status: BookingStatus;
+  createdAt: string;
+  updatedAt: string;
+  trip?: BookingTripSummary;
+}
+
+export interface FineRecord {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  tripId: string;
+  bookingId: string;
+  amount: number;
+  status: FineStatus;
+  reason: string;
+  createdAt: string;
+  updatedAt: string;
+  trip?: {
+    id: string;
+    busId: string;
+    routeLabel: string;
+    direction: TripDirection;
+    departureAt: string;
+  };
+}
+
+export interface MyFinesResponse {
+  fines: FineRecord[];
+  unpaidTotal: number;
+}
+
+export interface SeatsUpdatedEvent {
+  tripId: string;
+}
+
+export interface FineAddedEvent {
+  amount: number;
+  unpaidTotal: number;
+  fineId?: string;
+  tripId?: string;
+}

@@ -23,6 +23,11 @@ export const router = createBrowserRouter([
         lazy: lazyComponent(() => import('./pages/LiveTracking'), 'LiveTracking'),
       },
       { path: 'schedule', lazy: lazyComponent(() => import('./pages/Schedule'), 'Schedule') },
+      { path: 'booking', lazy: lazyComponent(() => import('./pages/Booking'), 'Booking') },
+      {
+        path: 'my-bookings',
+        lazy: lazyComponent(() => import('./pages/MyBookings'), 'MyBookings'),
+      },
       { path: 'contact', lazy: lazyComponent(() => import('./pages/Contact'), 'Contact') },
       { path: 'policy', lazy: lazyComponent(() => import('./pages/Policy'), 'Policy') },
       { path: 'drivers', lazy: lazyComponent(() => import('./pages/Drivers'), 'Drivers') },
