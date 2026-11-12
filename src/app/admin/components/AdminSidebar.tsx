@@ -14,6 +14,7 @@ import {
   CalendarClock,
   ClipboardCheck,
   Ticket,
+  Banknote,
 } from 'lucide-react';
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
@@ -28,6 +29,7 @@ const menuItems = [
   { name: 'Trips', path: '/admin/trips', icon: CalendarClock },
   { name: 'Boarding', path: '/admin/boarding', icon: ClipboardCheck },
   { name: 'Bookings', path: '/admin/bookings', icon: Ticket },
+  { name: 'Fines', path: '/admin/fines', icon: Banknote },
   { name: 'Live Tracking', path: '/admin/tracking', icon: MapPin },
   { name: 'Users', path: '/admin/users', icon: Users },
   { name: 'Analytics', path: '/admin/analytics', icon: BarChart3 },

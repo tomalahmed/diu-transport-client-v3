@@ -11,7 +11,7 @@ interface UserData {
   email: string;
   studentId: string;
   phone: string;
-  role: 'student' | 'driver' | 'admin';
+  role: 'student' | 'teacher' | 'driver' | 'admin';
   status: 'active' | 'inactive';
   registeredDate: string;
 }
@@ -29,7 +29,7 @@ const emptyForm = {
 export function Users() {
   const [users, setUsers] = useState<UserData[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterRole, setFilterRole] = useState<'all' | 'student' | 'driver' | 'admin'>('all');
+  const [filterRole, setFilterRole] = useState<'all' | 'student' | 'teacher' | 'driver' | 'admin'>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
@@ -149,6 +149,8 @@ export function Users() {
         return 'bg-purple-100 text-purple-700';
       case 'driver':
         return 'bg-blue-100 text-blue-700';
+      case 'teacher':
+        return 'bg-amber-100 text-amber-700';
       case 'student':
         return 'bg-green-100 text-green-700';
       default:
@@ -165,7 +167,7 @@ export function Users() {
       <div className="mb-8 flex items-center justify-between">
         <div>
           <h1 className="mb-2 text-3xl">User Management</h1>
-          <p className="text-gray-600">Manage students, drivers, and administrators</p>
+          <p className="text-gray-600">Manage students, teachers, drivers, and administrators</p>
         </div>
         <Button
           onClick={openAdd}
@@ -181,20 +183,24 @@ export function Users() {
 
       {!loading && !error && (
         <>
-          <div className="mb-8 grid gap-6 md:grid-cols-4">
+          <div className="mb-8 grid gap-6 md:grid-cols-5">
             <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
               <div className="mb-2 text-2xl">{users.length}</div>
               <div className="text-sm text-gray-600">Total Users</div>
             </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
               <div className="mb-2 text-2xl text-green-600">{users.filter((u) => u.role === 'student').length}</div>
               <div className="text-sm text-gray-600">Students</div>
             </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+              <div className="mb-2 text-2xl text-amber-600">{users.filter((u) => u.role === 'teacher').length}</div>
+              <div className="text-sm text-gray-600">Teachers</div>
+            </motion.div>
+            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
               <div className="mb-2 text-2xl text-blue-600">{users.filter((u) => u.role === 'driver').length}</div>
               <div className="text-sm text-gray-600">Drivers</div>
             </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
               <div className="mb-2 text-2xl text-purple-600">{users.filter((u) => u.role === 'admin').length}</div>
               <div className="text-sm text-gray-600">Admins</div>
             </motion.div>
@@ -219,6 +225,7 @@ export function Users() {
               >
                 <option value="all">All Roles</option>
                 <option value="student">Students</option>
+                <option value="teacher">Teachers</option>
                 <option value="driver">Drivers</option>
                 <option value="admin">Admins</option>
               </select>
@@ -349,6 +356,7 @@ export function Users() {
                     onChange={(e) => setForm({ ...form, role: e.target.value as UserData['role'] })}
                   >
                     <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
                     <option value="driver">Driver</option>
                     <option value="admin">Admin</option>
                   </select>
