@@ -222,6 +222,8 @@ export function Boarding() {
                     <tr>
                       <th className="px-6 py-4 text-left text-sm text-gray-600">Seat</th>
                       <th className="px-6 py-4 text-left text-sm text-gray-600">Passenger</th>
+                      <th className="px-6 py-4 text-left text-sm text-gray-600">ID</th>
+                      <th className="px-6 py-4 text-left text-sm text-gray-600">Email</th>
                       <th className="px-6 py-4 text-left text-sm text-gray-600">Role</th>
                       <th className="px-6 py-4 text-left text-sm text-gray-600">Status</th>
                       <th className="px-6 py-4 text-left text-sm text-gray-600">Action</th>
@@ -230,7 +232,7 @@ export function Boarding() {
                   <tbody className="divide-y divide-gray-200">
                     {bookings.length === 0 && (
                       <tr>
-                        <td colSpan={5} className="px-6 py-8 text-center text-sm text-gray-500">
+                        <td colSpan={7} className="px-6 py-8 text-center text-sm text-gray-500">
                           No bookings for this trip.
                         </td>
                       </tr>
@@ -239,6 +241,8 @@ export function Boarding() {
                       <tr key={booking.id} className="hover:bg-gray-50">
                         <td className="px-6 py-4 text-sm">{booking.seatNo}</td>
                         <td className="px-6 py-4 text-sm">{booking.userName}</td>
+                        <td className="px-6 py-4 text-sm">{booking.studentId || '—'}</td>
+                        <td className="px-6 py-4 text-sm">{booking.userEmail || '—'}</td>
                         <td className="px-6 py-4 text-sm capitalize">{booking.userRole}</td>
                         <td className="px-6 py-4">
                           <span

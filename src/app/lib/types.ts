@@ -140,6 +140,8 @@ export interface SeatBookingRecord {
   tripId: string;
   userId: string;
   userName: string;
+  userEmail?: string;
+  studentId?: string;
   userRole: string;
   seatNo: number;
   status: BookingStatus;

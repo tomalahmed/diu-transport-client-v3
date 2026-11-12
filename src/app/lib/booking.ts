@@ -1,6 +1,6 @@
 import type { BookingStatus, TripStatus } from './types';
 
-export const CANCEL_CUTOFF_MINUTES = 15;
+export const CANCEL_CUTOFF_MINUTES = 5;
 export const TEACHER_SEAT_RELEASE_MINUTES = 10;
 
 const BOOKABLE_TRIP_STATUSES = new Set<TripStatus>(['scheduled', 'boarding']);
