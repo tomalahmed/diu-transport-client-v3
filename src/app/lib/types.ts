@@ -184,3 +184,11 @@ export interface FineAddedEvent {
   fineId?: string;
   tripId?: string;
 }
+
+export interface TripStatusChangedEvent {
+  tripId: string;
+  busId: string;
+  direction: TripDirection;
+  status: TripStatus;
+  message: string;
+}

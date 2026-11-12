@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Button } from '../components/ui/button';
 import { DemoScenarioPanel } from '../components/DemoScenarioPanel';
 import { TrackingMap } from '../components/TrackingMap';
+import { TripStatusBanner } from '../components/TripStatusBanner';
 import { useAuth } from '../context/AuthContext';
 import {
   arrivalPermissionNote,
@@ -80,7 +81,7 @@ function mergeBusUpdate(buses: TrackingBus[], update: Partial<TrackingBus> & { b
 export function LiveTracking() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, isAuthenticated, isStudent } = useAuth();
+  const { user, isAuthenticated, isPortalUser } = useAuth();
   const isAdminView = location.pathname.startsWith('/admin/tracking');
   const canBookSeat = isPortalBookingRole(user?.role);
   const [buses, setBuses] = useState<TrackingBus[]>([]);
@@ -253,7 +254,7 @@ export function LiveTracking() {
       return;
     }
 
-    if (!isAuthenticated || !isStudent) {
+    if (!isAuthenticated || !isPortalUser) {
       navigate('/login', { state: { from: location } });
       return;
     }
@@ -318,6 +319,8 @@ export function LiveTracking() {
   return (
     <div className={isAdminView ? 'p-8' : 'min-h-screen py-16'}>
       <div className={isAdminView ? '' : 'container-page'}>
+        <TripStatusBanner className="mb-8" />
+
         <motion.div
           className="mb-12 text-center"
           initial={{ opacity: 0, y: 20 }}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Menu, X, MapPin, Route, Clock, Phone, Home, Shield, Users, ChevronDown, LogIn, LogOut } from 'lucide-react';
+import { Menu, X, MapPin, Route, Clock, Phone, Home, Shield, Users, ChevronDown, LogIn, LogOut, Armchair, Ticket } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Button } from './ui/button';
 import { useAuth } from '../context/AuthContext';
@@ -13,7 +13,7 @@ export function Navbar() {
   const [isExtraOpen, setIsExtraOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-  const { isAuthenticated, isStudent, user, logout } = useAuth();
+  const { isAuthenticated, isPortalUser, user, logout } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -27,7 +27,13 @@ export function Navbar() {
     { name: 'Home', href: '/', icon: Home },
     { name: 'Routes', href: '/routes', icon: Route },
     { name: 'Live Tracking', href: '/tracking', icon: MapPin },
-    { name: 'Schedule', href: '/schedule', icon: Clock }
+    { name: 'Schedule', href: '/schedule', icon: Clock },
+    ...(isPortalUser
+      ? [
+          { name: 'Booking', href: '/booking', icon: Armchair },
+          { name: 'My Bookings', href: '/my-bookings', icon: Ticket },
+        ]
+      : []),
   ];
 
   const extraLinks = [
@@ -50,8 +56,8 @@ export function Navbar() {
       transition={{ duration: 0.35 }}
     >
       <div className="container-page">
-        <div className="flex h-16 items-center justify-between">
-          <Link to="/" className="inline-flex items-center gap-3">
+        <div className="flex h-16 items-center justify-between gap-4">
+          <Link to="/" className="inline-flex shrink-0 items-center gap-3">
             <img src={logo} alt="DIU Transport Logo" className="h-9 w-9 rounded-lg object-contain bg-white p-1" />
             <div className="leading-tight">
               <p className={`text-base ${brandIsActive ? 'text-blue-700' : 'text-slate-900'}`}>DIU Transport</p>
@@ -59,12 +65,13 @@ export function Navbar() {
             </div>
           </Link>
 
-          <div className="hidden items-center gap-6 lg:flex">
+          <div className="hidden min-w-0 flex-1 items-center justify-end lg:flex">
+            <div className="flex min-w-0 max-w-full items-center gap-3 overflow-x-auto whitespace-nowrap [scrollbar-width:none] xl:gap-5 [&::-webkit-scrollbar]:hidden">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 to={link.href}
-                className={`inline-flex items-center gap-1 text-sm transition-colors ${
+                className={`inline-flex shrink-0 items-center gap-1 text-sm transition-colors ${
                   location.pathname === link.href
                     ? 'text-blue-700'
                     : 'text-slate-600 hover:text-blue-700'
@@ -74,7 +81,7 @@ export function Navbar() {
                 <span>{link.name}</span>
               </Link>
             ))}
-            <div className="group relative">
+            <div className="group relative shrink-0">
               <button
                 type="button"
                 className={`inline-flex items-center gap-1 text-sm transition-colors ${
@@ -103,28 +110,31 @@ export function Navbar() {
                 ))}
               </div>
             </div>
-            <Link to="/tracking">
-              <Button className="bg-blue-700 text-white hover:bg-blue-800">
-                <MapPin className="mr-1 h-4 w-4" />
-                Track Bus
-              </Button>
-            </Link>
-            {isAuthenticated && isStudent ? (
-              <div className="flex items-center gap-3">
-                <span className="text-sm text-slate-600">{user?.name}</span>
-                <Button variant="outline" onClick={() => logout()}>
+            {!isPortalUser && (
+              <Link to="/tracking" className="shrink-0">
+                <Button size="sm" className="bg-blue-700 text-white hover:bg-blue-800">
+                  <MapPin className="mr-1 h-4 w-4" />
+                  Track Bus
+                </Button>
+              </Link>
+            )}
+            {isAuthenticated && isPortalUser ? (
+              <div className="flex shrink-0 items-center gap-3">
+                <span className="hidden max-w-28 truncate text-sm text-slate-600 xl:inline">{user?.name}</span>
+                <Button variant="outline" size="sm" onClick={() => logout()}>
                   <LogOut className="mr-1 h-4 w-4" />
                   Logout
                 </Button>
               </div>
             ) : (
-              <Link to="/login">
-                <Button variant="outline">
+              <Link to="/login" className="shrink-0">
+                <Button variant="outline" size="sm">
                   <LogIn className="mr-1 h-4 w-4" />
                   Login
                 </Button>
               </Link>
             )}
+            </div>
           </div>
 
           <button
@@ -196,7 +206,7 @@ export function Navbar() {
                   </div>
                 )}
                 <div className="flex gap-2 px-3 pt-2">
-                  {isAuthenticated && isStudent ? (
+                  {isAuthenticated && isPortalUser ? (
                     <Button variant="outline" className="w-full" onClick={() => logout()}>
                       <LogOut className="mr-1 h-4 w-4" />
                       Logout

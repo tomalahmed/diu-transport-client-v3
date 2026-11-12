@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { armArrivalSoundUnlock, playArrivalSound, showArrivalNotification } from '../lib/arrivalNotify';
 import { apiGet, apiPost, getAuthToken, setAuthToken } from '../lib/api';
 import { getSocket } from '../lib/socket';
-import type { ArrivalAlertEvent } from '../lib/types';
+import type { ArrivalAlertEvent, FineAddedEvent } from '../lib/types';
 
 interface AuthUser {
   id: string;
@@ -28,6 +28,8 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isAdmin: boolean;
   isStudent: boolean;
+  isTeacher: boolean;
+  isPortalUser: boolean;
   loading: boolean;
   login: (email: string, password: string) => Promise<AuthUser>;
   register: (input: RegisterInput) => Promise<AuthUser>;
@@ -97,11 +99,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       showArrivalNotification(event);
     };
 
+    const handleFineAdded = (event: FineAddedEvent) => {
+      const amount = Number(event?.amount);
+      const unpaidTotal = Number(event?.unpaidTotal);
+      const amountLabel = Number.isFinite(amount) ? `${amount} tk` : 'a no-show fine';
+      const unpaidLabel = Number.isFinite(unpaidTotal) ? `${unpaidTotal} tk` : 'updated';
+
+      toast.warning(`No-show fine of ${amountLabel} added`, {
+        description: `Unpaid total is now ${unpaidLabel}. Pay it before booking another seat.`,
+      });
+    };
+
     socket.on('arrivalAlert', handleArrival);
+    socket.on('fineAdded', handleFineAdded);
     const disarmSound = armArrivalSoundUnlock();
 
     return () => {
       socket.off('arrivalAlert', handleArrival);
+      socket.off('fineAdded', handleFineAdded);
       disarmSound();
     };
   }, [user]);
@@ -112,6 +127,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(user),
       isAdmin: user?.role === 'admin',
       isStudent: user?.role === 'student',
+      isTeacher: user?.role === 'teacher',
+      isPortalUser: user?.role === 'student' || user?.role === 'teacher',
       loading,
       async login(email: string, password: string) {
         const data = await apiPost<{ token: string; user: AuthUser }>('/auth/login', {

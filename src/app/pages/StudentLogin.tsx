@@ -6,7 +6,7 @@ import { Button } from '../components/ui/button';
 import { useAuth } from '../context/AuthContext';
 
 export function StudentLogin() {
-  const { login, logout, isAuthenticated, isStudent, loading } = useAuth();
+  const { login, logout, isAuthenticated, isPortalUser, loading } = useAuth();
   const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -16,7 +16,7 @@ export function StudentLogin() {
   const redirectTo =
     (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/tracking';
 
-  if (!loading && isAuthenticated && isStudent) {
+  if (!loading && isAuthenticated && isPortalUser) {
     return <Navigate to={redirectTo} replace />;
   }
 
@@ -27,7 +27,7 @@ export function StudentLogin() {
 
     try {
       const user = await login(email, password);
-      if (user.role !== 'student') {
+      if (user.role !== 'student' && user.role !== 'teacher') {
         await logout();
         setError('Please use the admin login for staff accounts');
       }
@@ -49,8 +49,8 @@ export function StudentLogin() {
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-100">
             <Bus className="h-7 w-7 text-blue-700" />
           </div>
-          <h1 className="text-2xl text-slate-900">Student Login</h1>
-          <p className="mt-2 text-sm text-slate-600">Access live tracking and arrival alerts</p>
+          <h1 className="text-2xl text-slate-900">Student/Teacher Login</h1>
+          <p className="mt-2 text-sm text-slate-600">Access live tracking, arrival alerts, and seat booking</p>
         </div>
 
         <form className="space-y-4" onSubmit={handleSubmit}>
@@ -101,7 +101,9 @@ export function StudentLogin() {
         </p>
 
         <p className="mt-3 text-center text-xs text-slate-500">
-          Demo: ahmed@diu.edu.bd / student123
+          Demo student: ahmed@diu.edu.bd / student123
+          <br />
+          Demo teacher: teacher@diu.edu.bd / teacher123
         </p>
       </motion.div>
     </div>

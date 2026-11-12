@@ -3,6 +3,7 @@ import { Hero } from '../components/Hero';
 import { Features } from '../components/Features';
 import { HowItWorks } from '../components/HowItWorks';
 import { Stats } from '../components/Stats';
+import { TripStatusBanner } from '../components/TripStatusBanner';
 import { Link } from 'react-router';
 import { Button } from '../components/ui/button';
 import { ArrowRight } from 'lucide-react';
@@ -12,6 +13,7 @@ const logo = new URL('../../assets/logo.png', import.meta.url).href;
 export function Home() {
   return (
     <>
+      <TripStatusBanner className="container-page pt-6" />
       <Hero />
       <Features />
       <HowItWorks />
