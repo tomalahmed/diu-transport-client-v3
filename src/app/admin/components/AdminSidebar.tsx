@@ -11,6 +11,9 @@ import {
   Menu,
   X,
   LogOut,
+  CalendarClock,
+  ClipboardCheck,
+  Ticket,
 } from 'lucide-react';
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
@@ -22,6 +25,9 @@ const menuItems = [
   { name: 'Buses', path: '/admin/buses', icon: Bus },
   { name: 'Routes', path: '/admin/routes', icon: Route },
   { name: 'Schedules', path: '/admin/schedules', icon: Clock },
+  { name: 'Trips', path: '/admin/trips', icon: CalendarClock },
+  { name: 'Boarding', path: '/admin/boarding', icon: ClipboardCheck },
+  { name: 'Bookings', path: '/admin/bookings', icon: Ticket },
   { name: 'Live Tracking', path: '/admin/tracking', icon: MapPin },
   { name: 'Users', path: '/admin/users', icon: Users },
   { name: 'Analytics', path: '/admin/analytics', icon: BarChart3 },

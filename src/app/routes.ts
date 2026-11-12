@@ -63,6 +63,18 @@ export const router = createBrowserRouter([
         lazy: lazyComponent(() => import('./admin/pages/Schedules'), 'Schedules'),
       },
       {
+        path: 'trips',
+        lazy: lazyComponent(() => import('./admin/pages/Trips'), 'Trips'),
+      },
+      {
+        path: 'boarding',
+        lazy: lazyComponent(() => import('./admin/pages/Boarding'), 'Boarding'),
+      },
+      {
+        path: 'bookings',
+        lazy: lazyComponent(() => import('./admin/pages/BookingsMonitor'), 'BookingsMonitor'),
+      },
+      {
         path: 'tracking',
         lazy: lazyComponent(() => import('./pages/LiveTracking'), 'LiveTracking'),
       },

@@ -82,6 +82,16 @@ export async function apiPut<T>(path: string, body?: unknown, auth = false): Pro
   return handleResponse<T>(response);
 }
 
+export async function apiPatch<T>(path: string, body?: unknown, auth = false): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'PATCH',
+    headers: buildHeaders(auth),
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+  return handleResponse<T>(response);
+}
+
 export async function apiDelete<T>(path: string, auth = false): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     method: 'DELETE',

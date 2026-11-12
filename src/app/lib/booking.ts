@@ -56,6 +56,38 @@ export function formatTripStatus(status: string) {
   return status.charAt(0).toUpperCase() + status.slice(1);
 }
 
+export function tripStatusBadgeClass(status: string) {
+  switch (status) {
+    case 'scheduled':
+      return 'bg-blue-100 text-blue-700';
+    case 'boarding':
+      return 'bg-amber-100 text-amber-700';
+    case 'running':
+      return 'bg-green-100 text-green-700';
+    case 'completed':
+      return 'bg-gray-100 text-gray-700';
+    case 'cancelled':
+      return 'bg-red-100 text-red-700';
+    default:
+      return 'bg-gray-100 text-gray-700';
+  }
+}
+
+export function bookingStatusBadgeClass(status: string) {
+  switch (status) {
+    case 'booked':
+      return 'bg-blue-100 text-blue-700';
+    case 'boarded':
+      return 'bg-green-100 text-green-700';
+    case 'cancelled':
+      return 'bg-gray-100 text-gray-600';
+    case 'no_show':
+      return 'bg-red-100 text-red-700';
+    default:
+      return 'bg-gray-100 text-gray-700';
+  }
+}
+
 export function formatBookingStatus(status: BookingStatus) {
   if (status === 'no_show') return 'No-show';
   return status.charAt(0).toUpperCase() + status.slice(1);
