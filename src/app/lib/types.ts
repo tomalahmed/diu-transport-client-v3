@@ -89,6 +89,17 @@ export interface ArrivalSubscription {
   createdAt: string;
 }
 
+/** In-app navbar feed item for arrival proximity alerts. */
+export interface ArrivalNotificationItem {
+  id: string;
+  busId: string;
+  stopName: string;
+  message: string;
+  route?: string;
+  createdAt: string;
+  read: boolean;
+}
+
 export interface AssistantAskResponse {
   answer: string;
   intent: string;

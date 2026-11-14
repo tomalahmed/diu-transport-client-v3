@@ -145,7 +145,7 @@ function routeBadge(route: string) {
 export function LiveTracking() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, isAuthenticated, isPortalUser } = useAuth();
+  const { user, isAuthenticated, isPortalUser, refreshActivePings } = useAuth();
   const isAdminView = location.pathname.startsWith('/admin/tracking');
   const canBookSeat = isPortalBookingRole(user?.role);
   const [buses, setBuses] = useState<TrackingBus[]>([]);
@@ -357,6 +357,7 @@ export function LiveTracking() {
         setSubscribing(true);
         await apiDelete(`/subscriptions/${activeSubscription.id}`, true);
         setSubscriptions((current) => current.filter((item) => item.id !== activeSubscription.id));
+        await refreshActivePings();
         toast.success('Arrival alert removed');
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to remove alert');
@@ -383,6 +384,7 @@ export function LiveTracking() {
         );
         return [subscription, ...filtered];
       });
+      await refreshActivePings();
       toast.success(`You will be notified when ${selectedBus.id} arrives at ${alertStop}`, {
         description: arrivalPermissionNote(permission),
       });

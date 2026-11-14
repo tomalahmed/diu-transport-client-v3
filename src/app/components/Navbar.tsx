@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { Bell, LogIn, LogOut, Menu, X } from 'lucide-react';
@@ -8,11 +8,36 @@ const logo = new URL('../../assets/logo.png', import.meta.url).href;
 
 type NavLink = { name: string; href: string };
 
+function formatAlertTime(iso: string) {
+  try {
+    return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return '';
+  }
+}
+
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const alertsRef = useRef<HTMLDivElement | null>(null);
   const location = useLocation();
-  const { isAuthenticated, isPortalUser, user, logout } = useAuth();
+  const {
+    isAuthenticated,
+    isPortalUser,
+    user,
+    logout,
+    notifications,
+    activePings,
+    unreadCount,
+    markAllRead,
+    clearAllAlerts,
+    refreshActivePings,
+  } = useAuth();
+
+  const showBell = isAuthenticated && isPortalUser;
+  const showBadge = unreadCount > 0 || activePings.length > 0;
+  const canClear = notifications.length > 0 || activePings.length > 0;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -22,7 +47,30 @@ export function Navbar() {
 
   useEffect(() => {
     setIsOpen(false);
+    setAlertsOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!alertsOpen) return;
+
+    function onPointerDown(event: MouseEvent) {
+      if (!alertsRef.current?.contains(event.target as Node)) {
+        setAlertsOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', onPointerDown);
+    return () => document.removeEventListener('mousedown', onPointerDown);
+  }, [alertsOpen]);
+
+  async function toggleAlerts() {
+    const next = !alertsOpen;
+    setAlertsOpen(next);
+    if (next) {
+      await refreshActivePings();
+      markAllRead();
+    }
+  }
 
   const navLinks: NavLink[] = [
     { name: 'Home', href: '/' },
@@ -46,6 +94,8 @@ export function Navbar() {
 
   const roleLabel =
     user?.role === 'teacher' ? 'Teacher' : user?.role === 'student' ? 'Student' : user?.role || '';
+
+  const emptyAlerts = activePings.length === 0 && notifications.length === 0;
 
   return (
     <header
@@ -90,14 +140,115 @@ export function Navbar() {
             Track Bus
           </Link>
 
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="relative hidden rounded-xl p-2 text-transit-on-surface-variant transition-colors hover:bg-transit-surface-high hover:text-transit-on-surface md:inline-flex"
-          >
-            <Bell className="h-[22px] w-[22px]" />
-            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-transit-error ring-2 ring-white" />
-          </button>
+          {showBell && (
+            <div className="relative" ref={alertsRef}>
+              <button
+                type="button"
+                aria-label="Notifications"
+                aria-expanded={alertsOpen}
+                onClick={() => void toggleAlerts()}
+                className="relative inline-flex rounded-xl p-2 text-transit-on-surface-variant transition-colors hover:bg-transit-surface-high hover:text-transit-on-surface"
+              >
+                <Bell className="h-[22px] w-[22px]" />
+                {showBadge && (
+                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-transit-error ring-2 ring-white" />
+                )}
+              </button>
+
+              <AnimatePresence>
+                {alertsOpen && (
+                  <motion.div
+                    className="absolute right-0 z-50 mt-2 w-[min(100vw-2rem,22rem)] overflow-hidden rounded-2xl border border-transit-surface-high bg-white shadow-xl"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                  >
+                    <div className="flex items-start justify-between gap-3 border-b border-transit-surface-high px-4 py-3">
+                      <div>
+                        <p className="text-sm font-bold text-transit-on-surface">Arrival alerts</p>
+                        <p className="text-xs text-transit-on-surface-variant">
+                          Wakeup pings and recent bus arrivals
+                        </p>
+                      </div>
+                      {canClear && (
+                        <button
+                          type="button"
+                          className="shrink-0 text-xs font-semibold text-transit-on-surface-variant hover:text-transit-error"
+                          onClick={() => void clearAllAlerts()}
+                        >
+                          Clear all
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="max-h-80 overflow-y-auto">
+                      {emptyAlerts && (
+                        <p className="px-4 py-6 text-center text-sm text-transit-on-surface-variant">
+                          No alerts yet — set a Wakeup Ping on Live Tracking
+                        </p>
+                      )}
+
+                      {activePings.length > 0 && (
+                        <div className="border-b border-transit-surface-low px-4 py-3">
+                          <p className="mb-2 font-label-caps text-[10px] tracking-wider text-transit-on-surface-variant uppercase">
+                            Waiting
+                          </p>
+                          <ul className="space-y-2">
+                            {activePings.map((ping) => (
+                              <li
+                                key={ping.id}
+                                className="rounded-xl bg-transit-surface-low px-3 py-2 text-sm text-transit-on-surface"
+                              >
+                                <span className="font-semibold">{ping.busId}</span>
+                                <span className="text-transit-on-surface-variant"> → {ping.stopName}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {notifications.length > 0 && (
+                        <div className="px-4 py-3">
+                          <p className="mb-2 font-label-caps text-[10px] tracking-wider text-transit-on-surface-variant uppercase">
+                            Recent arrivals
+                          </p>
+                          <ul className="space-y-2">
+                            {notifications.map((item) => (
+                              <li
+                                key={item.id}
+                                className="rounded-xl border border-transit-surface-high px-3 py-2"
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <p className="text-sm font-semibold text-transit-on-surface">{item.message}</p>
+                                  <span className="shrink-0 text-[11px] text-transit-on-surface-variant">
+                                    {formatAlertTime(item.createdAt)}
+                                  </span>
+                                </div>
+                                <p className="mt-0.5 text-xs text-transit-on-surface-variant">
+                                  {item.busId} · {item.stopName}
+                                  {item.route ? ` · ${item.route}` : ''}
+                                </p>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="border-t border-transit-surface-high bg-transit-surface-low/60 px-4 py-2.5">
+                      <Link
+                        to="/tracking"
+                        className="text-xs font-semibold text-transit-primary hover:underline"
+                        onClick={() => setAlertsOpen(false)}
+                      >
+                        Go to Live Tracking
+                      </Link>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
 
           {isAuthenticated && isPortalUser ? (
             <div className="hidden items-center gap-2 md:flex">

@@ -1,9 +1,22 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { toast } from 'sonner';
 import { armArrivalSoundUnlock, playArrivalSound, showArrivalNotification } from '../lib/arrivalNotify';
-import { apiGet, apiPost, getAuthToken, setAuthToken } from '../lib/api';
+import { apiDelete, apiGet, apiPost, getAuthToken, setAuthToken } from '../lib/api';
 import { getSocket } from '../lib/socket';
-import type { ArrivalAlertEvent, FineAddedEvent } from '../lib/types';
+import type {
+  ArrivalAlertEvent,
+  ArrivalNotificationItem,
+  ArrivalSubscription,
+  FineAddedEvent,
+} from '../lib/types';
 
 interface AuthUser {
   id: string;
@@ -31,16 +44,45 @@ interface AuthContextValue {
   isTeacher: boolean;
   isPortalUser: boolean;
   loading: boolean;
+  notifications: ArrivalNotificationItem[];
+  activePings: ArrivalSubscription[];
+  unreadCount: number;
+  markAllRead: () => void;
+  clearNotifications: () => void;
+  clearAllAlerts: () => Promise<void>;
+  refreshActivePings: () => Promise<void>;
   login: (email: string, password: string) => Promise<AuthUser>;
   register: (input: RegisterInput) => Promise<AuthUser>;
   logout: () => Promise<void>;
 }
 
+const MAX_NOTIFICATIONS = 10;
+
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+function isPortalRole(role?: string) {
+  return role === 'student' || role === 'teacher';
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [notifications, setNotifications] = useState<ArrivalNotificationItem[]>([]);
+  const [activePings, setActivePings] = useState<ArrivalSubscription[]>([]);
+
+  const refreshActivePings = useCallback(async () => {
+    if (!user || !isPortalRole(user.role)) {
+      setActivePings([]);
+      return;
+    }
+
+    try {
+      const data = await apiGet<ArrivalSubscription[]>('/subscriptions/me', true);
+      setActivePings(data.filter((item) => !item.notified));
+    } catch {
+      // Keep existing pings if the request fails.
+    }
+  }, [user]);
 
   useEffect(() => {
     let isMounted = true;
@@ -80,6 +122,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!user || !isPortalRole(user.role)) {
+      setActivePings([]);
+      return;
+    }
+
+    void refreshActivePings();
+  }, [user, refreshActivePings]);
+
+  useEffect(() => {
     if (!user) {
       return;
     }
@@ -97,6 +148,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       playArrivalSound();
       showArrivalNotification(event);
+
+      const item: ArrivalNotificationItem = {
+        id: `${event.busId}-${event.stopName}-${Date.now()}`,
+        busId: event.busId,
+        stopName: event.stopName,
+        message: event.message,
+        route: event.route,
+        createdAt: new Date().toISOString(),
+        read: false,
+      };
+
+      setNotifications((current) => [item, ...current].slice(0, MAX_NOTIFICATIONS));
+      setActivePings((current) =>
+        current.filter(
+          (ping) => !(ping.busId === event.busId && ping.stopName === event.stopName),
+        ),
+      );
     };
 
     const handleFineAdded = (event: FineAddedEvent) => {
@@ -121,6 +189,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [user]);
 
+  const unreadCount = useMemo(
+    () => notifications.filter((item) => !item.read).length,
+    [notifications],
+  );
+
+  const markAllRead = useCallback(() => {
+    setNotifications((current) => current.map((item) => ({ ...item, read: true })));
+  }, []);
+
+  const clearNotifications = useCallback(() => {
+    setNotifications([]);
+  }, []);
+
+  const clearAllAlerts = useCallback(async () => {
+    const pings = activePings;
+    setNotifications([]);
+    setActivePings([]);
+
+    await Promise.all(
+      pings.map(async (ping) => {
+        try {
+          await apiDelete(`/subscriptions/${ping.id}`, true);
+        } catch {
+          // Ignore individual cancel failures; UI is already cleared.
+        }
+      }),
+    );
+  }, [activePings]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -128,8 +225,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAdmin: user?.role === 'admin',
       isStudent: user?.role === 'student',
       isTeacher: user?.role === 'teacher',
-      isPortalUser: user?.role === 'student' || user?.role === 'teacher',
+      isPortalUser: isPortalRole(user?.role),
       loading,
+      notifications,
+      activePings,
+      unreadCount,
+      markAllRead,
+      clearNotifications,
+      clearAllAlerts,
+      refreshActivePings,
       async login(email: string, password: string) {
         const data = await apiPost<{ token: string; user: AuthUser }>('/auth/login', {
           email,
@@ -154,9 +258,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         setAuthToken(null);
         setUser(null);
+        setNotifications([]);
+        setActivePings([]);
       },
     }),
-    [user, loading],
+    [
+      user,
+      loading,
+      notifications,
+      activePings,
+      unreadCount,
+      markAllRead,
+      clearNotifications,
+      clearAllAlerts,
+      refreshActivePings,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
