@@ -1,9 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { motion } from 'motion/react';
-import { MapPin, Bus, Navigation, Clock, Users, Radio, AlertTriangle, Bell, BellOff, Armchair } from 'lucide-react';
+import {
+  AlertTriangle,
+  Armchair,
+  ArrowRight,
+  Bell,
+  BellOff,
+  Bus,
+  Clock,
+  Crosshair,
+  MapPin,
+  Minus,
+  Navigation,
+  Network,
+  Plus,
+  Radar,
+  RefreshCw,
+  Satellite,
+  Search,
+  Users,
+} from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '../components/ui/button';
 import { DemoScenarioPanel } from '../components/DemoScenarioPanel';
 import { TrackingMap } from '../components/TrackingMap';
 import { TripStatusBanner } from '../components/TripStatusBanner';
@@ -35,6 +53,10 @@ const ROUTE_3_STOPS = [
   'Mirpur-10',
   'Mirpur-1',
 ];
+
+type FleetFilter = 'all' | 'transit' | 'approaching';
+
+const BUS_ACCENTS = ['#1d4ed8', '#00687a', '#ba1a1a', '#004f35'];
 
 function mergeBusUpdate(buses: TrackingBus[], update: Partial<TrackingBus> & { busId?: string }): TrackingBus[] {
   const updateId = update.id || update.busId;
@@ -78,6 +100,48 @@ function mergeBusUpdate(buses: TrackingBus[], update: Partial<TrackingBus> & { b
   );
 }
 
+function etaMinutes(eta: string): number | null {
+  const match = eta.match(/(\d+)/);
+  return match ? Number(match[1]) : null;
+}
+
+function isApproaching(bus: TrackingBus) {
+  if (bus.status === 'delayed') return true;
+  const mins = etaMinutes(bus.eta);
+  if (mins != null && mins <= 5) return true;
+  if (bus.capacity > 0 && bus.passengers / bus.capacity >= 0.9) return true;
+  return false;
+}
+
+function occupancyPct(bus: TrackingBus) {
+  if (!bus.capacity) return 0;
+  return Math.min(100, Math.round((bus.passengers / bus.capacity) * 100));
+}
+
+function seatsLeft(bus: TrackingBus) {
+  return Math.max(0, bus.capacity - bus.passengers);
+}
+
+function occupancyBarClass(pct: number) {
+  if (pct >= 90) return 'bg-transit-error';
+  if (pct >= 75) return 'bg-transit-primary';
+  return 'bg-transit-tertiary';
+}
+
+function seatsLabelClass(pct: number) {
+  if (pct >= 90) return 'text-transit-error';
+  return 'text-transit-tertiary';
+}
+
+function routeBadge(route: string) {
+  const lower = route.toLowerCase();
+  if (lower.includes('dhanmondi')) return 'Express Link 1';
+  if (lower.includes('uttara')) return 'North Route 2';
+  if (lower.includes('mirpur')) return 'Metro Link 3';
+  if (lower.includes('mohakhali') || lower.includes('return')) return 'Return Fleet';
+  return 'Corridor Fleet';
+}
+
 export function LiveTracking() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -91,6 +155,9 @@ export function LiveTracking() {
   const [subscribing, setSubscribing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [fleetFilter, setFleetFilter] = useState<FleetFilter>('all');
+  const [query, setQuery] = useState('');
+  const [mapZoomToken, setMapZoomToken] = useState(0);
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | 'unsupported'>(
     () => (typeof Notification === 'undefined' ? 'unsupported' : Notification.permission),
   );
@@ -219,6 +286,31 @@ export function LiveTracking() {
     };
   }, []);
 
+  const approachingCount = useMemo(() => buses.filter(isApproaching).length, [buses]);
+  const transitCount = Math.max(0, buses.length - approachingCount);
+
+  const filteredBuses = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return buses.filter((bus) => {
+      const approaching = isApproaching(bus);
+      const matchFilter =
+        fleetFilter === 'all' ||
+        (fleetFilter === 'approaching' && approaching) ||
+        (fleetFilter === 'transit' && !approaching);
+      const haystack = `${bus.id} ${bus.route} ${bus.currentLocation} ${bus.nextStop}`.toLowerCase();
+      const matchQuery = !q || haystack.includes(q);
+      return matchFilter && matchQuery;
+    });
+  }, [buses, fleetFilter, query]);
+
+  const alertStopOptions = useMemo(() => {
+    const stops = [...ROUTE_3_STOPS];
+    if (selectedBus?.nextStop && !stops.includes(selectedBus.nextStop)) {
+      stops.unshift(selectedBus.nextStop);
+    }
+    return stops;
+  }, [selectedBus]);
+
   async function enableBrowserAlerts() {
     unlockArrivalSound();
     const permission = await requestArrivalNotificationPermission();
@@ -234,12 +326,13 @@ export function LiveTracking() {
     toast.warning(arrivalPermissionNote(permission));
   }
 
-  function handleBookSeat() {
-    if (!selectedBus) {
+  function handleBookSeat(busId?: string) {
+    const id = busId || selectedBus?.id;
+    if (!id) {
       return;
     }
 
-    const bookingTo = `/booking?busId=${encodeURIComponent(selectedBus.id)}`;
+    const bookingTo = `/booking?busId=${encodeURIComponent(id)}`;
 
     if (!isAuthenticated || !canBookSeat) {
       navigate('/login', { state: { from: { pathname: bookingTo } } });
@@ -302,253 +395,556 @@ export function LiveTracking() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center py-16">
-        <p className="text-slate-600">Loading live bus data...</p>
+      <div className="flex min-h-[50vh] items-center justify-center py-16">
+        <p className="text-transit-on-surface-variant">Loading live bus data...</p>
       </div>
     );
   }
 
   if (error || !selectedBus) {
     return (
-      <div className="flex min-h-screen items-center justify-center py-16">
-        <p className="text-red-600">{error || 'No active buses available'}</p>
+      <div className="flex min-h-[50vh] items-center justify-center py-16">
+        <p className="text-transit-error">{error || 'No active buses available'}</p>
       </div>
     );
   }
 
-  return (
-    <div className={isAdminView ? 'p-8' : 'min-h-screen py-16'}>
-      <div className={isAdminView ? '' : 'container-page'}>
-        <TripStatusBanner className="mb-8" />
+  const selectedPct = occupancyPct(selectedBus);
+  const selectedSeats = seatsLeft(selectedBus);
 
-        <motion.div
-          className="mb-12 text-center"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-        >
-          <div className="mb-4 flex items-center justify-center gap-3">
-            <Radio className="h-7 w-7 text-emerald-600" />
-            <h1 className="text-4xl text-slate-900 md:text-5xl">Live Tracking</h1>
-          </div>
-          <p className="mx-auto max-w-2xl text-slate-600">
-            Track all active buses in real-time and get accurate arrival estimates
-          </p>
-        </motion.div>
+  return (
+    <div className={isAdminView ? 'p-8' : 'relative w-full overflow-hidden bg-transit-bg'}>
+      <div className={isAdminView ? '' : 'container-transit py-9'}>
+        <TripStatusBanner className="mb-6" />
 
         {isAdminView && (
-          <div className="mb-8">
+          <div className="mb-6">
             <DemoScenarioPanel />
           </div>
         )}
 
-        <div className="grid gap-8 lg:grid-cols-3">
-          <div className="space-y-4 lg:col-span-1">
-            <h2 className="mb-4 text-xl text-slate-900">Active Buses</h2>
-            {buses.map((bus, index) => (
-              <motion.div
-                key={bus.id}
-                className={`cursor-pointer rounded-xl border p-4 transition-all ${
-                  selectedBus.id === bus.id
-                    ? 'border-emerald-500 bg-emerald-50'
-                    : 'border-slate-200 bg-white hover:border-emerald-300'
-                }`}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.35, delay: index * 0.05 }}
-                onClick={() => setSelectedBus(bus)}
-              >
-                <div className="mb-3 flex items-start justify-between">
-                  <div className="flex items-center gap-2">
-                    <Bus className="h-5 w-5 text-blue-600" />
-                    <span className="text-sm text-slate-600">{bus.id}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <div
-                      className={`h-2 w-2 animate-pulse rounded-full ${
-                        bus.status === 'delayed' ? 'bg-amber-500' : 'bg-emerald-500'
-                      }`}
-                    />
-                    <span
-                      className={`text-xs capitalize ${
-                        bus.status === 'delayed' ? 'text-amber-700' : 'text-emerald-700'
-                      }`}
-                    >
-                      {bus.status === 'delayed' ? 'Delayed' : 'Live'}
-                    </span>
-                  </div>
-                </div>
-                <div className="mb-2 text-sm text-slate-800">{bus.route}</div>
-                <div className="flex items-center gap-2 text-sm text-slate-600">
-                  <MapPin className="h-4 w-4" />
-                  <span>{bus.currentLocation}</span>
-                </div>
-              </motion.div>
-            ))}
+        <div className="mb-9 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="flex max-w-2xl flex-col gap-1">
+            <div className="inline-flex w-fit items-center gap-2 rounded-full bg-transit-surface-high px-4 py-1">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-transit-tertiary-fixed-dim opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-transit-tertiary" />
+              </span>
+              <span className="font-label-caps uppercase tracking-wider text-transit-on-surface-variant">
+                Dual GPS · RTK Precision Fleet Telemetry
+              </span>
+            </div>
+            <div className="mt-1 flex items-center gap-2">
+              <div className="flex items-center justify-center rounded-xl bg-transit-primary-container p-2.5 text-white shadow-md">
+                <Radar className="h-7 w-7" />
+              </div>
+              <h1 className="text-3xl font-extrabold tracking-tight text-transit-on-surface md:text-[44px] md:leading-[52px]">
+                Live Fleet Radar & Telemetry
+              </h1>
+            </div>
+            <p className="text-base text-transit-on-surface-variant">
+              Real-time GPS telemetry, cabin occupancy sensors, and AI-predicted corridor arrival timestamps across
+              Daffodil Smart City links.
+            </p>
           </div>
 
-          <div className="space-y-6 lg:col-span-2">
-            <motion.div
-              className="overflow-hidden rounded-xl border border-slate-200 bg-white"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.35 }}
-            >
-              <div className="relative">
+          <div className="flex items-center gap-4 self-start rounded-xl bg-white p-2 shadow-sm md:self-auto">
+            <div className="flex items-center gap-2 rounded-lg bg-transit-surface-low px-4 py-1">
+              <Bus className="h-5 w-5 text-transit-secondary" />
+              <div className="flex flex-col">
+                <span className="font-label-caps text-[10px] uppercase text-transit-on-surface-variant">
+                  Active Corridors
+                </span>
+                <span className="text-lg leading-none font-semibold text-transit-on-surface">
+                  {buses.length} Active
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 rounded-lg bg-transit-surface-low px-4 py-1">
+              <Network className="h-5 w-5 text-transit-tertiary" />
+              <div className="flex flex-col">
+                <span className="font-label-caps text-[10px] uppercase text-transit-on-surface-variant">
+                  Network Latency
+                </span>
+                <span className="text-lg leading-none font-semibold text-transit-tertiary">18ms RTK</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          <div className="flex flex-col gap-4 lg:col-span-5">
+            <div className="flex flex-col gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-lg font-semibold text-transit-on-surface">Fleet Roster</span>
+                <div className="flex items-center gap-1 rounded-full bg-transit-surface-low p-1">
+                  {(
+                    [
+                      { key: 'all', label: `All (${buses.length})` },
+                      { key: 'transit', label: `In Transit (${transitCount})` },
+                      { key: 'approaching', label: `Approaching (${approachingCount})` },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setFleetFilter(tab.key)}
+                      className={`rounded-full px-4 py-1 text-xs font-semibold transition-all ${
+                        fleetFilter === tab.key
+                          ? 'bg-transit-primary text-white'
+                          : 'text-transit-on-surface-variant hover:text-transit-on-surface'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center gap-2 rounded-lg bg-transit-surface-low px-4 py-2.5 text-transit-on-surface-variant">
+                <Search className="h-5 w-5" />
+                <input
+                  className="w-full bg-transparent text-sm text-transit-on-surface placeholder:text-transit-on-surface-variant/70 focus:outline-none"
+                  placeholder="Filter by stop, corridor or bus code..."
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </div>
+            </div>
+
+            {filteredBuses.length === 0 && (
+              <p className="rounded-xl bg-white p-6 text-center text-sm text-transit-on-surface-variant shadow-sm">
+                No buses match this filter.
+              </p>
+            )}
+
+            {filteredBuses.map((bus, index) => {
+              const pct = occupancyPct(bus);
+              const left = seatsLeft(bus);
+              const approaching = isApproaching(bus);
+              const selected = selectedBus.id === bus.id;
+              const accent = BUS_ACCENTS[index % BUS_ACCENTS.length];
+
+              return (
+                <button
+                  key={bus.id}
+                  type="button"
+                  onClick={() => setSelectedBus(bus)}
+                  className={`group relative overflow-hidden rounded-xl bg-white p-4 text-left transition-all duration-200 ${
+                    selected ? 'shadow-md' : 'shadow-sm opacity-90 hover:opacity-100 hover:shadow-md'
+                  }`}
+                >
+                  {selected && <div className="absolute top-0 bottom-0 left-0 w-1.5 bg-transit-primary" />}
+                  <div className={`mb-2 flex items-start justify-between gap-2 ${selected ? 'pl-2' : ''}`}>
+                    <div className="flex items-center gap-2">
+                      <div
+                        className={`flex h-10 w-10 items-center justify-center rounded-lg shadow-sm ${
+                          selected
+                            ? 'bg-transit-primary-container text-white'
+                            : 'bg-transit-surface-high text-transit-on-surface'
+                        }`}
+                      >
+                        <Bus className="h-[22px] w-[22px]" />
+                      </div>
+                      <div className="flex flex-col">
+                        <div className="flex flex-wrap items-center gap-1">
+                          <span className="text-lg font-semibold text-transit-on-surface">{bus.id}</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 font-label-caps text-[10px] ${
+                              selected
+                                ? 'bg-transit-secondary-fixed text-transit-on-secondary-fixed'
+                                : 'bg-transit-surface-high text-transit-on-surface-variant'
+                            }`}
+                          >
+                            {routeBadge(bus.route)}
+                          </span>
+                        </div>
+                        <span className="text-xs font-semibold text-transit-on-surface">{bus.route}</span>
+                      </div>
+                    </div>
+                    {approaching ? (
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-2.5 py-1 text-red-800">
+                        <span className="relative flex h-2 w-2">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-transit-error opacity-75" />
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-transit-error" />
+                        </span>
+                        <span className="font-label-caps text-[11px] font-bold tracking-wider">NEARING STOP</span>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-transit-surface-high px-2.5 py-1">
+                        <span className="relative flex h-2 w-2">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-transit-tertiary-fixed-dim opacity-75" />
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-transit-tertiary" />
+                        </span>
+                        <span className="font-label-caps text-[11px] font-bold tracking-wider text-transit-tertiary">
+                          LIVE
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className={`mb-2 flex flex-col gap-1 ${selected ? 'pl-2' : ''}`}>
+                    <div className="flex items-center justify-between text-sm text-transit-on-surface-variant">
+                      <div className="flex items-center gap-1.5">
+                        <MapPin
+                          className="h-[18px] w-[18px]"
+                          style={{ color: selected ? '#0037b0' : accent }}
+                        />
+                        <span className="font-medium text-transit-on-surface">{bus.currentLocation}</span>
+                      </div>
+                      <span className="rounded bg-transit-surface-low px-2 py-0.5 text-xs font-semibold capitalize text-transit-secondary">
+                        {bus.status}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 pl-6 text-sm text-transit-on-surface-variant">
+                      <span>Next:</span>
+                      <span className="font-semibold text-transit-on-surface">{bus.nextStop}</span>
+                      <span className="text-transit-outline-variant">•</span>
+                      <span className={approaching ? 'font-semibold text-transit-error' : 'font-medium text-transit-tertiary'}>
+                        ETA {bus.eta}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className={`flex flex-col gap-1.5 pt-1 ${selected ? 'pl-2' : ''}`}>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="font-label-caps text-[11px] tracking-wider text-transit-on-surface-variant uppercase">
+                        Occupancy ({pct}%)
+                      </span>
+                      <span className={`text-xs font-semibold ${seatsLabelClass(pct)}`}>
+                        {pct >= 90 ? `Critical: ${left} seats left` : `${left} seats open`}
+                      </span>
+                    </div>
+                    <div className="flex h-2 w-full overflow-hidden rounded-full bg-transit-surface-high">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${occupancyBarClass(pct)}`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col gap-6 lg:col-span-7">
+            <div className="relative flex min-h-[440px] flex-col overflow-hidden rounded-2xl bg-transit-inverse text-transit-inverse-on shadow-xl">
+              <div className="absolute inset-0">
                 <TrackingMap
+                  key={`${selectedBus.id}-${mapZoomToken}`}
                   buses={buses}
                   selectedBusId={selectedBus.id}
                   routePath={ROUTE_3_PATH}
                 />
-                <div className="absolute left-4 top-4 z-[1000] rounded-lg bg-white/90 px-4 py-2 shadow-sm">
-                  <div className="text-sm text-slate-600">Selected Bus</div>
-                  <div className="text-lg">{selectedBus.id}</div>
-                </div>
               </div>
-            </motion.div>
 
-            <motion.div
-              className="rounded-xl border border-slate-200 bg-white p-6"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: 0.1 }}
-            >
-              <h3 className="mb-6 text-xl text-slate-900">Bus Details</h3>
-
-              <div className="mb-6 grid gap-6 md:grid-cols-2">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100">
-                      <Navigation className="h-5 w-5 text-blue-600" />
-                    </div>
-                    <div>
-                      <div className="text-sm text-slate-600">Current Location</div>
-                      <div className="text-lg">{selectedBus.currentLocation}</div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100">
-                      <MapPin className="h-5 w-5 text-emerald-600" />
-                    </div>
-                    <div>
-                      <div className="text-sm text-slate-600">Next Stop</div>
-                      <div className="text-lg">{selectedBus.nextStop}</div>
-                    </div>
+              <div className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-transit-inverse via-transit-inverse/80 to-transparent p-4">
+                <div className="pointer-events-auto flex items-center gap-2 rounded-xl bg-white/90 px-4 py-1.5 text-transit-on-surface shadow-lg backdrop-blur-md">
+                  <span className="h-2.5 w-2.5 rounded-full bg-transit-primary-container" />
+                  <div className="flex flex-col">
+                    <span className="font-label-caps text-[10px] tracking-wider text-transit-on-surface-variant uppercase">
+                      Tracking Focus
+                    </span>
+                    <span className="text-lg leading-tight font-bold text-transit-primary">
+                      {selectedBus.id} ({selectedBus.currentLocation})
+                    </span>
                   </div>
                 </div>
-
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-100">
-                      <Clock className="h-5 w-5 text-indigo-600" />
-                    </div>
-                    <div>
-                      <div className="text-sm text-slate-600">ETA</div>
-                      <div className="text-lg">{selectedBus.eta}</div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100">
-                      <Users className="h-5 w-5 text-amber-600" />
-                    </div>
-                    <div>
-                      <div className="text-sm text-slate-600">Occupancy</div>
-                      <div className="text-lg">
-                        {selectedBus.passengers}/{selectedBus.capacity}
-                      </div>
-                    </div>
-                  </div>
+                <div className="pointer-events-auto flex items-center gap-1 rounded-xl bg-transit-inverse/85 px-4 py-1.5 text-sm text-transit-inverse-on shadow-md backdrop-blur-md">
+                  <span className="text-xs font-semibold">Traffic: Moderate (Flowing)</span>
+                  <span className="text-transit-outline-variant">•</span>
+                  <span className="text-xs font-semibold">28°C Clear</span>
                 </div>
               </div>
 
-              <div className="mb-6">
-                <div className="mb-2 flex justify-between text-sm text-slate-600">
-                  <span>Seat Availability</span>
-                  <span>{selectedBus.capacity - selectedBus.passengers} seats left</span>
+              <div className="relative flex-grow" />
+
+              <div className="relative z-10 flex items-end justify-between p-4">
+                <div className="flex flex-wrap items-center gap-2 rounded-lg bg-transit-inverse/90 px-4 py-1.5 text-transit-inverse-on backdrop-blur-md">
+                  {buses.slice(0, 4).map((bus, index) => (
+                    <span key={bus.id} className="flex items-center gap-1 font-label-caps text-[11px]">
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: BUS_ACCENTS[index % BUS_ACCENTS.length] }}
+                      />
+                      {bus.id}
+                    </span>
+                  ))}
+                  <span className="flex items-center gap-1 font-label-caps text-[11px]">
+                    <span className="h-2 w-2 rounded bg-transit-tertiary" />
+                    DSC Campus
+                  </span>
                 </div>
-                <div className="h-3 w-full overflow-hidden rounded-full bg-slate-200">
+                <div className="flex flex-col gap-1 shadow-md">
+                  <button
+                    type="button"
+                    aria-label="Refresh map focus"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-transit-on-surface transition-colors hover:bg-transit-surface-high"
+                    onClick={() => setMapZoomToken((n) => n + 1)}
+                  >
+                    <Plus className="h-[18px] w-[18px]" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Reset map"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-transit-on-surface transition-colors hover:bg-transit-surface-high"
+                    onClick={() => setMapZoomToken((n) => n + 1)}
+                  >
+                    <Minus className="h-[18px] w-[18px]" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Center selected bus"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-transit-primary-container text-white transition-colors hover:bg-transit-primary"
+                    onClick={() => setMapZoomToken((n) => n + 1)}
+                  >
+                    <Crosshair className="h-[18px] w-[18px]" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-6 rounded-2xl bg-white p-6 shadow-md">
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center justify-center rounded-xl bg-transit-surface-high p-2.5 text-transit-primary">
+                    <Radar className="h-6 w-6" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="font-label-caps tracking-wider text-transit-on-surface-variant uppercase">
+                      Live Bus Telemetry & Diagnostics
+                    </span>
+                    <span className="text-xl font-bold text-transit-on-surface">{selectedBus.id} Corridors</span>
+                  </div>
+                </div>
+                <div className="inline-flex items-center gap-1 rounded-full bg-transit-surface-low px-4 py-1 text-transit-tertiary">
+                  <Satellite className="h-4 w-4" />
+                  <span className="text-xs font-semibold">Dual GPS Locked (5m accuracy)</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <div className="flex flex-col gap-1 rounded-xl bg-transit-surface-low p-4">
+                  <div className="flex items-center gap-1.5 text-transit-on-surface-variant">
+                    <Navigation className="h-[18px] w-[18px] text-transit-primary" />
+                    <span className="font-label-caps text-[11px] uppercase">Current Waypoint</span>
+                  </div>
+                  <span className="text-lg font-bold text-transit-on-surface">{selectedBus.currentLocation}</span>
+                  <span className="text-xs text-transit-on-surface-variant">Live GPS fix</span>
+                </div>
+                <div className="flex flex-col gap-1 rounded-xl bg-transit-surface-low p-4">
+                  <div className="flex items-center gap-1.5 text-transit-on-surface-variant">
+                    <Clock className="h-[18px] w-[18px] text-transit-tertiary" />
+                    <span className="font-label-caps text-[11px] uppercase">Estimated Arrival</span>
+                  </div>
+                  <span className="text-lg font-bold text-transit-primary">{selectedBus.eta}</span>
+                  <span className="text-xs font-medium text-transit-tertiary">
+                    {selectedBus.status === 'delayed' ? 'Delayed' : 'On-Time'}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1 rounded-xl bg-transit-surface-low p-4">
+                  <div className="flex items-center gap-1.5 text-transit-on-surface-variant">
+                    <MapPin className="h-[18px] w-[18px] text-transit-secondary" />
+                    <span className="font-label-caps text-[11px] uppercase">Approaching Stop</span>
+                  </div>
+                  <span className="text-lg font-bold text-transit-on-surface">{selectedBus.nextStop}</span>
+                  <span className="text-xs text-transit-on-surface-variant">Next waypoint</span>
+                </div>
+                <div className="flex flex-col gap-1 rounded-xl bg-transit-surface-low p-4">
+                  <div className="flex items-center gap-1.5 text-transit-on-surface-variant">
+                    <Users className="h-[18px] w-[18px] text-transit-on-surface" />
+                    <span className="font-label-caps text-[11px] uppercase">Cabin Occupancy</span>
+                  </div>
+                  <span className="text-lg font-bold text-transit-on-surface">
+                    {selectedBus.passengers} / {selectedBus.capacity}
+                  </span>
+                  <span className={`text-xs font-medium ${seatsLabelClass(selectedPct)}`}>
+                    {selectedSeats} seats left
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1 rounded-xl bg-transit-surface-low p-4">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="flex items-center gap-1.5 text-xs font-semibold text-transit-on-surface">
+                    <Armchair className="h-4 w-4 text-transit-primary" />
+                    Seat Availability Heatmap
+                  </span>
+                  <span className="text-xs font-bold text-transit-on-surface-variant">
+                    {selectedPct}% Capacity Claimed
+                  </span>
+                </div>
+                <div className="flex h-3 w-full overflow-hidden rounded-full bg-transit-surface-highest">
                   <motion.div
-                    className="h-full rounded-full bg-gradient-to-r from-blue-600 to-emerald-500"
+                    className={`h-full rounded-full ${occupancyBarClass(selectedPct)}`}
                     initial={{ width: 0 }}
-                    animate={{
-                      width: `${(selectedBus.passengers / selectedBus.capacity) * 100}%`,
-                    }}
-                    transition={{ duration: 0.8, delay: 0.2 }}
+                    animate={{ width: `${selectedPct}%` }}
+                    transition={{ duration: 0.5 }}
                   />
                 </div>
+                <div className="flex items-center justify-between pt-1 font-label-caps text-[10px] text-transit-on-surface-variant">
+                  <span>Front Driver Deck</span>
+                  <span>Reserved Faculty</span>
+                  <span className="font-bold text-transit-tertiary">Rear · {selectedSeats} Open</span>
+                </div>
               </div>
 
               {!isAdminView && (
-                <Button
-                  type="button"
-                  onClick={handleBookSeat}
-                  className="mb-4 w-full bg-emerald-700 text-white hover:bg-emerald-800"
-                >
-                  <Armchair className="mr-2 h-4 w-4" />
-                  Book Seat
-                </Button>
-              )}
-
-              {!isAdminView && (
-                <div className="mb-4">
-                  <label className="mb-2 block text-sm text-slate-600">Notify me when bus arrives at</label>
-                  <select
-                    className="w-full rounded-lg border border-slate-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                    value={alertStop}
-                    onChange={(event) => setAlertStop(event.target.value)}
+                <div className="flex flex-col gap-4 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleBookSeat()}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-transit-tertiary-container px-6 py-3.5 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:bg-transit-tertiary hover:shadow-lg"
                   >
-                    {ROUTE_3_STOPS.map((stop) => (
-                      <option key={stop} value={stop}>
-                        {stop}
-                      </option>
-                    ))}
-                  </select>
+                    <Armchair className="h-5 w-5" />
+                    Instant Seat Reservation on {selectedBus.id}
+                    <ArrowRight className="h-[18px] w-[18px]" />
+                  </button>
+
+                  <div className="flex flex-col gap-2 rounded-xl bg-transit-surface-container p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Bell className="h-5 w-5 text-transit-primary" />
+                        <span className="text-sm font-bold text-transit-on-surface">Corridor Proximity Alerts</span>
+                      </div>
+                      <span className="font-label-caps text-[10px] font-semibold tracking-wider text-transit-on-surface-variant uppercase">
+                        Sound & Push
+                      </span>
+                    </div>
+                    <div className="flex flex-col items-center gap-2 sm:flex-row">
+                      <select
+                        className="w-full cursor-pointer appearance-none rounded-lg bg-white px-4 py-2.5 text-sm text-transit-on-surface focus:outline-none"
+                        value={alertStop}
+                        onChange={(event) => setAlertStop(event.target.value)}
+                      >
+                        {alertStopOptions.map((stop) => (
+                          <option key={stop} value={stop}>
+                            Notify when bus reaches {stop}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        disabled={subscribing}
+                        onClick={handleArrivalAlert}
+                        className={`flex w-full shrink-0 items-center justify-center gap-1 rounded-lg px-6 py-2.5 text-xs font-semibold text-white transition-colors sm:w-auto ${
+                          activeSubscription
+                            ? 'bg-slate-700 hover:bg-slate-800'
+                            : 'bg-transit-primary hover:bg-transit-primary-container'
+                        }`}
+                      >
+                        {activeSubscription ? (
+                          <>
+                            <BellOff className="h-[18px] w-[18px]" />
+                            Cancel Ping
+                          </>
+                        ) : (
+                          <>
+                            <Bell className="h-[18px] w-[18px]" />
+                            {subscribing ? 'Saving...' : 'Set Wakeup Ping'}
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    {notificationPermission === 'default' && subscriptions.some((item) => !item.notified) && (
+                      <button
+                        type="button"
+                        onClick={enableBrowserAlerts}
+                        className="rounded-lg border border-transit-outline-variant px-3 py-2 text-xs font-semibold text-transit-on-surface hover:bg-white"
+                      >
+                        Enable sound and browser notifications
+                      </button>
+                    )}
+                    <p className="text-xs text-transit-on-surface-variant">
+                      Plays a sound and a browser notification. Keep this tab open.
+                    </p>
+                  </div>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
 
-              {!isAdminView && (
-                <Button
-                  onClick={handleArrivalAlert}
-                  disabled={subscribing}
-                  className={`w-full ${
-                    activeSubscription
-                      ? 'bg-slate-700 text-white hover:bg-slate-800'
-                      : 'bg-blue-700 text-white hover:bg-blue-800'
-                  }`}
-                >
-                  {activeSubscription ? (
-                    <>
-                      <BellOff className="mr-2 h-4 w-4" />
-                      Cancel Arrival Alert
-                    </>
-                  ) : (
-                    <>
-                      <Bell className="mr-2 h-4 w-4" />
-                      {subscribing ? 'Saving...' : 'Get Notified on Arrival'}
-                    </>
-                  )}
-                </Button>
-              )}
+        <div className="mt-14 flex flex-col gap-4">
+          <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-center">
+            <div>
+              <span className="font-label-caps tracking-wider text-transit-on-surface-variant uppercase">
+                Metropolitan Link Overview
+              </span>
+              <h2 className="text-xl font-bold text-transit-on-surface">Campus Shuttle Dispatch Telemetry Matrix</h2>
+            </div>
+            <div className="flex items-center gap-2 text-sm text-transit-on-surface-variant">
+              <RefreshCw className="h-[18px] w-[18px] text-transit-tertiary" />
+              Auto-refreshed via live GPS socket
+            </div>
+          </div>
 
-              {!isAdminView && notificationPermission === 'default' && subscriptions.some((item) => !item.notified) && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={enableBrowserAlerts}
-                  className="mt-2 w-full"
-                >
-                  Enable sound and browser notifications
-                </Button>
-              )}
-
-              {!isAdminView && (
-                <p className="mt-2 text-xs text-slate-500">
-                  Plays a sound and a browser notification. Keep this tab open.
-                </p>
-              )}
-            </motion.div>
+          <div className="w-full overflow-x-auto rounded-xl bg-white shadow-sm">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-transit-surface-high font-label-caps text-[11px] tracking-wider text-transit-on-surface uppercase">
+                <tr>
+                  <th className="px-4 py-3">Corridor Bus</th>
+                  <th className="px-4 py-3">Designated Route</th>
+                  <th className="px-4 py-3">Current Fix</th>
+                  <th className="px-4 py-3">Next Stop & ETA</th>
+                  <th className="px-4 py-3">Occupancy</th>
+                  {!isAdminView && <th className="px-4 py-3 text-right">Quick Dispatch</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {buses.map((bus, index) => {
+                  const pct = occupancyPct(bus);
+                  const accent = BUS_ACCENTS[index % BUS_ACCENTS.length];
+                  return (
+                    <tr
+                      key={bus.id}
+                      className={`transition-colors hover:bg-transit-surface-low ${
+                        index % 2 === 1 ? 'bg-transit-surface-low/40' : ''
+                      }`}
+                    >
+                      <td className="px-4 py-3.5">
+                        <button
+                          type="button"
+                          className="flex items-center gap-2 font-semibold text-transit-on-surface"
+                          onClick={() => setSelectedBus(bus)}
+                        >
+                          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: accent }} />
+                          {bus.id}
+                        </button>
+                      </td>
+                      <td className="px-4 py-3.5 text-transit-on-surface">{bus.route}</td>
+                      <td className="px-4 py-3.5 text-transit-on-surface-variant">{bus.currentLocation}</td>
+                      <td className="px-4 py-3.5 text-transit-on-surface">
+                        <span className="font-semibold text-transit-primary">{bus.nextStop}</span> · {bus.eta}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <span className={`text-xs font-semibold ${pct >= 90 ? 'text-transit-error' : 'text-transit-on-surface'}`}>
+                            {bus.passengers}/{bus.capacity}
+                          </span>
+                          <div className="h-1.5 w-16 overflow-hidden rounded-full bg-transit-surface-high">
+                            <div
+                              className={`h-full ${occupancyBarClass(pct)}`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      </td>
+                      {!isAdminView && (
+                        <td className="px-4 py-3.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleBookSeat(bus.id)}
+                            className="inline-block rounded-lg bg-transit-surface-high px-3 py-1 text-xs font-semibold text-transit-on-surface transition-colors hover:bg-transit-primary hover:text-white"
+                          >
+                            Book Seat
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>

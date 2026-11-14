@@ -24,6 +24,11 @@
   --transit-error: #ba1a1a;
   --transit-outline: #747686;
   --transit-outline-variant: #c4c5d7;
+  --transit-primary-fixed: #dce1ff;
+  --transit-on-primary-fixed: #001551;
+  --transit-secondary-fixed: #acedff;
+  --transit-on-secondary-fixed: #001f26;
+  --transit-surface-container: #eaedff;
   --background: #faf8ff;
   --foreground: #131b2e;
   --card: #ffffff;
@@ -123,6 +128,11 @@
   --color-transit-error: var(--transit-error);
   --color-transit-outline: var(--transit-outline);
   --color-transit-outline-variant: var(--transit-outline-variant);
+  --color-transit-primary-fixed: var(--transit-primary-fixed);
+  --color-transit-on-primary-fixed: var(--transit-on-primary-fixed);
+  --color-transit-secondary-fixed: var(--transit-secondary-fixed);
+  --color-transit-on-secondary-fixed: var(--transit-on-secondary-fixed);
+  --color-transit-surface-container: var(--transit-surface-container);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

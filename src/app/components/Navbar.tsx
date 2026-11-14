@@ -31,7 +31,7 @@ export function Navbar() {
     { name: 'Schedule', href: '/schedule' },
     { name: 'Booking', href: '/booking' },
     { name: 'My Bookings', href: '/my-bookings' },
-    { name: 'Transport Guidelines', href: '/policy' },
+    ...(!isAuthenticated ? [{ name: 'Transport Guidelines', href: '/policy' }] : []),
   ];
 
   const linkClass = (href: string) => {
