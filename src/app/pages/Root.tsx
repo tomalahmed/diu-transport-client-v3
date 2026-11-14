@@ -5,9 +5,11 @@ import { ScrollToTop } from '../components/ScrollToTop';
 
 export function Root() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-transit-bg">
       <Navbar />
-      <Outlet />
+      <main className="pt-20">
+        <Outlet />
+      </main>
       <Footer />
       <ScrollToTop />
     </div>

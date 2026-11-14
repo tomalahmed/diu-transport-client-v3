@@ -5,8 +5,14 @@ export interface RouteItem {
   stops: string[];
   duration: string;
   frequency: string;
+  frequencyShort?: string;
   capacity: string;
+  capacitySeats?: number;
   color: string;
+  distance?: string;
+  activeBuses?: number;
+  totalBuses?: number;
+  activeDays?: string[];
 }
 
 export interface ScheduleItem {

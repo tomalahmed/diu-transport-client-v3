@@ -2,8 +2,30 @@
 
 :root {
   --font-size: 16px;
-  --background: #ffffff;
-  --foreground: oklch(0.145 0 0);
+  /* Public transit shell (Routes / Navbar draft) — does not replace shadcn --primary used by admin UI */
+  --transit-bg: #faf8ff;
+  --transit-primary: #0037b0;
+  --transit-primary-container: #1d4ed8;
+  --transit-on-primary: #ffffff;
+  --transit-surface: #ffffff;
+  --transit-surface-low: #f2f3ff;
+  --transit-surface-high: #e2e7ff;
+  --transit-surface-highest: #dae2fd;
+  --transit-on-surface: #131b2e;
+  --transit-on-surface-variant: #434655;
+  --transit-secondary: #00687a;
+  --transit-secondary-container: #57dffe;
+  --transit-tertiary: #004f35;
+  --transit-tertiary-container: #006a48;
+  --transit-tertiary-fixed: #6ffbbe;
+  --transit-tertiary-fixed-dim: #4edea3;
+  --transit-inverse: #283044;
+  --transit-inverse-on: #eef0ff;
+  --transit-error: #ba1a1a;
+  --transit-outline: #747686;
+  --transit-outline-variant: #c4c5d7;
+  --background: #faf8ff;
+  --foreground: #131b2e;
   --card: #ffffff;
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -79,6 +101,28 @@
 }
 
 @theme inline {
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --color-transit-bg: var(--transit-bg);
+  --color-transit-primary: var(--transit-primary);
+  --color-transit-primary-container: var(--transit-primary-container);
+  --color-transit-on-primary: var(--transit-on-primary);
+  --color-transit-surface: var(--transit-surface);
+  --color-transit-surface-low: var(--transit-surface-low);
+  --color-transit-surface-high: var(--transit-surface-high);
+  --color-transit-surface-highest: var(--transit-surface-highest);
+  --color-transit-on-surface: var(--transit-on-surface);
+  --color-transit-on-surface-variant: var(--transit-on-surface-variant);
+  --color-transit-secondary: var(--transit-secondary);
+  --color-transit-secondary-container: var(--transit-secondary-container);
+  --color-transit-tertiary: var(--transit-tertiary);
+  --color-transit-tertiary-container: var(--transit-tertiary-container);
+  --color-transit-tertiary-fixed: var(--transit-tertiary-fixed);
+  --color-transit-tertiary-fixed-dim: var(--transit-tertiary-fixed-dim);
+  --color-transit-inverse: var(--transit-inverse);
+  --color-transit-inverse-on: var(--transit-inverse-on);
+  --color-transit-error: var(--transit-error);
+  --color-transit-outline: var(--transit-outline);
+  --color-transit-outline-variant: var(--transit-outline-variant);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

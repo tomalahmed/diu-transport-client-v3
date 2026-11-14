@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Bot, MessageCircle, Send, X } from 'lucide-react';
+import { Bot, Send, X } from 'lucide-react';
 import { Button } from './ui/button';
 import { apiPost } from '../lib/api';
 import type { AssistantAskResponse } from '../lib/types';
@@ -206,7 +206,7 @@ export function BusAssistantChat() {
         className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-700 text-white shadow-lg ring-4 ring-blue-200 transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
         aria-label={open ? 'Close DIU Bus Assistant' : 'Open DIU Bus Assistant'}
       >
-        {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
+        {open ? <X className="h-6 w-6" /> : <Bot className="h-7 w-7" />}
       </button>
     </div>,
     document.body,
