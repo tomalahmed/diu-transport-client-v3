@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { User, Phone, MapPin, Award, Clock, Shield } from 'lucide-react';
+import { User, Phone, MapPin, Award, Clock } from 'lucide-react';
 
 const drivers = [
   {
@@ -95,7 +95,7 @@ const supervisors = [
 
 export function Drivers() {
   return (
-    <div className="min-h-screen py-16">
+    <div className="min-h-screen bg-transit-bg py-16 text-transit-on-surface">
       <div className="container-page">
         <motion.div
           className="mb-12 text-center"
@@ -103,17 +103,17 @@ export function Drivers() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <h1 className="text-4xl text-slate-900 md:text-5xl">Our Drivers</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-slate-600">
+          <h1 className="text-4xl text-transit-on-surface md:text-5xl">Our Drivers</h1>
+          <p className="mx-auto mt-4 max-w-2xl text-transit-on-surface-variant">
             Meet our professional and experienced drivers committed to your safe journey
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12">
+        <div className="mb-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {drivers.map((driver, index) => (
             <motion.div
               key={driver.id}
-              className="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
+              className="group rounded-xl border border-transit-outline-variant/40 bg-transit-surface p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, delay: index * 0.04 }}
@@ -122,29 +122,32 @@ export function Drivers() {
                 {driver.photo}
               </div>
 
-              <h3 className="mb-4 text-center text-lg text-slate-900">{driver.name}</h3>
+              <h3 className="mb-4 text-center text-lg text-transit-on-surface">{driver.name}</h3>
 
               <div className="space-y-3 text-sm">
                 <div className="flex items-start gap-2">
-                  <Phone className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600" />
-                  <a href={`tel:${driver.phone}`} className="text-slate-700 hover:text-blue-700">
+                  <Phone className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <a
+                    href={`tel:${driver.phone}`}
+                    className="text-transit-on-surface-variant hover:text-transit-primary"
+                  >
                     {driver.phone}
                   </a>
                 </div>
 
                 <div className="flex items-start gap-2">
-                  <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-600" />
-                  <span className="text-slate-700">{driver.route}</span>
+                  <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-600 dark:text-blue-400" />
+                  <span className="text-transit-on-surface-variant">{driver.route}</span>
                 </div>
 
                 <div className="flex items-start gap-2">
-                  <Clock className="mt-0.5 h-4 w-4 flex-shrink-0 text-indigo-600" />
-                  <span className="text-slate-700">{driver.experience} experience</span>
+                  <Clock className="mt-0.5 h-4 w-4 flex-shrink-0 text-indigo-600 dark:text-indigo-400" />
+                  <span className="text-transit-on-surface-variant">{driver.experience} experience</span>
                 </div>
 
                 <div className="flex items-start gap-2">
-                  <Award className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600" />
-                  <span className="text-slate-700">License: {driver.license}</span>
+                  <Award className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600 dark:text-amber-400" />
+                  <span className="text-transit-on-surface-variant">License: {driver.license}</span>
                 </div>
               </div>
             </motion.div>
@@ -157,39 +160,48 @@ export function Drivers() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.2 }}
         >
-          <h2 className="mb-8 text-center text-2xl text-slate-900">Transport Supervisors</h2>
-          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          <h2 className="mb-8 text-center text-2xl text-transit-on-surface">Transport Supervisors</h2>
+          <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
             {supervisors.map((supervisor, index) => (
               <motion.div
                 key={index}
-                className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+                className="rounded-xl border border-transit-outline-variant/40 bg-transit-surface p-6 shadow-sm"
                 initial={{ opacity: 0, x: index % 2 === 0 ? -20 : 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.35, delay: 0.25 + index * 0.08 }}
               >
                 <div className="flex items-start gap-4">
                   <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-emerald-500 text-xl text-white">
-                    {supervisor.name.split(' ').map(n => n[0]).join('')}
+                    {supervisor.name
+                      .split(' ')
+                      .map((n) => n[0])
+                      .join('')}
                   </div>
                   <div className="flex-1">
-                    <h3 className="mb-1 text-lg text-slate-900">{supervisor.name}</h3>
-                    <p className="mb-3 text-sm text-slate-600">{supervisor.position}</p>
+                    <h3 className="mb-1 text-lg text-transit-on-surface">{supervisor.name}</h3>
+                    <p className="mb-3 text-sm text-transit-on-surface-variant">{supervisor.position}</p>
                     <div className="space-y-2 text-sm">
                       <div className="flex items-center gap-2">
-                        <Phone className="h-4 w-4 text-emerald-600" />
-                        <a href={`tel:${supervisor.phone}`} className="text-slate-700 hover:text-blue-700">
+                        <Phone className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                        <a
+                          href={`tel:${supervisor.phone}`}
+                          className="text-transit-on-surface-variant hover:text-transit-primary"
+                        >
                           {supervisor.phone}
                         </a>
                       </div>
                       <div className="flex items-center gap-2">
-                        <User className="h-4 w-4 text-blue-600" />
-                        <a href={`mailto:${supervisor.email}`} className="text-slate-700 hover:text-blue-700">
+                        <User className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                        <a
+                          href={`mailto:${supervisor.email}`}
+                          className="text-transit-on-surface-variant hover:text-transit-primary"
+                        >
                           {supervisor.email}
                         </a>
                       </div>
                       <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-indigo-600" />
-                        <span className="text-slate-700">{supervisor.office}</span>
+                        <MapPin className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                        <span className="text-transit-on-surface-variant">{supervisor.office}</span>
                       </div>
                     </div>
                   </div>
@@ -200,33 +212,36 @@ export function Drivers() {
         </motion.div>
 
         <motion.div
-          className="rounded-xl border border-red-200 bg-red-50 p-8"
+          className="rounded-xl border border-red-500/30 bg-red-50 p-8 dark:bg-red-500/10"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.35 }}
         >
-          <h3 className="mb-4 text-center text-2xl text-red-800">Emergency Transport Contact</h3>
+          <h3 className="mb-4 text-center text-2xl text-red-800 dark:text-red-300">Emergency Transport Contact</h3>
           <div className="text-center">
-            <p className="mb-4 text-slate-700">
+            <p className="mb-4 text-transit-on-surface-variant">
               For urgent transport-related matters or emergencies during operation hours:
             </p>
-            <div className="flex items-center justify-center gap-3 text-2xl text-red-700">
+            <div className="flex items-center justify-center gap-3 text-2xl text-red-700 dark:text-red-300">
               <Phone className="h-6 w-6" />
-              <a href="tel:+8801234567891" className="hover:text-red-800">+880 1234-567891</a>
+              <a href="tel:+8801234567891" className="hover:text-red-800 dark:hover:text-red-200">
+                +880 1234-567891
+              </a>
             </div>
-            <p className="mt-4 text-sm text-slate-600">Available 24/7 during operational days</p>
+            <p className="mt-4 text-sm text-transit-on-surface-variant">Available 24/7 during operational days</p>
           </div>
         </motion.div>
 
         <motion.div
-          className="mt-8 rounded-xl border border-blue-100 bg-blue-50 p-6"
+          className="mt-8 rounded-xl border border-transit-primary/20 bg-transit-primary/5 p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.35, delay: 0.45 }}
         >
-          <p className="text-center text-slate-700">
-            <strong>Note:</strong> All our drivers are professionally trained, licensed, and verified.
-            They undergo regular health checkups and safety training to ensure your safe journey.
+          <p className="text-center text-transit-on-surface-variant">
+            <strong className="text-transit-on-surface">Note:</strong> All our drivers are professionally trained,
+            licensed, and verified. They undergo regular health checkups and safety training to ensure your safe
+            journey.
           </p>
         </motion.div>
       </div>

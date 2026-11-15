@@ -629,8 +629,8 @@ export function LiveTracking() {
           </div>
 
           <div className="flex flex-col gap-6 lg:col-span-7">
-            <div className="relative flex min-h-[440px] flex-col overflow-hidden rounded-2xl bg-transit-inverse text-transit-inverse-on shadow-xl">
-              <div className="absolute inset-0">
+            <div className="relative flex min-h-[440px] flex-col overflow-hidden rounded-2xl border border-transit-outline-variant/40 bg-transit-surface-low text-transit-on-surface shadow-xl">
+              <div className="absolute inset-0 z-0">
                 <TrackingMap
                   key={`${selectedBus.id}-${mapZoomToken}`}
                   buses={buses}
@@ -639,8 +639,8 @@ export function LiveTracking() {
                 />
               </div>
 
-              <div className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-transit-inverse via-transit-inverse/80 to-transparent p-4">
-                <div className="pointer-events-auto flex items-center gap-2 rounded-xl bg-transit-surface/90 px-4 py-1.5 text-transit-on-surface shadow-lg backdrop-blur-md">
+              <div className="pointer-events-none relative z-20 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-black/55 via-black/20 to-transparent p-4">
+                <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-transit-outline-variant/40 bg-transit-surface/95 px-4 py-1.5 text-transit-on-surface shadow-lg backdrop-blur-md">
                   <span className="h-2.5 w-2.5 rounded-full bg-transit-primary-container" />
                   <div className="flex flex-col">
                     <span className="font-label-caps text-[10px] tracking-wider text-transit-on-surface-variant uppercase">
@@ -651,17 +651,17 @@ export function LiveTracking() {
                     </span>
                   </div>
                 </div>
-                <div className="pointer-events-auto flex items-center gap-1 rounded-xl bg-transit-inverse/85 px-4 py-1.5 text-sm text-transit-inverse-on shadow-md backdrop-blur-md">
+                <div className="pointer-events-auto flex items-center gap-1 rounded-xl border border-white/10 bg-black/70 px-4 py-1.5 text-sm text-white shadow-md backdrop-blur-md">
                   <span className="text-xs font-semibold">Traffic: Moderate (Flowing)</span>
-                  <span className="text-transit-outline-variant">•</span>
+                  <span className="text-white/50">•</span>
                   <span className="text-xs font-semibold">28°C Clear</span>
                 </div>
               </div>
 
-              <div className="relative flex-grow" />
+              <div className="relative z-0 flex-grow" />
 
-              <div className="relative z-10 flex items-end justify-between p-4">
-                <div className="flex flex-wrap items-center gap-2 rounded-lg bg-transit-inverse/90 px-4 py-1.5 text-transit-inverse-on backdrop-blur-md">
+              <div className="relative z-20 flex items-end justify-between bg-gradient-to-t from-black/50 via-black/15 to-transparent p-4">
+                <div className="flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-black/70 px-4 py-1.5 text-white backdrop-blur-md">
                   {buses.slice(0, 4).map((bus, index) => (
                     <span key={bus.id} className="flex items-center gap-1 font-label-caps text-[11px]">
                       <span
@@ -680,7 +680,7 @@ export function LiveTracking() {
                   <button
                     type="button"
                     aria-label="Refresh map focus"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-transit-surface text-transit-on-surface transition-colors hover:bg-transit-surface-high"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-transit-outline-variant/40 bg-transit-surface text-transit-on-surface transition-colors hover:bg-transit-surface-high"
                     onClick={() => setMapZoomToken((n) => n + 1)}
                   >
                     <Plus className="h-[18px] w-[18px]" />
@@ -688,7 +688,7 @@ export function LiveTracking() {
                   <button
                     type="button"
                     aria-label="Reset map"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-transit-surface text-transit-on-surface transition-colors hover:bg-transit-surface-high"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-transit-outline-variant/40 bg-transit-surface text-transit-on-surface transition-colors hover:bg-transit-surface-high"
                     onClick={() => setMapZoomToken((n) => n + 1)}
                   >
                     <Minus className="h-[18px] w-[18px]" />

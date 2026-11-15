@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, Polyline } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
 import { useTheme } from 'next-themes';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -57,25 +57,45 @@ function getMarkerIcon(bus: TrackingBus, isSelected: boolean) {
   return busIcon;
 }
 
+function MapInvalidateSize({ busCount, selectedBusId, themeKey }: { busCount: number; selectedBusId: string; themeKey: string }) {
+  const map = useMap();
+
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      map.invalidateSize();
+    }, 50);
+    return () => window.clearTimeout(id);
+  }, [map, busCount, selectedBusId, themeKey]);
+
+  return null;
+}
+
 export function TrackingMap({ buses, selectedBusId, routePath = [] }: TrackingMapProps) {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
   const tiles = isDark ? DARK_TILES : LIGHT_TILES;
   const busesWithCoords = buses.filter((bus) => bus.coordinates);
-
-  useEffect(() => {
-    // Leaflet needs an explicit size recalculation when mounted inside animated layouts.
-    window.dispatchEvent(new Event('resize'));
-  }, [busesWithCoords.length, selectedBusId, isDark]);
+  const themeKey = isDark ? 'dark' : 'light';
 
   return (
-    <MapContainer center={DHAKA_CENTER} zoom={12} className="h-96 w-full" scrollWheelZoom>
-      <TileLayer key={isDark ? 'dark' : 'light'} attribution={tiles.attribution} url={tiles.url} />
+    <MapContainer
+      key={themeKey}
+      center={DHAKA_CENTER}
+      zoom={12}
+      className="h-full w-full min-h-[440px] bg-[#0f131d] [&_.leaflet-pane]:!z-[1] [&_.leaflet-control-attribution]:bg-black/50 [&_.leaflet-control-attribution]:text-white/80"
+      scrollWheelZoom
+    >
+      <MapInvalidateSize
+        busCount={busesWithCoords.length}
+        selectedBusId={selectedBusId}
+        themeKey={themeKey}
+      />
+      <TileLayer attribution={tiles.attribution} url={tiles.url} />
 
       {routePath.length > 1 && (
         <Polyline
           positions={routePath}
-          pathOptions={{ color: isDark ? '#38bdf8' : '#2563eb', weight: 4, opacity: 0.7 }}
+          pathOptions={{ color: isDark ? '#38bdf8' : '#2563eb', weight: 4, opacity: isDark ? 0.9 : 0.7 }}
         />
       )}
 
@@ -86,7 +106,7 @@ export function TrackingMap({ buses, selectedBusId, routePath = [] }: TrackingMa
           icon={getMarkerIcon(bus, bus.id === selectedBusId)}
         >
           <Popup>
-            <div className="text-sm">
+            <div className="text-sm text-slate-900">
               <div className="font-semibold">{bus.id}</div>
               <div>{bus.route}</div>
               <div>{bus.currentLocation}</div>
