@@ -1,85 +1,144 @@
-import { Bus, MapPin, Clock, Bell, Route, Shield } from 'lucide-react';
+import { Link } from 'react-router';
+import {
+  Bell,
+  CalendarDays,
+  ChevronRight,
+  Leaf,
+  MapPinned,
+  Satellite,
+  Ticket,
+} from 'lucide-react';
 import { motion } from 'motion/react';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 
 const features = [
   {
-    icon: Bus,
+    icon: MapPinned,
     title: 'Structured Route Coverage',
-    description: 'Clear route maps with stop sequences and operating windows for each service line.',
-    color: 'text-blue-700'
+    description:
+      'Clear corridor maps with stop sequences, interchange nodes, and operating windows across Dhaka & Ashulia feeder lines.',
+    href: '/routes',
+    linkLabel: 'View corridor sequences',
+    iconWrap: 'bg-blue-50 border-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:text-white',
+    titleHover: 'group-hover:text-blue-600',
+    linkClass: 'text-blue-600',
+    borderHover: 'hover:border-blue-400/50',
   },
   {
-    icon: MapPin,
-    title: 'Live Bus Tracking',
-    description: 'Monitor active buses and check next-stop ETA before leaving for the station.',
-    color: 'text-emerald-600'
+    icon: Satellite,
+    title: 'Live Bus Telemetry & Radar',
+    description:
+      'Monitor active buses, next-stop ETA, and seat occupancy before you walk out — refreshed from live GPS feeds.',
+    href: '/tracking',
+    linkLabel: 'Open live radar view',
+    iconWrap: 'bg-cyan-50 border-cyan-100 text-cyan-600 group-hover:bg-cyan-500 group-hover:text-white',
+    titleHover: 'group-hover:text-cyan-600',
+    linkClass: 'text-cyan-600',
+    borderHover: 'hover:border-cyan-400/50',
   },
   {
-    icon: Clock,
-    title: 'Reliable Schedule View',
-    description: 'Weekday and weekend schedules are grouped for quick and accurate planning.',
-    color: 'text-cyan-700'
+    icon: Ticket,
+    title: 'Smart Seat Reservations',
+    description:
+      'Reserve free seats for peak hours, respect faculty priority slots, and confirm with an instant boarding pass.',
+    href: '/booking',
+    linkLabel: 'Book campus seat',
+    iconWrap: 'bg-indigo-50 border-indigo-100 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white',
+    titleHover: 'group-hover:text-indigo-600',
+    linkClass: 'text-indigo-600',
+    borderHover: 'hover:border-indigo-400/50',
+  },
+  {
+    icon: CalendarDays,
+    title: 'Master Transit Schedule',
+    description:
+      'Weekday, weekend, and peak windows grouped by time block for dependable arrival planning.',
+    href: '/schedule',
+    linkLabel: 'Inspect timetables',
+    iconWrap: 'bg-sky-50 border-sky-100 text-sky-600 group-hover:bg-sky-600 group-hover:text-white',
+    titleHover: 'group-hover:text-sky-600',
+    linkClass: 'text-sky-600',
+    borderHover: 'hover:border-sky-400/50',
   },
   {
     icon: Bell,
-    title: 'Service Announcements',
-    description: 'Operational advisories and route updates are surfaced in one dashboard.',
-    color: 'text-indigo-600'
+    title: 'Real-Time Service Advisories',
+    description:
+      'Trip status changes, arrival pings, and operational notices surface in the portal so you can adjust early.',
+    href: '/tracking',
+    linkLabel: 'Open live tracking',
+    iconWrap: 'bg-amber-50 border-amber-100 text-amber-600 group-hover:bg-amber-500 group-hover:text-white',
+    titleHover: 'group-hover:text-amber-600',
+    linkClass: 'text-amber-600',
+    borderHover: 'hover:border-amber-400/50',
   },
   {
-    icon: Route,
-    title: 'Stop-to-Stop Visibility',
-    description: 'See current, next, and terminal stops to understand trip progress at a glance.',
-    color: 'text-violet-700'
+    icon: Leaf,
+    title: 'Transit Passes & History',
+    description:
+      'View upcoming reservations, cancel before cutoff, and keep boarding QR stubs ready from My Bookings.',
+    href: '/my-bookings',
+    linkLabel: 'View my passes',
+    iconWrap: 'bg-emerald-50 border-emerald-100 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white',
+    titleHover: 'group-hover:text-emerald-600',
+    linkClass: 'text-emerald-600',
+    borderHover: 'hover:border-emerald-400/50',
   },
-  {
-    icon: Shield,
-    title: 'Policy-Driven Safety',
-    description: 'Travel rules, conduct expectations, and emergency contacts are easy to access.',
-    color: 'text-rose-600'
-  }
 ];
 
 export function Features() {
   return (
-    <section className="bg-white py-20">
+    <section className="relative bg-gradient-to-b from-[#f8fafc] via-white to-slate-50 py-24" id="features-section">
       <div className="container-page">
         <motion.div
-          className="mb-12 text-center"
-          initial={{ opacity: 0, y: 30 }}
+          className="mx-auto mb-16 max-w-3xl text-center"
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.45 }}
+          transition={{ duration: 0.4 }}
         >
-          <h2 className="text-3xl text-slate-900 md:text-4xl">Everything needed for daily transport</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-slate-600">
-            A complete student-first transport portal with route intelligence, live status, and standardized policy support.
+          <span className="rounded-full border border-blue-200/60 bg-blue-50 px-3.5 py-1.5 text-xs font-bold tracking-widest text-blue-600 uppercase">
+            Comprehensive App Suite
+          </span>
+          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            Everything needed for daily transport
+          </h2>
+          <p className="mt-3 text-base text-slate-600 sm:text-lg">
+            A complete student-first transport portal with route intelligence, live telemetry, free seat booking, and
+            campus policy support.
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {features.map((feature, index) => {
             const Icon = feature.icon;
             return (
               <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
+                key={feature.title}
+                initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.35, delay: index * 0.06 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.35, delay: index * 0.05 }}
               >
-                <Card className="h-full border-slate-200/80 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-                  <CardHeader>
-                    <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-slate-100">
-                      <Icon className={`h-5 w-5 ${feature.color}`} />
-                    </div>
-                    <CardTitle className="text-slate-900">{feature.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm leading-6 text-slate-600">{feature.description}</p>
-                  </CardContent>
-                </Card>
+                <Link
+                  to={feature.href}
+                  className={`group block h-full rounded-2xl border border-slate-200/80 bg-white p-7 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08),0_0_1px_1px_rgba(59,130,246,0.12)] transition duration-300 hover:shadow-xl ${feature.borderHover}`}
+                >
+                  <div
+                    className={`mb-5 flex h-12 w-12 items-center justify-center rounded-xl border text-xl transition-colors ${feature.iconWrap}`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className={`mb-2 text-lg font-bold text-slate-900 transition-colors ${feature.titleHover}`}>
+                    {feature.title}
+                  </h3>
+                  <p className="mb-4 text-sm leading-relaxed text-slate-600">{feature.description}</p>
+                  <div
+                    className={`flex items-center gap-1.5 text-xs font-semibold transition-transform group-hover:translate-x-1 ${feature.linkClass}`}
+                  >
+                    <span>{feature.linkLabel}</span>
+                    <ChevronRight className="h-2.5 w-2.5" />
+                  </div>
+                </Link>
               </motion.div>
             );
           })}

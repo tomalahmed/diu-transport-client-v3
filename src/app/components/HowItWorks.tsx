@@ -1,73 +1,101 @@
-import { Search, MapPin, Bus, CheckCircle } from 'lucide-react';
+import { Check, GraduationCap, QrCode, SatelliteDish, Search } from 'lucide-react';
 import { motion } from 'motion/react';
 
 const steps = [
   {
+    step: '01',
     icon: Search,
     title: 'Select Your Route',
-    description: 'Choose your destination and view available bus routes',
-    step: '01'
+    description:
+      'Choose from major Dhaka corridors serving Daffodil Smart City — Uttara, Dhanmondi, Mirpur, Motijheel, and more.',
+    meta: 'Campus corridor map',
+    iconBg: 'bg-blue-600',
+    borderHover: 'hover:border-blue-500/40',
+    numHover: 'group-hover:text-blue-100',
   },
   {
-    icon: MapPin,
+    step: '02',
+    icon: SatelliteDish,
     title: 'Track in Real-Time',
-    description: 'See your bus location live on the map',
-    step: '02'
+    description:
+      'Inspect vehicle movement, next-stop ETA, and seat occupancy before walking to your pick-up spot.',
+    meta: 'Live GPS updates',
+    iconBg: 'bg-cyan-600',
+    borderHover: 'hover:border-cyan-500/40',
+    numHover: 'group-hover:text-cyan-100',
   },
   {
-    icon: Bus,
-    title: 'Board Your Bus',
-    description: 'Get notified when your bus arrives at your stop',
-    step: '03'
+    step: '03',
+    icon: QrCode,
+    title: 'Scan & Board Easily',
+    description:
+      'Show your digital boarding pass from My Bookings at the gate for quick verification — free reservations, no payment.',
+    meta: 'Contactless boarding pass',
+    iconBg: 'bg-indigo-600',
+    borderHover: 'hover:border-indigo-500/40',
+    numHover: 'group-hover:text-indigo-100',
   },
   {
-    icon: CheckCircle,
-    title: 'Reach Your Destination',
-    description: 'Enjoy a comfortable and timely journey',
-    step: '04'
-  }
+    step: '04',
+    icon: GraduationCap,
+    title: 'Arrive on Campus',
+    description:
+      'Disembark at Daffodil Smart City ready for lectures and labs — with alerts if your shuttle is approaching.',
+    meta: 'Zero-hassle commute',
+    iconBg: 'bg-emerald-600',
+    borderHover: 'hover:border-emerald-500/40',
+    numHover: 'group-hover:text-emerald-100',
+  },
 ];
 
 export function HowItWorks() {
   return (
-    <section className="bg-slate-50 py-20">
+    <section className="border-y border-slate-200/70 bg-white py-24" id="how-it-works">
       <div className="container-page">
         <motion.div
-          className="mb-12 text-center"
-          initial={{ opacity: 0, y: 30 }}
+          className="mx-auto mb-16 max-w-2xl text-center"
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.45 }}
+          transition={{ duration: 0.4 }}
         >
-          <h2 className="text-3xl text-slate-900 md:text-4xl">How it works</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-slate-600">
-            Get started with DIU Transport in four simple steps
+          <span className="rounded-full border border-cyan-200 bg-cyan-50 px-3.5 py-1.5 text-xs font-bold tracking-widest text-cyan-600 uppercase">
+            Seamless 4-Step Flow
+          </span>
+          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">How It Works</h2>
+          <p className="mt-2 text-base text-slate-600">
+            Get to and from DIU Daffodil Smart City in four simple steps
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="relative grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, index) => {
             const Icon = step.icon;
             return (
               <motion.div
-                key={index}
-                className="relative rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm"
+                key={step.step}
+                className={`group relative rounded-2xl border border-slate-200/80 bg-slate-50/80 p-6 transition duration-300 hover:bg-white ${step.borderHover}`}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.35, delay: index * 0.08 }}
+                transition={{ duration: 0.35, delay: index * 0.07 }}
               >
-                <div className="absolute right-4 top-4 text-4xl text-slate-100">
+                <span
+                  className={`absolute top-4 right-5 font-mono text-4xl font-black text-slate-200/80 transition-colors ${step.numHover}`}
+                >
                   {step.step}
+                </span>
+                <div
+                  className={`mb-6 flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-md transition-transform group-hover:scale-105 ${step.iconBg}`}
+                >
+                  <Icon className="h-6 w-6" />
                 </div>
-
-                <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white">
-                  <Icon className="h-7 w-7" />
+                <h3 className="mb-2 text-lg font-bold text-slate-900">{step.title}</h3>
+                <p className="text-sm leading-relaxed text-slate-600">{step.description}</p>
+                <div className="mt-4 flex items-center gap-2 border-t border-slate-200/60 pt-4 text-xs font-medium text-slate-500">
+                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                  <span>{step.meta}</span>
                 </div>
-                <h3 className="mb-2 text-lg text-slate-900">
-                  {step.title}
-                </h3>
-                <p className="text-sm text-slate-600">{step.description}</p>
               </motion.div>
             );
           })}
