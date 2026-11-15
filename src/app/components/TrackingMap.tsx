@@ -1,10 +1,22 @@
 import { useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline } from 'react-leaflet';
+import { useTheme } from 'next-themes';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { TrackingBus } from '../lib/types';
 
 const DHAKA_CENTER: [number, number] = [23.82, 90.36];
+
+const LIGHT_TILES = {
+  url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+};
+
+const DARK_TILES = {
+  url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+  attribution:
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+};
 
 const busIcon = L.divIcon({
   className: '',
@@ -46,22 +58,25 @@ function getMarkerIcon(bus: TrackingBus, isSelected: boolean) {
 }
 
 export function TrackingMap({ buses, selectedBusId, routePath = [] }: TrackingMapProps) {
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
+  const tiles = isDark ? DARK_TILES : LIGHT_TILES;
   const busesWithCoords = buses.filter((bus) => bus.coordinates);
 
   useEffect(() => {
     // Leaflet needs an explicit size recalculation when mounted inside animated layouts.
     window.dispatchEvent(new Event('resize'));
-  }, [busesWithCoords.length, selectedBusId]);
+  }, [busesWithCoords.length, selectedBusId, isDark]);
 
   return (
     <MapContainer center={DHAKA_CENTER} zoom={12} className="h-96 w-full" scrollWheelZoom>
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
+      <TileLayer key={isDark ? 'dark' : 'light'} attribution={tiles.attribution} url={tiles.url} />
 
       {routePath.length > 1 && (
-        <Polyline positions={routePath} pathOptions={{ color: '#2563eb', weight: 4, opacity: 0.7 }} />
+        <Polyline
+          positions={routePath}
+          pathOptions={{ color: isDark ? '#38bdf8' : '#2563eb', weight: 4, opacity: 0.7 }}
+        />
       )}
 
       {busesWithCoords.map((bus) => (

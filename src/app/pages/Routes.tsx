@@ -36,7 +36,7 @@ const CORRIDOR_META: Record<number, CorridorMeta> = {
   1: {
     key: 'dhanmondi',
     badge: 'Route 01 • Indigo Shuttle',
-    badgeClass: 'bg-transit-primary-container text-white',
+    badgeClass: 'bg-transit-primary-container text-transit-on-primary',
     accentClass: 'text-transit-primary-container',
     progressClass: 'bg-transit-primary-container',
     progressWidth: 'w-2/5',
@@ -199,7 +199,7 @@ export function Routes() {
             </p>
           </div>
 
-          <div className="grid shrink-0 grid-cols-3 gap-2 rounded-2xl bg-white/80 p-2 shadow-lg backdrop-blur-xl">
+          <div className="grid shrink-0 grid-cols-3 gap-2 rounded-2xl bg-transit-surface/80 p-2 shadow-lg backdrop-blur-xl">
             <div className="flex flex-col rounded-xl bg-transit-surface-low px-4 py-2">
               <span className="font-label-caps uppercase text-transit-on-surface-variant">Fleet In Motion</span>
               <div className="mt-0.5 flex items-baseline gap-1">
@@ -223,11 +223,11 @@ export function Routes() {
           </div>
         </div>
 
-        <div className="mb-8 flex w-full flex-col items-stretch justify-between gap-4 rounded-2xl bg-white/90 p-3 shadow-xl backdrop-blur-2xl md:p-4 xl:flex-row xl:items-center">
+        <div className="mb-8 flex w-full flex-col items-stretch justify-between gap-4 rounded-2xl bg-transit-surface/90 p-3 shadow-xl backdrop-blur-2xl md:p-4 xl:flex-row xl:items-center">
           <div className="relative min-w-[280px] flex-1">
             <Search className="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-transit-on-surface-variant" />
             <input
-              className="w-full rounded-xl bg-transit-surface-low py-3 pr-4 pl-12 text-sm text-transit-on-surface placeholder:text-transit-on-surface-variant/70 transition-all focus:bg-white focus:shadow-[0_0_0_2px_#1d4ed8] focus:outline-none"
+              className="w-full rounded-xl bg-transit-surface-low py-3 pr-4 pl-12 text-sm text-transit-on-surface placeholder:text-transit-on-surface-variant/70 transition-all focus:bg-transit-surface focus:shadow-[0_0_0_2px_var(--transit-primary-container)] focus:outline-none"
               placeholder="Search by stop name, sector, or route ID (e.g., Mirpur-10, Kalyanpur)..."
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -242,7 +242,7 @@ export function Routes() {
                 onClick={() => setFilter(tab.key)}
                 className={`rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition-all ${
                   filter === tab.key
-                    ? 'bg-transit-primary text-white shadow-sm'
+                    ? 'bg-transit-primary text-transit-on-primary shadow-sm'
                     : 'text-transit-on-surface-variant hover:bg-transit-surface-high hover:text-transit-on-surface'
                 }`}
               >
@@ -275,7 +275,7 @@ export function Routes() {
         {error && <p className="text-center text-transit-error">{error}</p>}
 
         {!loading && !error && filtered.length === 0 && (
-          <p className="rounded-2xl bg-white p-8 text-center text-transit-on-surface-variant shadow-md">
+          <p className="rounded-2xl bg-transit-surface p-8 text-center text-transit-on-surface-variant shadow-md">
             No corridors match this search.
           </p>
         )}
@@ -287,7 +287,7 @@ export function Routes() {
           return (
             <motion.article
               key={route.routeId || route.id}
-              className="group relative flex flex-col gap-6 rounded-3xl bg-white/85 p-6 shadow-xl backdrop-blur-xl transition-all duration-300 hover:shadow-2xl sm:p-9"
+              className="group relative flex flex-col gap-6 rounded-3xl bg-transit-surface/85 p-6 shadow-xl backdrop-blur-xl transition-all duration-300 hover:shadow-2xl sm:p-9"
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, delay: index * 0.05 }}
@@ -425,7 +425,7 @@ export function Routes() {
                   </Link>
                   <Link
                     to="/tracking"
-                    className="inline-flex items-center gap-1 rounded-xl bg-transit-primary px-6 py-2.5 text-sm font-semibold text-white shadow-[0_4px_20px_rgba(29,78,216,0.35)] transition hover:bg-transit-primary-container"
+                    className="inline-flex items-center gap-1 rounded-xl bg-transit-primary px-6 py-2.5 text-sm font-semibold text-transit-on-primary shadow-[0_4px_20px_rgba(29,78,216,0.35)] transition hover:bg-transit-primary-container"
                   >
                     <Navigation className="h-[18px] w-[18px]" />
                     Track Live
@@ -474,14 +474,14 @@ export function Routes() {
               <button
                 type="button"
                 onClick={() => setStopModalOpen(true)}
-                className="flex w-full items-center justify-center gap-1 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-transit-on-surface shadow-md transition hover:bg-transit-bg sm:w-auto"
+                className="flex w-full items-center justify-center gap-1 rounded-xl bg-transit-surface px-6 py-3 text-sm font-semibold text-transit-on-surface shadow-md transition hover:bg-transit-bg sm:w-auto"
               >
                 <Plus className="h-5 w-5" />
                 Request New Stop
               </button>
               <Link
                 to="/booking"
-                className="flex w-full items-center justify-center gap-1 rounded-xl bg-transit-primary px-9 py-3 text-sm font-semibold text-white shadow-[0_4px_20px_rgba(29,78,216,0.35)] transition hover:bg-transit-primary-container sm:w-auto"
+                className="flex w-full items-center justify-center gap-1 rounded-xl bg-transit-primary px-9 py-3 text-sm font-semibold text-transit-on-primary shadow-[0_4px_20px_rgba(29,78,216,0.35)] transition hover:bg-transit-primary-container sm:w-auto"
               >
                 Reserve a Seat
               </Link>
@@ -492,10 +492,10 @@ export function Routes() {
 
       {stopModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-transit-on-surface/40 p-4 backdrop-blur-md">
-          <div className="flex w-full max-w-lg flex-col gap-4 rounded-3xl bg-white p-9 shadow-2xl">
+          <div className="flex w-full max-w-lg flex-col gap-4 rounded-3xl bg-transit-surface p-9 shadow-2xl">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-transit-primary-container text-white">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-transit-primary-container text-transit-on-primary">
                   <MapPin className="h-5 w-5" />
                 </div>
                 <div>
@@ -556,7 +556,7 @@ export function Routes() {
               </button>
               <button
                 type="button"
-                className="rounded-xl bg-transit-primary px-6 py-2 text-sm font-semibold text-white shadow-md transition hover:bg-transit-primary-container disabled:opacity-70"
+                className="rounded-xl bg-transit-primary px-6 py-2 text-sm font-semibold text-transit-on-primary shadow-md transition hover:bg-transit-primary-container disabled:opacity-70"
                 disabled={submittingStop}
                 onClick={submitStopSuggestion}
               >

@@ -196,7 +196,7 @@ export function Schedule() {
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-4 rounded-2xl bg-white/80 p-2 shadow-sm backdrop-blur-md">
+          <div className="flex shrink-0 items-center gap-4 rounded-2xl bg-transit-surface/80 p-2 shadow-sm backdrop-blur-md">
             <div className="flex flex-col px-4 py-1">
               <span className="font-label-caps uppercase text-transit-on-surface-variant">Current Fleet</span>
               <span className="text-lg font-bold text-transit-primary">42 Buses</span>
@@ -212,14 +212,14 @@ export function Schedule() {
           </div>
         </section>
 
-        <section className="flex flex-col justify-between gap-4 rounded-2xl bg-white/60 p-4 shadow-sm backdrop-blur-xl lg:flex-row lg:items-center">
+        <section className="flex flex-col justify-between gap-4 rounded-2xl bg-transit-surface/60 p-4 shadow-sm backdrop-blur-xl lg:flex-row lg:items-center">
           <div className="inline-flex rounded-xl bg-transit-surface-low p-1">
             <button
               type="button"
               onClick={() => setActiveTab('weekday')}
               className={`flex items-center gap-1 rounded-lg px-6 py-2 text-sm font-semibold transition-all duration-200 ${
                 activeTab === 'weekday'
-                  ? 'bg-transit-primary text-white shadow-[0_4px_16px_rgba(0,55,176,0.25)]'
+                  ? 'bg-transit-primary text-transit-on-primary shadow-[0_4px_16px_rgba(0,55,176,0.25)]'
                   : 'text-transit-on-surface-variant hover:text-transit-on-surface'
               }`}
             >
@@ -231,7 +231,7 @@ export function Schedule() {
               onClick={() => setActiveTab('weekend')}
               className={`flex items-center gap-1 rounded-lg px-6 py-2 text-sm font-semibold transition-all duration-200 ${
                 activeTab === 'weekend'
-                  ? 'bg-transit-primary text-white shadow-[0_4px_16px_rgba(0,55,176,0.25)]'
+                  ? 'bg-transit-primary text-transit-on-primary shadow-[0_4px_16px_rgba(0,55,176,0.25)]'
                   : 'text-transit-on-surface-variant hover:text-transit-on-surface'
               }`}
             >
@@ -259,7 +259,7 @@ export function Schedule() {
           </div>
         </section>
 
-        <section className="w-full overflow-hidden rounded-2xl bg-white/80 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06),0_2px_6px_-1px_rgba(15,23,42,0.04)] backdrop-blur-2xl">
+        <section className="w-full overflow-hidden rounded-2xl bg-transit-surface/80 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06),0_2px_6px_-1px_rgba(15,23,42,0.04)] backdrop-blur-2xl">
           <div className="flex flex-col justify-between gap-4 bg-gradient-to-r from-transit-inverse via-transit-inverse/95 to-transit-primary/90 px-9 py-4 text-transit-inverse-on sm:flex-row sm:items-center">
             <div className="flex items-center gap-4">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-transit-secondary-fixed backdrop-blur-md">
@@ -267,7 +267,7 @@ export function Schedule() {
               </div>
               <div>
                 <h2 className="text-lg font-semibold text-transit-inverse-on">Campus Terminal Departures</h2>
-                <p className="text-xs text-transit-surface-highest">
+                <p className="text-xs text-transit-inverse-on/55">
                   Continuous rolling dispatch from Central Gate Hub A & Hub B
                 </p>
               </div>
@@ -357,8 +357,8 @@ export function Schedule() {
                             to="/booking"
                             className={`inline-flex items-center gap-1 rounded-xl px-4 py-1 text-xs font-semibold transition-all ${
                               reservePrimary
-                                ? 'bg-transit-primary text-white shadow-[0_2px_8px_rgba(0,55,176,0.25)] hover:bg-transit-primary-container'
-                                : 'bg-transit-surface-high text-transit-on-surface hover:bg-transit-primary hover:text-white'
+                                ? 'bg-transit-primary text-transit-on-primary shadow-[0_2px_8px_rgba(0,55,176,0.25)] hover:bg-transit-primary-container'
+                                : 'bg-transit-surface-high text-transit-on-surface hover:bg-transit-primary hover:text-transit-on-primary'
                             }`}
                           >
                             Reserve
@@ -402,7 +402,7 @@ export function Schedule() {
         </section>
 
         <section className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-3">
-          <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-white/80 p-9 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-all duration-300 hover:shadow-[0_16px_36px_-6px_rgba(0,55,176,0.12)]">
+          <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-transit-surface/80 p-9 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-all duration-300 hover:shadow-[0_16px_36px_-6px_rgba(0,55,176,0.12)]">
             <div className="absolute -top-8 -right-8 h-32 w-32 rounded-full bg-transit-primary-fixed/30 blur-2xl transition-all group-hover:bg-transit-primary-fixed/50" />
             <div className="flex flex-col gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-transit-primary/10 text-transit-primary shadow-[0_0_12px_rgba(0,55,176,0.2)]">
@@ -431,7 +431,7 @@ export function Schedule() {
             </div>
           </div>
 
-          <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-white/80 p-9 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-all duration-300 hover:shadow-[0_16px_36px_-6px_rgba(0,106,72,0.12)]">
+          <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-transit-surface/80 p-9 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-all duration-300 hover:shadow-[0_16px_36px_-6px_rgba(0,106,72,0.12)]">
             <div className="absolute -top-8 -right-8 h-32 w-32 rounded-full bg-transit-tertiary-fixed/30 blur-2xl transition-all group-hover:bg-transit-tertiary-fixed/50" />
             <div className="flex flex-col gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-transit-tertiary/10 text-transit-tertiary shadow-[0_0_12px_rgba(0,106,72,0.2)]">
@@ -460,7 +460,7 @@ export function Schedule() {
             </div>
           </div>
 
-          <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-white/80 p-9 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-all duration-300 hover:shadow-[0_16px_36px_-6px_rgba(0,104,122,0.12)]">
+          <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-transit-surface/80 p-9 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-all duration-300 hover:shadow-[0_16px_36px_-6px_rgba(0,104,122,0.12)]">
             <div className="absolute -top-8 -right-8 h-32 w-32 rounded-full bg-transit-secondary-fixed/30 blur-2xl transition-all group-hover:bg-transit-secondary-fixed/50" />
             <div className="flex flex-col gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-transit-secondary/10 text-transit-secondary shadow-[0_0_12px_rgba(0,104,122,0.2)]">
@@ -507,13 +507,13 @@ export function Schedule() {
           <div className="flex shrink-0 items-center gap-2">
             <Link
               to="/booking"
-              className="rounded-xl bg-transit-primary px-6 py-2 text-sm font-semibold text-white shadow-[0_4px_16px_rgba(0,55,176,0.25)] transition-all hover:bg-transit-primary-container"
+              className="rounded-xl bg-transit-primary px-6 py-2 text-sm font-semibold text-transit-on-primary shadow-[0_4px_16px_rgba(0,55,176,0.25)] transition-all hover:bg-transit-primary-container"
             >
               Book Seat Now
             </Link>
             <Link
               to="/policy"
-              className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-transit-on-surface transition-all hover:bg-transit-surface-high"
+              className="rounded-xl bg-transit-surface px-4 py-2 text-sm font-semibold text-transit-on-surface transition-all hover:bg-transit-surface-high"
             >
               Read Policy
             </Link>

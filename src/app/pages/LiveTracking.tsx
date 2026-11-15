@@ -437,7 +437,7 @@ export function LiveTracking() {
               </span>
             </div>
             <div className="mt-1 flex items-center gap-2">
-              <div className="flex items-center justify-center rounded-xl bg-transit-primary-container p-2.5 text-white shadow-md">
+              <div className="flex items-center justify-center rounded-xl bg-transit-primary-container p-2.5 text-transit-on-primary shadow-md">
                 <Radar className="h-7 w-7" />
               </div>
               <h1 className="text-3xl font-extrabold tracking-tight text-transit-on-surface md:text-[44px] md:leading-[52px]">
@@ -450,7 +450,7 @@ export function LiveTracking() {
             </p>
           </div>
 
-          <div className="flex items-center gap-4 self-start rounded-xl bg-white p-2 shadow-sm md:self-auto">
+          <div className="flex items-center gap-4 self-start rounded-xl bg-transit-surface p-2 shadow-sm md:self-auto">
             <div className="flex items-center gap-2 rounded-lg bg-transit-surface-low px-4 py-1">
               <Bus className="h-5 w-5 text-transit-secondary" />
               <div className="flex flex-col">
@@ -476,7 +476,7 @@ export function LiveTracking() {
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           <div className="flex flex-col gap-4 lg:col-span-5">
-            <div className="flex flex-col gap-4 rounded-xl bg-white p-4 shadow-sm">
+            <div className="flex flex-col gap-4 rounded-xl bg-transit-surface p-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-lg font-semibold text-transit-on-surface">Fleet Roster</span>
                 <div className="flex items-center gap-1 rounded-full bg-transit-surface-low p-1">
@@ -493,7 +493,7 @@ export function LiveTracking() {
                       onClick={() => setFleetFilter(tab.key)}
                       className={`rounded-full px-4 py-1 text-xs font-semibold transition-all ${
                         fleetFilter === tab.key
-                          ? 'bg-transit-primary text-white'
+                          ? 'bg-transit-primary text-transit-on-primary'
                           : 'text-transit-on-surface-variant hover:text-transit-on-surface'
                       }`}
                     >
@@ -514,7 +514,7 @@ export function LiveTracking() {
             </div>
 
             {filteredBuses.length === 0 && (
-              <p className="rounded-xl bg-white p-6 text-center text-sm text-transit-on-surface-variant shadow-sm">
+              <p className="rounded-xl bg-transit-surface p-6 text-center text-sm text-transit-on-surface-variant shadow-sm">
                 No buses match this filter.
               </p>
             )}
@@ -531,7 +531,7 @@ export function LiveTracking() {
                   key={bus.id}
                   type="button"
                   onClick={() => setSelectedBus(bus)}
-                  className={`group relative overflow-hidden rounded-xl bg-white p-4 text-left transition-all duration-200 ${
+                  className={`group relative overflow-hidden rounded-xl bg-transit-surface p-4 text-left transition-all duration-200 ${
                     selected ? 'shadow-md' : 'shadow-sm opacity-90 hover:opacity-100 hover:shadow-md'
                   }`}
                 >
@@ -541,7 +541,7 @@ export function LiveTracking() {
                       <div
                         className={`flex h-10 w-10 items-center justify-center rounded-lg shadow-sm ${
                           selected
-                            ? 'bg-transit-primary-container text-white'
+                            ? 'bg-transit-primary-container text-transit-on-primary'
                             : 'bg-transit-surface-high text-transit-on-surface'
                         }`}
                       >
@@ -564,7 +564,7 @@ export function LiveTracking() {
                       </div>
                     </div>
                     {approaching ? (
-                      <div className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-2.5 py-1 text-red-800">
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-2.5 py-1 text-red-800 dark:bg-red-500/15 dark:text-red-300">
                         <span className="relative flex h-2 w-2">
                           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-transit-error opacity-75" />
                           <span className="relative inline-flex h-2 w-2 rounded-full bg-transit-error" />
@@ -640,7 +640,7 @@ export function LiveTracking() {
               </div>
 
               <div className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-transit-inverse via-transit-inverse/80 to-transparent p-4">
-                <div className="pointer-events-auto flex items-center gap-2 rounded-xl bg-white/90 px-4 py-1.5 text-transit-on-surface shadow-lg backdrop-blur-md">
+                <div className="pointer-events-auto flex items-center gap-2 rounded-xl bg-transit-surface/90 px-4 py-1.5 text-transit-on-surface shadow-lg backdrop-blur-md">
                   <span className="h-2.5 w-2.5 rounded-full bg-transit-primary-container" />
                   <div className="flex flex-col">
                     <span className="font-label-caps text-[10px] tracking-wider text-transit-on-surface-variant uppercase">
@@ -680,7 +680,7 @@ export function LiveTracking() {
                   <button
                     type="button"
                     aria-label="Refresh map focus"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-transit-on-surface transition-colors hover:bg-transit-surface-high"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-transit-surface text-transit-on-surface transition-colors hover:bg-transit-surface-high"
                     onClick={() => setMapZoomToken((n) => n + 1)}
                   >
                     <Plus className="h-[18px] w-[18px]" />
@@ -688,7 +688,7 @@ export function LiveTracking() {
                   <button
                     type="button"
                     aria-label="Reset map"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-transit-on-surface transition-colors hover:bg-transit-surface-high"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-transit-surface text-transit-on-surface transition-colors hover:bg-transit-surface-high"
                     onClick={() => setMapZoomToken((n) => n + 1)}
                   >
                     <Minus className="h-[18px] w-[18px]" />
@@ -696,7 +696,7 @@ export function LiveTracking() {
                   <button
                     type="button"
                     aria-label="Center selected bus"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-transit-primary-container text-white transition-colors hover:bg-transit-primary"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-transit-primary-container text-transit-on-primary transition-colors hover:bg-transit-primary"
                     onClick={() => setMapZoomToken((n) => n + 1)}
                   >
                     <Crosshair className="h-[18px] w-[18px]" />
@@ -705,7 +705,7 @@ export function LiveTracking() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-6 rounded-2xl bg-white p-6 shadow-md">
+            <div className="flex flex-col gap-6 rounded-2xl bg-transit-surface p-6 shadow-md">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div className="flex items-center gap-2">
                   <div className="flex items-center justify-center rounded-xl bg-transit-surface-high p-2.5 text-transit-primary">
@@ -814,7 +814,7 @@ export function LiveTracking() {
                     </div>
                     <div className="flex flex-col items-center gap-2 sm:flex-row">
                       <select
-                        className="w-full cursor-pointer appearance-none rounded-lg bg-white px-4 py-2.5 text-sm text-transit-on-surface focus:outline-none"
+                        className="w-full cursor-pointer appearance-none rounded-lg bg-transit-surface px-4 py-2.5 text-sm text-transit-on-surface focus:outline-none"
                         value={alertStop}
                         onChange={(event) => setAlertStop(event.target.value)}
                       >
@@ -830,7 +830,7 @@ export function LiveTracking() {
                         onClick={handleArrivalAlert}
                         className={`flex w-full shrink-0 items-center justify-center gap-1 rounded-lg px-6 py-2.5 text-xs font-semibold text-white transition-colors sm:w-auto ${
                           activeSubscription
-                            ? 'bg-slate-700 hover:bg-slate-800'
+                            ? 'bg-transit-surface-highest hover:bg-transit-outline'
                             : 'bg-transit-primary hover:bg-transit-primary-container'
                         }`}
                       >
@@ -851,7 +851,7 @@ export function LiveTracking() {
                       <button
                         type="button"
                         onClick={enableBrowserAlerts}
-                        className="rounded-lg border border-transit-outline-variant px-3 py-2 text-xs font-semibold text-transit-on-surface hover:bg-white"
+                        className="rounded-lg border border-transit-outline-variant px-3 py-2 text-xs font-semibold text-transit-on-surface hover:bg-transit-surface"
                       >
                         Enable sound and browser notifications
                       </button>
@@ -880,7 +880,7 @@ export function LiveTracking() {
             </div>
           </div>
 
-          <div className="w-full overflow-x-auto rounded-xl bg-white shadow-sm">
+          <div className="w-full overflow-x-auto rounded-xl bg-transit-surface shadow-sm">
             <table className="w-full text-left text-sm">
               <thead className="bg-transit-surface-high font-label-caps text-[11px] tracking-wider text-transit-on-surface uppercase">
                 <tr>
@@ -936,7 +936,7 @@ export function LiveTracking() {
                           <button
                             type="button"
                             onClick={() => handleBookSeat(bus.id)}
-                            className="inline-block rounded-lg bg-transit-surface-high px-3 py-1 text-xs font-semibold text-transit-on-surface transition-colors hover:bg-transit-primary hover:text-white"
+                            className="inline-block rounded-lg bg-transit-surface-high px-3 py-1 text-xs font-semibold text-transit-on-surface transition-colors hover:bg-transit-primary hover:text-transit-on-primary"
                           >
                             Book Seat
                           </button>

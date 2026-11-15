@@ -33,14 +33,14 @@ export function Home() {
   }, []);
 
   return (
-    <div className="bg-[#f8fafc]">
+    <div className="bg-transit-bg">
       <TripStatusBanner className="container-page pt-6" />
       <Hero activeBuses={buses.length} />
       <Features />
       <HowItWorks />
       <Stats buses={buses} loading={busesLoading} />
 
-      <section className="relative bg-slate-50 py-20" id="routes-section">
+      <section className="relative bg-transit-surface-low py-20" id="routes-section">
         <div className="container-page">
           <div className="relative overflow-hidden rounded-3xl border border-blue-500/30 bg-gradient-to-r from-[#060d1f] via-blue-900 to-[#0b132b] p-8 shadow-2xl sm:p-12 lg:p-16">
             <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-cyan-500/25 blur-3xl" />

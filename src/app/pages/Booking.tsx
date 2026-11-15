@@ -331,7 +331,7 @@ export function Booking() {
           </div>
         )}
 
-        <div className="mb-8 rounded-xl bg-white/90 p-5 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-xl md:p-6">
+        <div className="mb-8 rounded-xl bg-transit-surface/90 p-5 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-xl md:p-6">
           <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-3">
             <label className="flex flex-col gap-1.5">
               <span className="font-label-caps text-[11px] tracking-wider text-transit-on-surface-variant uppercase">
@@ -408,7 +408,7 @@ export function Booking() {
         )}
         {!waitingForTrips && tripsError && <p className="mb-6 text-transit-error">{tripsError}</p>}
         {!waitingForTrips && !tripsError && trips.length === 0 && (
-          <p className="mb-6 rounded-xl border border-transit-outline-variant/40 bg-white p-6 text-transit-on-surface-variant">
+          <p className="mb-6 rounded-xl border border-transit-outline-variant/40 bg-transit-surface p-6 text-transit-on-surface-variant">
             No trips on {date}
             {busId ? ` for ${busId}` : ''}.
           </p>
@@ -416,12 +416,12 @@ export function Booking() {
 
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
           <div className="flex flex-col gap-6 lg:col-span-5">
-            <div className="relative overflow-hidden rounded-xl bg-white/90 p-6 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-md">
+            <div className="relative overflow-hidden rounded-xl bg-transit-surface/90 p-6 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-md">
               {selectedTrip ? (
                 <>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="rounded-xl bg-transit-primary p-2.5 text-white">
+                      <div className="rounded-xl bg-transit-primary p-2.5 text-transit-on-primary">
                         <Bus className="h-6 w-6" />
                       </div>
                       <div>
@@ -481,19 +481,19 @@ export function Booking() {
               )}
             </div>
 
-            <div className="flex flex-col gap-4 rounded-xl bg-white/90 p-6 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-md">
+            <div className="flex flex-col gap-4 rounded-xl bg-transit-surface/90 p-6 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-md">
               <span className="font-label-caps text-[11px] tracking-wider text-transit-on-surface-variant uppercase">
                 Seat Map Legend
               </span>
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex items-center gap-2 rounded-lg bg-transit-surface-low p-2">
-                  <div className="flex h-5 w-5 items-center justify-center rounded bg-white text-[10px] shadow-sm">
+                  <div className="flex h-5 w-5 items-center justify-center rounded bg-transit-surface text-[10px] shadow-sm">
                     12
                   </div>
                   <span className="text-xs font-medium text-transit-on-surface">Available</span>
                 </div>
                 <div className="flex items-center gap-2 rounded-lg bg-transit-surface-low p-2">
-                  <div className="flex h-5 w-5 items-center justify-center rounded bg-transit-primary text-[10px] text-white shadow-[0_0_12px_rgba(29,78,216,0.5)]">
+                  <div className="flex h-5 w-5 items-center justify-center rounded bg-transit-primary text-[10px] text-transit-on-primary shadow-[0_0_12px_rgba(29,78,216,0.5)]">
                     15
                   </div>
                   <span className="text-xs font-medium text-transit-on-surface">Selected</span>
@@ -512,11 +512,11 @@ export function Booking() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-2 rounded-xl bg-amber-50/70 p-4 text-amber-900">
+              <div className="flex items-start gap-2 rounded-xl bg-amber-50/70 p-4 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
                 <div>
                   <p className="text-xs font-bold">Faculty Priority Protection</p>
-                  <p className="mt-0.5 text-[12px] leading-relaxed text-amber-800">
+                  <p className="mt-0.5 text-[12px] leading-relaxed text-amber-800 dark:text-amber-300/90">
                     {teacherSeatsReleased
                       ? `Teacher seats 1–${teacherSeatCount} are open for general booking.`
                       : `Seats 1–${teacherSeatCount} remain reserved for university faculty & staff until ${TEACHER_SEAT_RELEASE_MINUTES} minutes prior to departure.`}
@@ -527,7 +527,7 @@ export function Booking() {
           </div>
 
           <div className="flex flex-col gap-4 lg:col-span-7">
-            <div className="relative flex flex-col items-center rounded-2xl bg-white/95 p-6 shadow-[0_12px_40px_-6px_rgba(15,23,42,0.08)] backdrop-blur-xl md:p-8">
+            <div className="relative flex flex-col items-center rounded-2xl bg-transit-surface/95 p-6 shadow-[0_12px_40px_-6px_rgba(15,23,42,0.08)] backdrop-blur-xl md:p-8">
               {authLoading && <p className="text-transit-on-surface-variant">Checking your session...</p>}
 
               {!authLoading && !user && (
@@ -535,7 +535,7 @@ export function Booking() {
                   <p className="mb-3 text-sm text-transit-on-surface">
                     Sign in as a student or teacher to view seats and book.
                   </p>
-                  <Button asChild className="bg-transit-primary text-white hover:bg-transit-primary-container">
+                  <Button asChild className="bg-transit-primary text-transit-on-primary hover:bg-transit-primary-container">
                     <Link to="/login" state={{ from: location }}>
                       Sign in to book a seat
                     </Link>
@@ -585,7 +585,7 @@ export function Booking() {
           <div className="container-page">
             <div className="flex flex-col items-center justify-between gap-4 rounded-2xl bg-transit-inverse p-4 text-transit-inverse-on shadow-[0_20px_50px_-10px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:flex-row sm:p-5">
               <div className="flex w-full items-center gap-4 sm:w-auto">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-transit-primary-container text-white shadow-[0_0_16px_rgba(29,78,216,0.4)]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-transit-primary-container text-transit-on-primary shadow-[0_0_16px_rgba(29,78,216,0.4)]">
                   <span className="text-lg font-bold">{activeSeatNo}</span>
                 </div>
                 <div>
@@ -596,14 +596,14 @@ export function Booking() {
                     </span>
                     <span className="font-label-caps text-[11px] text-transit-tertiary-fixed">· Free Booking</span>
                   </div>
-                  <p className="text-sm text-transit-surface-highest">{bookHint}</p>
+                  <p className="text-sm text-transit-inverse-on/55">{bookHint}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleBook}
                 disabled={bookDisabled}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-transit-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_4px_24px_rgba(29,78,216,0.45)] transition hover:bg-transit-primary-container hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-transit-primary px-6 py-3 text-sm font-semibold text-transit-on-primary shadow-[0_4px_24px_rgba(29,78,216,0.45)] transition hover:bg-transit-primary-container hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
                 <QrCode className="h-5 w-5" />
                 {submitting
@@ -617,7 +617,7 @@ export function Booking() {
 
       {confirmOpen && confirmedSeatNo != null && selectedTrip && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-transit-inverse/60 p-4 backdrop-blur-md">
-          <div className="relative flex w-full max-w-md flex-col items-center rounded-2xl bg-white p-8 text-center shadow-2xl">
+          <div className="relative flex w-full max-w-md flex-col items-center rounded-2xl bg-transit-surface p-8 text-center shadow-2xl">
             <button
               type="button"
               aria-label="Close"
@@ -658,7 +658,7 @@ export function Booking() {
               <Button
                 type="button"
                 onClick={() => setConfirmOpen(false)}
-                className="flex-1 bg-transit-primary text-white hover:bg-transit-primary-container"
+                className="flex-1 bg-transit-primary text-transit-on-primary hover:bg-transit-primary-container"
               >
                 Done
               </Button>

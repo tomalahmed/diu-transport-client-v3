@@ -123,7 +123,7 @@ function MockQr({ size = 144 }: { size?: number }) {
 
 function TicketNotch() {
   return (
-    <div className="relative flex items-center justify-center bg-white">
+    <div className="relative flex items-center justify-center bg-transit-surface">
       <div className="absolute -top-4 hidden h-8 w-8 rounded-full bg-transit-bg lg:block" />
       <div className="absolute -bottom-4 hidden h-8 w-8 rounded-full bg-transit-bg lg:block" />
       <div className="hidden h-[82%] w-px border-l-2 border-dashed border-transit-outline-variant lg:block" />
@@ -262,7 +262,7 @@ export function MyBookings() {
           </div>
           <Link
             to="/booking"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-transit-primary px-6 py-3 text-sm font-semibold text-white shadow-xl shadow-transit-primary/25 transition hover:bg-transit-primary-container"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-transit-primary px-6 py-3 text-sm font-semibold text-transit-on-primary shadow-xl shadow-transit-primary/25 transition hover:bg-transit-primary-container"
           >
             <PlusCircle className="h-5 w-5" />
             Book New Seat
@@ -281,7 +281,7 @@ export function MyBookings() {
             {fines.error && <p className="mb-4 text-sm text-transit-error">{fines.error}</p>}
 
             {fines.fines.length > 0 && (
-              <div className="mb-6 rounded-xl border border-transit-outline-variant/30 bg-white p-4 shadow-sm">
+              <div className="mb-6 rounded-xl border border-transit-outline-variant/30 bg-transit-surface p-4 shadow-sm">
                 <h2 className="mb-3 text-sm font-semibold text-transit-on-surface">Fines</h2>
                 <ul className="space-y-2">
                   {fines.fines.map((fine) => (
@@ -294,8 +294,8 @@ export function MyBookings() {
                       <span
                         className={`rounded-full px-2 py-0.5 text-xs ${
                           fine.status === 'unpaid'
-                            ? 'bg-amber-100 text-amber-900'
-                            : 'bg-emerald-100 text-emerald-800'
+                            ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200'
+                            : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
                         }`}
                       >
                         {fine.status === 'unpaid' ? 'Unpaid' : 'Paid'}
@@ -306,7 +306,7 @@ export function MyBookings() {
               </div>
             )}
 
-            <div className="relative mb-10 overflow-hidden rounded-xl bg-white p-6 shadow-md">
+            <div className="relative mb-10 overflow-hidden rounded-xl bg-transit-surface p-6 shadow-md">
               <div className="absolute top-0 left-0 h-full w-2 bg-gradient-to-b from-transit-primary via-transit-primary-container to-transit-secondary-container" />
               <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-4">
                 <div className="flex items-center gap-4">
@@ -356,7 +356,7 @@ export function MyBookings() {
                       onClick={() => setFilter(tab.key)}
                       className={`rounded-full px-5 py-1.5 text-sm font-semibold whitespace-nowrap transition ${
                         active
-                          ? 'bg-transit-primary text-white shadow-sm'
+                          ? 'bg-transit-primary text-transit-on-primary shadow-sm'
                           : 'text-transit-on-surface-variant hover:text-transit-on-surface'
                       }`}
                     >
@@ -386,11 +386,11 @@ export function MyBookings() {
             {error && <p className="text-transit-error">{error}</p>}
 
             {!loading && !error && filtered.length === 0 && (
-              <div className="rounded-xl border border-transit-outline-variant/30 bg-white p-10 text-center shadow-sm">
+              <div className="rounded-xl border border-transit-outline-variant/30 bg-transit-surface p-10 text-center shadow-sm">
                 <p className="text-transit-on-surface-variant">
                   {bookings.length === 0 ? 'You have no seat bookings yet.' : 'No passes in this filter.'}
                 </p>
-                <Button asChild className="mt-4 bg-transit-primary text-white hover:bg-transit-primary-container">
+                <Button asChild className="mt-4 bg-transit-primary text-transit-on-primary hover:bg-transit-primary-container">
                   <Link to="/booking">Book a seat</Link>
                 </Button>
               </div>
@@ -414,7 +414,7 @@ export function MyBookings() {
                   return (
                     <article
                       key={booking.id}
-                      className="group relative w-full overflow-hidden rounded-xl bg-white shadow-xl transition hover:shadow-2xl"
+                      className="group relative w-full overflow-hidden rounded-xl bg-transit-surface shadow-xl transition hover:shadow-2xl"
                     >
                       <div className="flex flex-col lg:flex-row">
                         <div className="relative flex flex-1 flex-col justify-between p-6 md:p-8">
@@ -450,7 +450,7 @@ export function MyBookings() {
                               <div className="flex w-full items-center gap-1">
                                 <div className="h-3 w-3 shrink-0 rounded-full bg-transit-primary" />
                                 <div className="relative h-0.5 flex-1 bg-gradient-to-r from-transit-primary via-transit-secondary to-transit-primary-container">
-                                  <Bus className="absolute top-1/2 left-1/2 h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 bg-white px-0.5 text-transit-primary-container" />
+                                  <Bus className="absolute top-1/2 left-1/2 h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 bg-transit-surface px-0.5 text-transit-primary-container" />
                                 </div>
                                 <div className="h-3 w-3 shrink-0 rounded-full bg-transit-secondary" />
                               </div>
@@ -516,7 +516,7 @@ export function MyBookings() {
                                 <button
                                   type="button"
                                   onClick={() => setCancelTarget(booking)}
-                                  className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-transit-error transition hover:bg-red-50"
+                                  className="inline-flex items-center gap-1.5 rounded-xl bg-transit-surface px-4 py-2 text-sm font-semibold text-transit-error transition hover:bg-red-50 dark:hover:bg-red-950/40"
                                 >
                                   <XCircle className="h-[18px] w-[18px]" />
                                   Cancel Reservation
@@ -545,7 +545,7 @@ export function MyBookings() {
                             <div className="relative my-2 rounded-xl bg-white p-4 shadow-sm transition duration-300 group-hover:scale-105">
                               <MockQr />
                               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/90 shadow-sm backdrop-blur-sm">
+                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-transit-surface/90 shadow-sm backdrop-blur-sm">
                                   <QrCode className="h-[18px] w-[18px] text-transit-primary" />
                                 </div>
                               </div>
@@ -560,7 +560,7 @@ export function MyBookings() {
                           <button
                             type="button"
                             onClick={() => setQrTarget(booking)}
-                            className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-transit-primary px-4 py-2 text-xs font-semibold text-white shadow-md shadow-transit-primary/20 transition hover:bg-transit-primary-container"
+                            className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-transit-primary px-4 py-2 text-xs font-semibold text-transit-on-primary shadow-md shadow-transit-primary/20 transition hover:bg-transit-primary-container"
                           >
                             <Expand className="h-[18px] w-[18px]" />
                             Full Screen QR
@@ -575,7 +575,7 @@ export function MyBookings() {
                   return (
                     <article
                       key={booking.id}
-                      className="group relative w-full overflow-hidden rounded-xl bg-white shadow-md transition hover:shadow-lg"
+                      className="group relative w-full overflow-hidden rounded-xl bg-transit-surface shadow-md transition hover:shadow-lg"
                     >
                       <div className="flex flex-col lg:flex-row">
                         <div className="flex flex-1 flex-col justify-between p-6 md:p-8">
@@ -699,7 +699,7 @@ export function MyBookings() {
                 return (
                   <article
                     key={booking.id}
-                    className="group relative w-full overflow-hidden rounded-xl bg-white/60 shadow-sm transition hover:shadow-md"
+                    className="group relative w-full overflow-hidden rounded-xl bg-transit-surface/60 shadow-sm transition hover:shadow-md"
                   >
                     <div className="flex flex-col lg:flex-row">
                       <div className="flex flex-1 flex-col justify-between p-6 md:p-8">
@@ -814,7 +814,7 @@ export function MyBookings() {
             </div>
 
             <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-3">
-              <div className="flex flex-col gap-1 rounded-xl bg-white p-6 shadow-sm">
+              <div className="flex flex-col gap-1 rounded-xl bg-transit-surface p-6 shadow-sm">
                 <div className="mb-1 flex h-10 w-10 items-center justify-center rounded-lg bg-transit-surface-container text-transit-primary">
                   <Phone className="h-6 w-6" />
                 </div>
@@ -824,7 +824,7 @@ export function MyBookings() {
                   if campus signal drops.
                 </p>
               </div>
-              <div className="flex flex-col gap-1 rounded-xl bg-white p-6 shadow-sm">
+              <div className="flex flex-col gap-1 rounded-xl bg-transit-surface p-6 shadow-sm">
                 <div className="mb-1 flex h-10 w-10 items-center justify-center rounded-lg bg-transit-surface-container text-transit-tertiary">
                   <RefreshCw className="h-6 w-6" />
                 </div>
@@ -834,7 +834,7 @@ export function MyBookings() {
                   1 — cancellations remain free until the cutoff.
                 </p>
               </div>
-              <div className="flex flex-col gap-1 rounded-xl bg-white p-6 shadow-sm">
+              <div className="flex flex-col gap-1 rounded-xl bg-transit-surface p-6 shadow-sm">
                 <div className="mb-1 flex h-10 w-10 items-center justify-center rounded-lg bg-transit-surface-container text-transit-primary-container">
                   <BellRing className="h-6 w-6" />
                 </div>
@@ -851,7 +851,7 @@ export function MyBookings() {
 
       {qrTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-transit-inverse/60 p-4 backdrop-blur-md">
-          <div className="relative flex w-full max-w-sm flex-col items-center rounded-xl bg-white p-8 shadow-2xl">
+          <div className="relative flex w-full max-w-sm flex-col items-center rounded-xl bg-transit-surface p-8 shadow-2xl">
             <button
               type="button"
               aria-label="Close"
@@ -887,7 +887,7 @@ export function MyBookings() {
             <button
               type="button"
               onClick={() => setQrTarget(null)}
-              className="w-full rounded-xl bg-transit-primary px-4 py-2.5 text-sm font-semibold text-white"
+              className="w-full rounded-xl bg-transit-primary px-4 py-2.5 text-sm font-semibold text-transit-on-primary"
             >
               Done
             </button>
@@ -897,8 +897,8 @@ export function MyBookings() {
 
       {cancelTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-transit-inverse/60 p-4 backdrop-blur-md">
-          <div className="relative flex w-full max-w-md flex-col rounded-xl bg-white p-8 shadow-2xl">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-transit-error">
+          <div className="relative flex w-full max-w-md flex-col rounded-xl bg-transit-surface p-8 shadow-2xl">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-transit-error dark:bg-red-500/15">
               <AlertTriangle className="h-7 w-7" />
             </div>
             <h3 className="mb-1 text-xl font-bold text-transit-on-surface">Confirm Cancellation?</h3>

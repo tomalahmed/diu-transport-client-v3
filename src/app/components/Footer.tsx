@@ -11,7 +11,7 @@ export function Footer() {
               <div className="h-3 w-3 rounded-full bg-transit-primary-container shadow-[0_0_12px_2px_rgba(29,78,216,0.45)]" />
               <span className="text-lg font-semibold tracking-tight text-transit-inverse-on">DIU Transport</span>
             </div>
-            <p className="max-w-sm text-xs text-transit-surface-highest">
+            <p className="max-w-sm text-xs text-transit-inverse-on/55">
               Unified smart fleet intelligence connecting Daffodil Smart City (Ashulia) to metropolitan transport
               corridors with precision and student safety.
             </p>
@@ -27,7 +27,7 @@ export function Footer() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="font-label-caps mb-1 uppercase tracking-wider text-transit-surface-highest">
+            <span className="font-label-caps mb-1 uppercase tracking-wider text-transit-inverse-on/45">
               Corridor Services
             </span>
             {[
@@ -40,7 +40,7 @@ export function Footer() {
               <Link
                 key={link.to}
                 to={link.to}
-                className="text-sm text-transit-surface-highest transition-colors hover:text-transit-inverse-on"
+                className="text-sm text-transit-inverse-on/55 transition-colors hover:text-transit-inverse-on"
               >
                 {link.label}
               </Link>
@@ -51,42 +51,42 @@ export function Footer() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="font-label-caps mb-1 uppercase tracking-wider text-transit-surface-highest">
+            <span className="font-label-caps mb-1 uppercase tracking-wider text-transit-inverse-on/45">
               Transit Support
             </span>
             <div className="flex items-start gap-2">
               <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-transit-secondary-container" />
-              <span className="text-xs text-transit-surface-highest">
+              <span className="text-xs text-transit-inverse-on/55">
                 Main Terminal, Ground Floor, Admin Block, DSC, Ashulia, Dhaka
               </span>
             </div>
             <div className="flex items-center gap-2">
               <Clock className="h-5 w-5 shrink-0 text-transit-secondary-container" />
-              <span className="text-xs text-transit-surface-highest">Sat – Thu: 06:30 AM – 09:30 PM</span>
+              <span className="text-xs text-transit-inverse-on/55">Sat – Thu: 06:30 AM – 09:30 PM</span>
             </div>
             <div className="flex items-center gap-2">
               <Mail className="h-5 w-5 shrink-0 text-transit-secondary-container" />
-              <span className="text-xs text-transit-surface-highest">transport@daffodilvarsity.edu.bd</span>
+              <span className="text-xs text-transit-inverse-on/55">transport@daffodilvarsity.edu.bd</span>
             </div>
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="font-label-caps mb-1 uppercase tracking-wider text-transit-surface-highest">
+            <span className="font-label-caps mb-1 uppercase tracking-wider text-transit-inverse-on/45">
               Emergency Hotline
             </span>
             <div className="flex flex-col gap-1 rounded-xl bg-white/5 p-4 backdrop-blur-md">
               <span className="text-lg font-bold tracking-tight text-transit-secondary-container">
                 +880 1234 567 890
               </span>
-              <span className="text-xs text-transit-surface-highest">
+              <span className="text-xs text-transit-inverse-on/55">
                 24/7 Rapid Incident Command & Road Breakdown Assist
               </span>
             </div>
-            <span className="font-label-caps text-transit-surface-highest">Security Command Desk: Ext 9901</span>
+            <span className="font-label-caps text-transit-inverse-on/45">Security Command Desk: Ext 9901</span>
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-4 pt-6 text-xs text-transit-surface-highest sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-4 pt-6 text-xs text-transit-inverse-on/55 sm:flex-row">
           <p>© 2026 Daffodil International University. Transport Operations & Intelligence Division.</p>
           <div className="flex items-center gap-6">
             <Link to="/policy" className="transition-colors hover:text-transit-inverse-on">
