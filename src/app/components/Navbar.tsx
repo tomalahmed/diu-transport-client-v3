@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { Bell, LogIn, LogOut, Menu, X } from 'lucide-react';
+import { ColorModeToggle } from './ColorModeToggle';
 import { useAuth } from '../context/AuthContext';
 
 const logo = new URL('../../assets/logo.png', import.meta.url).href;
@@ -99,10 +100,10 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 right-0 left-0 z-50 border-b border-transparent backdrop-blur-xl transition-shadow ${
+      className={`fixed top-0 right-0 left-0 z-50 border-b backdrop-blur-xl transition-shadow ${
         scrolled
-          ? 'bg-white/90 shadow-[0_1px_12px_rgba(0,0,0,0.06)]'
-          : 'bg-white/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)]'
+          ? 'border-transit-outline-variant/40 bg-transit-surface/90 shadow-[0_1px_12px_rgba(0,0,0,0.06)]'
+          : 'border-transparent bg-transit-surface/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)]'
       }`}
     >
       <div className="container-transit flex h-20 items-center justify-between gap-4">
@@ -140,6 +141,8 @@ export function Navbar() {
             Track Bus
           </Link>
 
+          <ColorModeToggle />
+
           {showBell && (
             <div className="relative" ref={alertsRef}>
               <button
@@ -151,14 +154,14 @@ export function Navbar() {
               >
                 <Bell className="h-[22px] w-[22px]" />
                 {showBadge && (
-                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-transit-error ring-2 ring-white" />
+                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-transit-error ring-2 ring-transit-surface" />
                 )}
               </button>
 
               <AnimatePresence>
                 {alertsOpen && (
                   <motion.div
-                    className="absolute right-0 z-50 mt-2 w-[min(100vw-2rem,22rem)] overflow-hidden rounded-2xl border border-transit-surface-high bg-white shadow-xl"
+                    className="absolute right-0 z-50 mt-2 w-[min(100vw-2rem,22rem)] overflow-hidden rounded-2xl border border-transit-outline-variant/40 bg-transit-surface shadow-xl"
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
@@ -253,7 +256,7 @@ export function Navbar() {
           {isAuthenticated && isPortalUser ? (
             <div className="hidden items-center gap-2 md:flex">
               <div className="relative">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-transit-primary-container text-xs font-bold text-white ring-2 ring-transit-primary ring-offset-2 ring-offset-white shadow-[0_0_12px_2px_rgba(29,78,216,0.25)]">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-transit-primary-container text-xs font-bold text-transit-on-primary ring-2 ring-transit-primary ring-offset-2 ring-offset-transit-surface shadow-[0_0_12px_2px_rgba(29,78,216,0.25)]">
                   {(user?.name || 'U')
                     .split(' ')
                     .map((part) => part[0])
@@ -261,7 +264,7 @@ export function Navbar() {
                     .join('')
                     .toUpperCase()}
                 </div>
-                <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-transit-tertiary-fixed-dim ring-1 ring-white" />
+                <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-transit-tertiary-fixed-dim ring-1 ring-transit-surface" />
               </div>
               <div className="hidden flex-col text-left lg:flex">
                 <span className="text-xs font-semibold leading-tight text-transit-on-surface">{user?.name}</span>
@@ -303,7 +306,7 @@ export function Navbar() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="border-t border-transit-surface-high bg-white xl:hidden"
+            className="border-t border-transit-outline-variant/40 bg-transit-surface xl:hidden"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -315,7 +318,7 @@ export function Navbar() {
                   to={link.href}
                   className={`block rounded-xl px-3 py-2.5 text-sm font-semibold ${
                     location.pathname === link.href
-                      ? 'bg-transit-primary text-white'
+                      ? 'bg-transit-primary text-transit-on-primary'
                       : 'text-transit-on-surface-variant hover:bg-transit-surface-low'
                   }`}
                 >
@@ -324,7 +327,7 @@ export function Navbar() {
               ))}
               <Link
                 to="/tracking"
-                className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-transit-primary px-3 py-2.5 text-sm font-semibold text-white"
+                className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-transit-primary px-3 py-2.5 text-sm font-semibold text-transit-on-primary"
               >
                 Track Bus
               </Link>
