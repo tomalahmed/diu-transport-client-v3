@@ -7,15 +7,9 @@ import type { TrackingBus } from '../lib/types';
 
 const DHAKA_CENTER: [number, number] = [23.82, 90.36];
 
-const LIGHT_TILES = {
+const MAP_TILES = {
   url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-};
-
-const DARK_TILES = {
-  url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-  attribution:
-    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
 };
 
 const busIcon = L.divIcon({
@@ -73,7 +67,6 @@ function MapInvalidateSize({ busCount, selectedBusId, themeKey }: { busCount: nu
 export function TrackingMap({ buses, selectedBusId, routePath = [] }: TrackingMapProps) {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
-  const tiles = isDark ? DARK_TILES : LIGHT_TILES;
   const busesWithCoords = buses.filter((bus) => bus.coordinates);
   const themeKey = isDark ? 'dark' : 'light';
 
@@ -82,7 +75,7 @@ export function TrackingMap({ buses, selectedBusId, routePath = [] }: TrackingMa
       key={themeKey}
       center={DHAKA_CENTER}
       zoom={12}
-      className="h-full w-full min-h-[440px] bg-[#0f131d] [&_.leaflet-pane]:!z-[1] [&_.leaflet-control-attribution]:bg-black/50 [&_.leaflet-control-attribution]:text-white/80"
+      className="h-full w-full min-h-[440px] bg-[#e5e7eb] [&_.leaflet-pane]:!z-[1]"
       scrollWheelZoom
     >
       <MapInvalidateSize
@@ -90,12 +83,12 @@ export function TrackingMap({ buses, selectedBusId, routePath = [] }: TrackingMa
         selectedBusId={selectedBusId}
         themeKey={themeKey}
       />
-      <TileLayer attribution={tiles.attribution} url={tiles.url} />
+      <TileLayer attribution={MAP_TILES.attribution} url={MAP_TILES.url} />
 
       {routePath.length > 1 && (
         <Polyline
           positions={routePath}
-          pathOptions={{ color: isDark ? '#38bdf8' : '#2563eb', weight: 4, opacity: isDark ? 0.9 : 0.7 }}
+          pathOptions={{ color: '#2563eb', weight: 4, opacity: 0.7 }}
         />
       )}
 
