@@ -3,44 +3,103 @@ import { motion } from 'motion/react';
 import { Bus, Users, Route, TrendingUp, Clock, MapPin, AlertCircle } from 'lucide-react';
 import { apiGet } from '../../lib/api';
 import type { DashboardStats } from '../../lib/types';
+import { AdminCard } from '../components/AdminCard';
+import { AdminPageHeader } from '../components/AdminPageHeader';
+import {
+  adminBadgeBaseClass,
+  adminMonoClass,
+  adminStatusChipClass,
+  adminTableCellClass,
+  adminTableClass,
+  adminTableHeadCellClass,
+  adminTableHeadClass,
+  adminTableRowClass,
+} from '../ui';
 
 const statMeta = [
   {
     key: 'totalBuses' as const,
     label: 'Total Buses',
     icon: Bus,
-    color: 'from-blue-500 to-blue-600',
-    bgColor: 'bg-blue-50',
+    iconClass: 'text-transit-primary',
+    iconWrapClass: 'bg-transit-primary/10',
     changeKey: 'totalBuses' as const,
   },
   {
     key: 'activeRoutes' as const,
     label: 'Active Routes',
     icon: Route,
-    color: 'from-green-500 to-green-600',
-    bgColor: 'bg-green-50',
+    iconClass: 'text-emerald-600 dark:text-emerald-300',
+    iconWrapClass: 'bg-emerald-500/10',
     changeKey: 'activeRoutes' as const,
   },
   {
     key: 'dailyPassengers' as const,
     label: 'Daily Passengers',
     icon: Users,
-    color: 'from-purple-500 to-purple-600',
-    bgColor: 'bg-purple-50',
+    iconClass: 'text-sky-600 dark:text-sky-300',
+    iconWrapClass: 'bg-sky-500/10',
     changeKey: 'dailyPassengers' as const,
   },
   {
     key: 'busesOnline' as const,
     label: 'Buses Online',
     icon: MapPin,
-    color: 'from-orange-500 to-orange-600',
-    bgColor: 'bg-orange-50',
+    iconClass: 'text-amber-600 dark:text-amber-300',
+    iconWrapClass: 'bg-amber-500/10',
     changeKey: 'busesOnline' as const,
+  },
+];
+
+const quickStatMeta = [
+  {
+    key: 'onTimePerformance' as const,
+    label: 'On-Time Performance',
+    icon: TrendingUp,
+    accentClass: 'border-t-emerald-500/60',
+    iconClass: 'text-emerald-600 dark:text-emerald-300',
+  },
+  {
+    key: 'totalTrips' as const,
+    label: 'Total Trips This Month',
+    icon: Users,
+    accentClass: 'border-t-transit-primary/60',
+    iconClass: 'text-transit-primary',
+  },
+  {
+    key: 'averageWaitTime' as const,
+    label: 'Average Wait Time',
+    icon: Clock,
+    accentClass: 'border-t-amber-500/60',
+    iconClass: 'text-amber-600 dark:text-amber-300',
   },
 ];
 
 function formatNumber(value: number) {
   return value.toLocaleString();
+}
+
+function busStatusChipClass(status: string) {
+  return status === 'On Time' ? adminStatusChipClass.success : adminStatusChipClass.warning;
+}
+
+function activityTypeClasses(type: 'info' | 'warning' | 'success') {
+  if (type === 'success') {
+    return {
+      wrap: 'bg-emerald-500/10',
+      icon: 'text-emerald-600 dark:text-emerald-300',
+    };
+  }
+  if (type === 'warning') {
+    return {
+      wrap: 'bg-amber-500/10',
+      icon: 'text-amber-600 dark:text-amber-300',
+    };
+  }
+  return {
+    wrap: 'bg-cyan-500/10',
+    icon: 'text-cyan-600 dark:text-cyan-300',
+  };
 }
 
 export function Dashboard() {
@@ -81,7 +140,9 @@ export function Dashboard() {
   if (loading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center p-8">
-        <p className="text-gray-600">Loading dashboard...</p>
+        <p className="font-mono text-sm tracking-wide text-transit-on-surface-variant">
+          Loading dashboard...
+        </p>
       </div>
     );
   }
@@ -89,150 +150,145 @@ export function Dashboard() {
   if (error || !stats) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center p-8">
-        <p className="text-red-600">{error || 'Dashboard data unavailable'}</p>
+        <p className="font-mono text-sm text-red-600 dark:text-red-300">
+          {error || 'Dashboard data unavailable'}
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="p-8">
-      <div className="mb-8">
-        <h1 className="mb-2 text-3xl">Dashboard Overview</h1>
-        <p className="text-gray-600">Welcome to DIU Transport Admin Panel</p>
-      </div>
+    <div className="p-8 text-transit-on-surface">
+      <AdminPageHeader
+        eyebrow="OPS / TELEMETRY"
+        title="Dashboard Overview"
+        description="Welcome to DIU Transport Admin Panel"
+      />
 
       <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
         {statMeta.map((item, index) => (
           <motion.div
             key={item.label}
-            className="rounded-xl bg-white p-6 shadow-md"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: index * 0.1 }}
             whileHover={{ scale: 1.02 }}
           >
-            <div className="mb-4 flex items-start justify-between">
-              <div className={`rounded-lg p-3 ${item.bgColor}`}>
-                <item.icon
-                  className={`h-6 w-6 bg-gradient-to-br ${item.color} bg-clip-text text-transparent`}
-                />
+            <AdminCard rim className="h-full">
+              <div className="mb-4 flex items-start justify-between">
+                <div className={`rounded-lg p-3 ${item.iconWrapClass}`}>
+                  <item.icon className={`h-6 w-6 ${item.iconClass}`} />
+                </div>
               </div>
-            </div>
-            <div className="mb-1 text-3xl">{formatNumber(stats[item.key])}</div>
-            <div className="mb-2 text-sm text-gray-600">{item.label}</div>
-            <div className="text-xs text-gray-500">{stats.changes[item.changeKey]}</div>
+              <div className={`mb-1 text-3xl font-semibold tracking-tight ${adminMonoClass}`}>
+                {formatNumber(stats[item.key])}
+              </div>
+              <div className="mb-2 font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
+                {item.label}
+              </div>
+              <div className={`text-xs text-transit-on-surface-variant ${adminMonoClass}`}>
+                {stats.changes[item.changeKey]}
+              </div>
+            </AdminCard>
           </motion.div>
         ))}
       </div>
 
       <div className="grid gap-8 lg:grid-cols-2">
         <motion.div
-          className="rounded-xl bg-white p-6 shadow-md"
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <h2 className="mb-4 flex items-center gap-2 text-xl">
-            <Bus className="h-5 w-5 text-blue-600" />
-            Active Buses
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b">
-                  <th className="px-2 py-3 text-left text-sm text-gray-600">Bus ID</th>
-                  <th className="px-2 py-3 text-left text-sm text-gray-600">Route</th>
-                  <th className="px-2 py-3 text-left text-sm text-gray-600">Status</th>
-                  <th className="px-2 py-3 text-left text-sm text-gray-600">Occupancy</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stats.activeBuses.map((bus, index) => (
-                  <motion.tr
-                    key={bus.id}
-                    className="border-b transition-colors hover:bg-gray-50"
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.3, delay: index * 0.05 }}
-                  >
-                    <td className="px-2 py-3 text-sm">{bus.id}</td>
-                    <td className="px-2 py-3 text-sm">{bus.route}</td>
-                    <td className="px-2 py-3">
-                      <span
-                        className={`inline-block rounded-full px-2 py-1 text-xs ${
-                          bus.status === 'On Time'
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-yellow-100 text-yellow-700'
-                        }`}
-                      >
-                        {bus.status}
-                      </span>
-                    </td>
-                    <td className="px-2 py-3 text-sm">
-                      <div className="flex items-center gap-2">
-                        <div className="h-2 w-full max-w-[80px] rounded-full bg-gray-200">
-                          <div
-                            className="h-2 rounded-full bg-blue-600"
-                            style={{ width: `${(bus.passengers / bus.capacity) * 100}%` }}
-                          />
-                        </div>
-                        <span className="text-xs text-gray-600">
-                          {bus.passengers}/{bus.capacity}
+          <AdminCard rim>
+            <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold tracking-tight">
+              <Bus className="h-5 w-5 text-transit-primary" />
+              Active Buses
+            </h2>
+            <div className="overflow-x-auto">
+              <table className={adminTableClass}>
+                <thead className={adminTableHeadClass}>
+                  <tr>
+                    <th className={adminTableHeadCellClass}>Bus ID</th>
+                    <th className={adminTableHeadCellClass}>Route</th>
+                    <th className={adminTableHeadCellClass}>Status</th>
+                    <th className={adminTableHeadCellClass}>Occupancy</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stats.activeBuses.map((bus, index) => (
+                    <motion.tr
+                      key={bus.id}
+                      className={adminTableRowClass}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3, delay: index * 0.05 }}
+                    >
+                      <td className={`${adminTableCellClass} ${adminMonoClass}`}>{bus.id}</td>
+                      <td className={adminTableCellClass}>{bus.route}</td>
+                      <td className={adminTableCellClass}>
+                        <span className={`${adminBadgeBaseClass} ${busStatusChipClass(bus.status)}`}>
+                          {bus.status}
                         </span>
-                      </div>
-                    </td>
-                  </motion.tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      </td>
+                      <td className={adminTableCellClass}>
+                        <div className="flex items-center gap-2">
+                          <div className="h-2 w-full max-w-[80px] rounded-full bg-transit-surface-low">
+                            <div
+                              className="h-2 rounded-full bg-transit-primary"
+                              style={{ width: `${(bus.passengers / bus.capacity) * 100}%` }}
+                            />
+                          </div>
+                          <span className={`text-xs text-transit-on-surface-variant ${adminMonoClass}`}>
+                            {bus.passengers}/{bus.capacity}
+                          </span>
+                        </div>
+                      </td>
+                    </motion.tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </AdminCard>
         </motion.div>
 
         <motion.div
-          className="rounded-xl bg-white p-6 shadow-md"
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <h2 className="mb-4 flex items-center gap-2 text-xl">
-            <Clock className="h-5 w-5 text-green-600" />
-            Recent Activities
-          </h2>
-          <div className="space-y-4">
-            {stats.recentActivities.map((activity, index) => (
-              <motion.div
-                key={activity.id}
-                className="flex items-start gap-3 border-b pb-4 last:border-0"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: index * 0.05 }}
-              >
-                <div
-                  className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${
-                    activity.type === 'success'
-                      ? 'bg-green-100'
-                      : activity.type === 'warning'
-                        ? 'bg-yellow-100'
-                        : 'bg-blue-100'
-                  }`}
-                >
-                  <AlertCircle
-                    className={`h-4 w-4 ${
-                      activity.type === 'success'
-                        ? 'text-green-600'
-                        : activity.type === 'warning'
-                          ? 'text-yellow-600'
-                          : 'text-blue-600'
-                    }`}
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm text-gray-800">{activity.message}</p>
-                  <p className="mt-1 text-xs text-gray-500">{activity.time}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+          <AdminCard rim>
+            <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold tracking-tight">
+              <Clock className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
+              Recent Activities
+            </h2>
+            <div className="space-y-4">
+              {stats.recentActivities.map((activity, index) => {
+                const typeClasses = activityTypeClasses(activity.type);
+                return (
+                  <motion.div
+                    key={activity.id}
+                    className="flex items-start gap-3 border-b border-transit-outline-variant/30 pb-4 last:border-0 last:pb-0"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: index * 0.05 }}
+                  >
+                    <div
+                      className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${typeClasses.wrap}`}
+                    >
+                      <AlertCircle className={`h-4 w-4 ${typeClasses.icon}`} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm text-transit-on-surface">{activity.message}</p>
+                      <p className={`mt-1 text-xs text-transit-on-surface-variant ${adminMonoClass}`}>
+                        {activity.time}
+                      </p>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </AdminCard>
         </motion.div>
       </div>
 
@@ -242,21 +298,20 @@ export function Dashboard() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.3 }}
       >
-        <div className="rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 p-6 text-white shadow-lg">
-          <TrendingUp className="mb-3 h-8 w-8" />
-          <div className="mb-1 text-2xl">{stats.quickStats.onTimePerformance}</div>
-          <div className="text-sm text-blue-100">On-Time Performance</div>
-        </div>
-        <div className="rounded-xl bg-gradient-to-br from-green-500 to-green-600 p-6 text-white shadow-lg">
-          <Users className="mb-3 h-8 w-8" />
-          <div className="mb-1 text-2xl">{stats.quickStats.totalTrips}</div>
-          <div className="text-sm text-green-100">Total Trips This Month</div>
-        </div>
-        <div className="rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 p-6 text-white shadow-lg">
-          <Clock className="mb-3 h-8 w-8" />
-          <div className="mb-1 text-2xl">{stats.quickStats.averageWaitTime}</div>
-          <div className="text-sm text-purple-100">Average Wait Time</div>
-        </div>
+        {quickStatMeta.map((item) => (
+          <AdminCard
+            key={item.key}
+            className={`border-t-2 ${item.accentClass}`}
+          >
+            <item.icon className={`mb-3 h-8 w-8 ${item.iconClass}`} />
+            <div className={`mb-1 text-2xl font-semibold tracking-tight ${adminMonoClass}`}>
+              {stats.quickStats[item.key]}
+            </div>
+            <div className="font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
+              {item.label}
+            </div>
+          </AdminCard>
+        ))}
       </motion.div>
     </div>
   );
