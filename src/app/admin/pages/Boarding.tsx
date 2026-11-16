@@ -14,9 +14,7 @@ import {
   tripStatusBadgeClass,
 } from '../../lib/booking';
 import type { SeatBookingRecord, TripSummary } from '../../lib/types';
-
-const fieldClass =
-  'w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600';
+import { adminFieldClass } from '../ui';
 
 function tripOptionLabel(trip: TripSummary) {
   return `${trip.busId} · ${trip.routeLabel} · ${formatDirection(trip.direction)} · ${formatDeparture(trip.departureAt)} · ${formatTripStatus(trip.status)}`;
@@ -140,7 +138,7 @@ export function Boarding() {
             <input
               id="boarding-date"
               type="date"
-              className={fieldClass}
+              className={adminFieldClass}
               value={date}
               onChange={(event) => setDate(event.target.value)}
             />
@@ -151,7 +149,7 @@ export function Boarding() {
             </label>
             <select
               id="boarding-trip"
-              className={fieldClass}
+              className={adminFieldClass}
               value={selectedId}
               onChange={(event) => setSelectedId(event.target.value)}
               disabled={loadingTrips || trips.length === 0}

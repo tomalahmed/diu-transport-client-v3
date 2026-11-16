@@ -12,6 +12,7 @@ import {
   tripStatusBadgeClass,
 } from '../../lib/booking';
 import type { TripDirection, TripStatus, TripSummary } from '../../lib/types';
+import { adminFieldClass } from '../ui';
 
 interface BusOption {
   id: string;
@@ -40,9 +41,6 @@ interface TripStatusResponse extends TripSummary {
     finesCreated: number;
   };
 }
-
-const fieldClass =
-  'w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600';
 
 const STATUS_ACTIONS: Record<
   TripStatus,
@@ -339,7 +337,7 @@ export function Trips() {
             <input
               id="trip-date"
               type="date"
-              className={fieldClass}
+              className={adminFieldClass}
               value={dateFilter}
               onChange={(event) => setDateFilter(event.target.value)}
             />
@@ -350,7 +348,7 @@ export function Trips() {
             </label>
             <select
               id="trip-status"
-              className={fieldClass}
+              className={adminFieldClass}
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value as '' | TripStatus)}
             >
@@ -494,7 +492,7 @@ export function Trips() {
                 </label>
                 <select
                   id="trip-bus"
-                  className={fieldClass}
+                  className={adminFieldClass}
                   value={form.busId}
                   onChange={(event) => handleBusChange(event.target.value)}
                 >
@@ -512,7 +510,7 @@ export function Trips() {
                 </label>
                 <select
                   id="trip-route"
-                  className={fieldClass}
+                  className={adminFieldClass}
                   value={form.routeId}
                   onChange={(event) => handleRouteChange(event.target.value)}
                 >
@@ -530,7 +528,7 @@ export function Trips() {
                 </label>
                 <select
                   id="trip-direction"
-                  className={fieldClass}
+                  className={adminFieldClass}
                   value={form.direction}
                   onChange={(event) =>
                     setForm((prev) => ({
@@ -550,7 +548,7 @@ export function Trips() {
                 <input
                   id="trip-departure"
                   type="datetime-local"
-                  className={fieldClass}
+                  className={adminFieldClass}
                   value={form.departureAt}
                   onChange={(event) =>
                     setForm((prev) => ({ ...prev, departureAt: event.target.value }))
@@ -565,7 +563,7 @@ export function Trips() {
                   id="trip-seats"
                   type="number"
                   min={1}
-                  className={fieldClass}
+                  className={adminFieldClass}
                   value={form.totalSeats}
                   onChange={(event) =>
                     setForm((prev) => ({ ...prev, totalSeats: Number(event.target.value) }))
@@ -580,7 +578,7 @@ export function Trips() {
                   id="trip-teacher-seats"
                   type="number"
                   min={0}
-                  className={fieldClass}
+                  className={adminFieldClass}
                   value={form.teacherSeatCount}
                   onChange={(event) =>
                     setForm((prev) => ({

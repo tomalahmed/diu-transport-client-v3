@@ -59,32 +59,32 @@ export function formatTripStatus(status: string) {
 export function tripStatusBadgeClass(status: string) {
   switch (status) {
     case 'scheduled':
-      return 'bg-blue-100 text-blue-700';
+      return 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300';
     case 'boarding':
-      return 'bg-amber-100 text-amber-700';
+      return 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300';
     case 'running':
-      return 'bg-green-100 text-green-700';
+      return 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300';
     case 'completed':
-      return 'bg-gray-100 text-gray-700';
+      return 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300';
     case 'cancelled':
-      return 'bg-red-100 text-red-700';
+      return 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300';
     default:
-      return 'bg-gray-100 text-gray-700';
+      return 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300';
   }
 }
 
 export function bookingStatusBadgeClass(status: string) {
   switch (status) {
     case 'booked':
-      return 'bg-blue-100 text-blue-700';
+      return 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300';
     case 'boarded':
-      return 'bg-green-100 text-green-700';
+      return 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300';
     case 'cancelled':
-      return 'bg-gray-100 text-gray-600';
+      return 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-400';
     case 'no_show':
-      return 'bg-red-100 text-red-700';
+      return 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300';
     default:
-      return 'bg-gray-100 text-gray-700';
+      return 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300';
   }
 }
 

@@ -11,9 +11,7 @@ import {
   todayIsoDate,
 } from '../../lib/booking';
 import type { BookingStatus, SeatBookingRecord, TripSummary } from '../../lib/types';
-
-const fieldClass =
-  'w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600';
+import { adminFieldClass } from '../ui';
 
 function tripOptionLabel(trip: TripSummary) {
   return `${trip.busId} · ${trip.routeLabel} · ${formatDirection(trip.direction)} · ${formatDeparture(trip.departureAt)}`;
@@ -80,7 +78,7 @@ export function BookingsMonitor() {
             <input
               id="monitor-date"
               type="date"
-              className={fieldClass}
+              className={adminFieldClass}
               value={date}
               onChange={(event) => {
                 setDate(event.target.value);
@@ -94,7 +92,7 @@ export function BookingsMonitor() {
             </label>
             <select
               id="monitor-trip"
-              className={fieldClass}
+              className={adminFieldClass}
               value={tripId}
               onChange={(event) => setTripId(event.target.value)}
             >
@@ -112,7 +110,7 @@ export function BookingsMonitor() {
             </label>
             <select
               id="monitor-status"
-              className={fieldClass}
+              className={adminFieldClass}
               value={status}
               onChange={(event) => setStatus(event.target.value as '' | BookingStatus)}
             >

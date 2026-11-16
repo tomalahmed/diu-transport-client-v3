@@ -5,15 +5,13 @@ import { Button } from '../../components/ui/button';
 import { apiGet, apiPatch } from '../../lib/api';
 import { formatDeparture, formatDirection } from '../../lib/booking';
 import type { FineRecord, FineStatus } from '../../lib/types';
+import { adminFieldClass } from '../ui';
 
 interface BookingSettingsResponse {
   id: string;
   noShowFineTk: number;
   updatedAt?: string;
 }
-
-const fieldClass =
-  'w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600';
 
 function fineStatusBadge(status: FineStatus) {
   return status === 'unpaid' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700';
@@ -135,7 +133,7 @@ export function Fines() {
                 type="number"
                 min={0}
                 step={1}
-                className={fieldClass}
+                className={adminFieldClass}
                 value={fineInput}
                 onChange={(event) => setFineInput(event.target.value)}
               />
@@ -175,7 +173,7 @@ export function Fines() {
         </label>
         <select
           id="fine-status-filter"
-          className={`max-w-xs ${fieldClass}`}
+          className={`max-w-xs ${adminFieldClass}`}
           value={status}
           onChange={(event) => setStatus(event.target.value as '' | FineStatus)}
         >

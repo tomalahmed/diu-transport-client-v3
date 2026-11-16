@@ -139,6 +139,7 @@
 
 @theme inline {
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --color-transit-bg: var(--transit-bg);
   --color-transit-primary: var(--transit-primary);
   --color-transit-primary-container: var(--transit-primary-container);
