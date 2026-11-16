@@ -1,202 +1,217 @@
 import { motion } from 'motion/react';
 import { TrendingUp, Users, Bus, Clock, MapPin, Calendar } from 'lucide-react';
+import { Button } from '../../components/ui/button';
+import { AdminCard } from '../components/AdminCard';
+import { AdminPageHeader } from '../components/AdminPageHeader';
+import { adminMonoClass } from '../ui';
+
+const keyMetrics = [
+  {
+    value: '98.5%',
+    label: 'On-Time Performance',
+    icon: TrendingUp,
+    iconClass: 'text-transit-primary',
+    iconWrapClass: 'bg-transit-primary/10',
+  },
+  {
+    value: '45.2K',
+    label: 'Monthly Passengers',
+    icon: Users,
+    iconClass: 'text-emerald-600 dark:text-emerald-300',
+    iconWrapClass: 'bg-emerald-500/10',
+  },
+  {
+    value: '1,850',
+    label: 'Daily Trips',
+    icon: Bus,
+    iconClass: 'text-sky-600 dark:text-sky-300',
+    iconWrapClass: 'bg-sky-500/10',
+  },
+  {
+    value: '12 min',
+    label: 'Avg Wait Time',
+    icon: Clock,
+    iconClass: 'text-amber-600 dark:text-amber-300',
+    iconWrapClass: 'bg-amber-500/10',
+  },
+];
+
+const weeklyHeights = [65, 78, 85, 92, 88, 70, 45];
+const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const routePerformance = [
+  { route: 'Route 1', percentage: 95, trips: 420 },
+  { route: 'Route 2', percentage: 98, trips: 560 },
+  { route: 'Route 3', percentage: 92, trips: 330 },
+  { route: 'Route 4', percentage: 88, trips: 280 },
+];
+
+const secondaryStats = [
+  {
+    value: '156',
+    label: 'Trips Today',
+    note: '+8% from yesterday',
+    icon: Calendar,
+    iconClass: 'text-transit-primary',
+    iconWrapClass: 'bg-transit-primary/10',
+  },
+  {
+    value: '24',
+    label: 'Active Buses',
+    note: 'All routes covered',
+    icon: MapPin,
+    iconClass: 'text-emerald-600 dark:text-emerald-300',
+    iconWrapClass: 'bg-emerald-500/10',
+  },
+  {
+    value: '1,247',
+    label: 'Passengers Today',
+    note: 'Peak: 8:30 AM',
+    icon: Users,
+    iconClass: 'text-sky-600 dark:text-sky-300',
+    iconWrapClass: 'bg-sky-500/10',
+  },
+];
 
 export function Analytics() {
   return (
-    <div className="p-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl mb-2">Analytics & Reports</h1>
-        <p className="text-gray-600">View performance metrics and generate reports</p>
+    <div className="p-8 text-transit-on-surface">
+      <AdminPageHeader
+        eyebrow="OPS / REPORTS"
+        title="Analytics & Reports"
+        description="View performance metrics and generate reports"
+      />
+
+      <div className="mb-8 grid gap-6 md:grid-cols-4">
+        {keyMetrics.map((item, index) => (
+          <motion.div
+            key={item.label}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.1 }}
+          >
+            <AdminCard rim className="h-full">
+              <div className={`mb-3 rounded-lg p-2.5 w-fit ${item.iconWrapClass}`}>
+                <item.icon className={`h-6 w-6 ${item.iconClass}`} />
+              </div>
+              <div className={`mb-1 text-3xl font-semibold tracking-tight ${adminMonoClass}`}>
+                {item.value}
+              </div>
+              <div className="font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
+                {item.label}
+              </div>
+            </AdminCard>
+          </motion.div>
+        ))}
       </div>
 
-      {/* Key Metrics */}
-      <div className="grid md:grid-cols-4 gap-6 mb-8">
+      <div className="mb-8 grid gap-8 lg:grid-cols-2">
         <motion.div
-          className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-6 text-white"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <TrendingUp className="w-8 h-8 mb-3" />
-          <div className="text-3xl mb-1">98.5%</div>
-          <div className="text-sm text-blue-100">On-Time Performance</div>
-        </motion.div>
-
-        <motion.div
-          className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <Users className="w-8 h-8 mb-3" />
-          <div className="text-3xl mb-1">45.2K</div>
-          <div className="text-sm text-green-100">Monthly Passengers</div>
-        </motion.div>
-
-        <motion.div
-          className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow-lg p-6 text-white"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <Bus className="w-8 h-8 mb-3" />
-          <div className="text-3xl mb-1">1,850</div>
-          <div className="text-sm text-purple-100">Daily Trips</div>
-        </motion.div>
-
-        <motion.div
-          className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl shadow-lg p-6 text-white"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-        >
-          <Clock className="w-8 h-8 mb-3" />
-          <div className="text-3xl mb-1">12 min</div>
-          <div className="text-sm text-orange-100">Avg Wait Time</div>
-        </motion.div>
-      </div>
-
-      {/* Charts Section */}
-      <div className="grid lg:grid-cols-2 gap-8 mb-8">
-        {/* Passenger Trends */}
-        <motion.div
-          className="bg-white rounded-xl shadow-md p-6"
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
         >
-          <h2 className="text-xl mb-4">Weekly Passenger Trends</h2>
-          <div className="h-64 flex items-end justify-around gap-4">
-            {[65, 78, 85, 92, 88, 70, 45].map((height, index) => (
-              <div key={index} className="flex-1 flex flex-col items-center gap-2">
-                <motion.div
-                  className="w-full bg-gradient-to-t from-blue-600 to-green-600 rounded-t-lg"
-                  initial={{ height: 0 }}
-                  animate={{ height: `${height}%` }}
-                  transition={{ duration: 0.8, delay: index * 0.1 }}
-                />
-                <span className="text-xs text-gray-600">
-                  {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][index]}
-                </span>
-              </div>
-            ))}
-          </div>
+          <AdminCard>
+            <h2 className="mb-4 text-xl font-semibold tracking-tight">Weekly Passenger Trends</h2>
+            <div className="flex h-64 items-end justify-around gap-4">
+              {weeklyHeights.map((height, index) => (
+                <div key={weekDays[index]} className="flex flex-1 flex-col items-center gap-2">
+                  <motion.div
+                    className="w-full rounded-t-lg bg-gradient-to-t from-transit-primary to-emerald-500/80"
+                    initial={{ height: 0 }}
+                    animate={{ height: `${height}%` }}
+                    transition={{ duration: 0.8, delay: index * 0.1 }}
+                  />
+                  <span className={`text-xs text-transit-on-surface-variant ${adminMonoClass}`}>
+                    {weekDays[index]}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </AdminCard>
         </motion.div>
 
-        {/* Route Performance */}
         <motion.div
-          className="bg-white rounded-xl shadow-md p-6"
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
         >
-          <h2 className="text-xl mb-4">Route Performance</h2>
-          <div className="space-y-4">
-            {[
-              { route: 'Route 1', percentage: 95, trips: 420 },
-              { route: 'Route 2', percentage: 98, trips: 560 },
-              { route: 'Route 3', percentage: 92, trips: 330 },
-              { route: 'Route 4', percentage: 88, trips: 280 },
-            ].map((item, index) => (
-              <div key={index}>
-                <div className="flex justify-between text-sm mb-2">
-                  <span className="text-gray-700">{item.route}</span>
-                  <span className="text-gray-600">{item.percentage}% • {item.trips} trips</span>
+          <AdminCard>
+            <h2 className="mb-4 text-xl font-semibold tracking-tight">Route Performance</h2>
+            <div className="space-y-4">
+              {routePerformance.map((item, index) => (
+                <div key={item.route}>
+                  <div className="mb-2 flex justify-between text-sm">
+                    <span className="text-transit-on-surface">{item.route}</span>
+                    <span className={`text-transit-on-surface-variant ${adminMonoClass}`}>
+                      {item.percentage}% • {item.trips} trips
+                    </span>
+                  </div>
+                  <div className="h-3 w-full rounded-full bg-transit-surface-high">
+                    <motion.div
+                      className="h-3 rounded-full bg-gradient-to-r from-transit-primary to-emerald-500/80"
+                      initial={{ width: 0 }}
+                      animate={{ width: `${item.percentage}%` }}
+                      transition={{ duration: 1, delay: index * 0.2 }}
+                    />
+                  </div>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-3">
-                  <motion.div
-                    className="bg-gradient-to-r from-blue-600 to-green-600 h-3 rounded-full"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${item.percentage}%` }}
-                    transition={{ duration: 1, delay: index * 0.2 }}
-                  />
+              ))}
+            </div>
+          </AdminCard>
+        </motion.div>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-3">
+        {secondaryStats.map((item, index) => (
+          <motion.div
+            key={item.label}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 + index * 0.1 }}
+          >
+            <AdminCard className="h-full">
+              <div className="mb-4 flex items-center gap-3">
+                <div className={`flex h-12 w-12 items-center justify-center rounded-lg ${item.iconWrapClass}`}>
+                  <item.icon className={`h-6 w-6 ${item.iconClass}`} />
+                </div>
+                <div>
+                  <div className={`text-2xl font-semibold tracking-tight ${adminMonoClass}`}>
+                    {item.value}
+                  </div>
+                  <div className="text-sm text-transit-on-surface-variant">{item.label}</div>
                 </div>
               </div>
-            ))}
-          </div>
-        </motion.div>
+              <div className={`text-xs text-transit-on-surface-variant ${adminMonoClass}`}>
+                {item.note}
+              </div>
+            </AdminCard>
+          </motion.div>
+        ))}
       </div>
 
-      {/* Additional Stats */}
-      <div className="grid md:grid-cols-3 gap-6">
-        <motion.div
-          className="bg-white rounded-xl shadow-md p-6"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-        >
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-              <Calendar className="w-6 h-6 text-blue-600" />
-            </div>
-            <div>
-              <div className="text-2xl">156</div>
-              <div className="text-sm text-gray-600">Trips Today</div>
-            </div>
-          </div>
-          <div className="text-xs text-gray-500">+8% from yesterday</div>
-        </motion.div>
-
-        <motion.div
-          className="bg-white rounded-xl shadow-md p-6"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-        >
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-              <MapPin className="w-6 h-6 text-green-600" />
-            </div>
-            <div>
-              <div className="text-2xl">24</div>
-              <div className="text-sm text-gray-600">Active Buses</div>
-            </div>
-          </div>
-          <div className="text-xs text-gray-500">All routes covered</div>
-        </motion.div>
-
-        <motion.div
-          className="bg-white rounded-xl shadow-md p-6"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-        >
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-              <Users className="w-6 h-6 text-purple-600" />
-            </div>
-            <div>
-              <div className="text-2xl">1,247</div>
-              <div className="text-sm text-gray-600">Passengers Today</div>
-            </div>
-          </div>
-          <div className="text-xs text-gray-500">Peak: 8:30 AM</div>
-        </motion.div>
-      </div>
-
-      {/* Report Generation */}
       <motion.div
-        className="mt-8 bg-gradient-to-r from-blue-50 to-green-50 rounded-xl shadow-md p-8"
+        className="mt-8"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.7 }}
       >
-        <h2 className="text-2xl mb-4">Generate Reports</h2>
-        <p className="text-gray-600 mb-6">
-          Export detailed analytics reports for specific time periods
-        </p>
-        <div className="flex flex-wrap gap-4">
-          <button className="px-6 py-3 bg-white hover:bg-gray-50 border border-gray-300 rounded-lg transition-colors">
-            Daily Report
-          </button>
-          <button className="px-6 py-3 bg-white hover:bg-gray-50 border border-gray-300 rounded-lg transition-colors">
-            Weekly Report
-          </button>
-          <button className="px-6 py-3 bg-white hover:bg-gray-50 border border-gray-300 rounded-lg transition-colors">
-            Monthly Report
-          </button>
-          <button className="px-6 py-3 bg-gradient-to-r from-blue-600 to-green-600 text-white hover:from-blue-700 hover:to-green-700 rounded-lg transition-colors">
-            Custom Report
-          </button>
-        </div>
+        <AdminCard rim className="p-8">
+          <h2 className="mb-4 text-2xl font-semibold tracking-tight">Generate Reports</h2>
+          <p className="mb-6 text-sm text-transit-on-surface-variant">
+            Export detailed analytics reports for specific time periods
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <Button type="button" variant="outline">
+              Daily Report
+            </Button>
+            <Button type="button" variant="outline">
+              Weekly Report
+            </Button>
+            <Button type="button" variant="outline">
+              Monthly Report
+            </Button>
+            <Button type="button">Custom Report</Button>
+          </div>
+        </AdminCard>
       </motion.div>
     </div>
   );

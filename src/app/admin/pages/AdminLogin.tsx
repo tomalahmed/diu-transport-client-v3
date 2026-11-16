@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { motion } from 'motion/react';
-import { Bus, Lock, Mail } from 'lucide-react';
+import { ArrowLeft, Bus, Lock, Mail } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { cn } from '../../components/ui/utils';
 import { useAuth } from '../../context/AuthContext';
@@ -48,7 +48,15 @@ export function AdminLogin() {
   }
 
   return (
-    <div className={`flex min-h-screen items-center justify-center px-4 ${adminPageShellClass}`}>
+    <div className={`relative flex min-h-screen items-center justify-center px-4 ${adminPageShellClass}`}>
+      <Link
+        to="/"
+        className="absolute top-4 left-4 z-10 inline-flex items-center gap-2 rounded-xl border border-transit-outline-variant/40 bg-transit-surface px-3 py-2 text-sm font-semibold text-transit-on-surface transition hover:bg-transit-surface-high sm:top-6 sm:left-6"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to website
+      </Link>
+
       <motion.div
         className={`w-full max-w-md ${adminCardClass} border-t-transit-primary/50 p-8 shadow-2xl`}
         initial={{ opacity: 0, y: 20 }}

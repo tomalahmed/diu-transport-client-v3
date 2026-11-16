@@ -1,242 +1,228 @@
 import { motion } from 'motion/react';
-import { Settings as SettingsIcon, Bell, Lock, Globe, Database, Mail } from 'lucide-react';
+import { Settings as SettingsIcon, Bell, Lock, Database, Mail } from 'lucide-react';
 import { Button } from '../../components/ui/button';
+import { AdminCard } from '../components/AdminCard';
+import { AdminPageHeader } from '../components/AdminPageHeader';
+import { adminFieldClass, adminLabelClass } from '../ui';
+
+const notificationItems = [
+  { label: 'Email Notifications', description: 'Receive email alerts for important events' },
+  { label: 'SMS Notifications', description: 'Get SMS alerts for critical updates' },
+  { label: 'Push Notifications', description: 'Browser notifications for real-time updates' },
+  { label: 'Delay Alerts', description: 'Notify users about bus delays' },
+  { label: 'Maintenance Alerts', description: 'Send alerts about scheduled maintenance' },
+];
+
+const toggleTrackClass =
+  "relative h-6 w-11 rounded-full bg-transit-surface-high after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-transit-outline-variant/40 after:bg-transit-surface after:transition-all after:content-[''] peer-checked:bg-transit-primary peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-transit-primary/30";
+
+function SettingsToggle({ defaultChecked = false }: { defaultChecked?: boolean }) {
+  return (
+    <label className="relative inline-flex cursor-pointer items-center">
+      <input type="checkbox" className="peer sr-only" defaultChecked={defaultChecked} />
+      <div className={toggleTrackClass} />
+    </label>
+  );
+}
 
 export function Settings() {
   return (
-    <div className="p-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl mb-2">Settings</h1>
-        <p className="text-gray-600">Manage system settings and configurations</p>
-      </div>
+    <div className="p-8 text-transit-on-surface">
+      <AdminPageHeader
+        eyebrow="OPS / CONFIG"
+        title="Settings"
+        description="Manage system settings and configurations"
+      />
 
       <div className="space-y-6">
-        {/* General Settings */}
-        <motion.div
-          className="bg-white rounded-xl shadow-md p-6"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-              <SettingsIcon className="w-5 h-5 text-blue-600" />
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <AdminCard>
+            <div className="mb-6 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-transit-primary/10">
+                <SettingsIcon className="h-5 w-5 text-transit-primary" />
+              </div>
+              <h2 className="text-xl font-semibold tracking-tight">General Settings</h2>
             </div>
-            <h2 className="text-xl">General Settings</h2>
-          </div>
 
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm mb-2">System Name</label>
-              <input
-                type="text"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
-                defaultValue="DIU Transport"
-              />
-            </div>
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="space-y-4">
               <div>
-                <label className="block text-sm mb-2">Default Language</label>
-                <select className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
-                  <option>English</option>
-                  <option>বাংলা</option>
-                </select>
+                <label className={adminLabelClass}>System Name</label>
+                <input type="text" className={adminFieldClass} defaultValue="DIU Transport" />
               </div>
-              <div>
-                <label className="block text-sm mb-2">Timezone</label>
-                <select className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
-                  <option>Asia/Dhaka (GMT+6)</option>
-                </select>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className={adminLabelClass}>Default Language</label>
+                  <select className={adminFieldClass}>
+                    <option>English</option>
+                    <option>বাংলা</option>
+                  </select>
+                </div>
+                <div>
+                  <label className={adminLabelClass}>Timezone</label>
+                  <select className={adminFieldClass}>
+                    <option>Asia/Dhaka (GMT+6)</option>
+                  </select>
+                </div>
               </div>
             </div>
-          </div>
+          </AdminCard>
         </motion.div>
 
-        {/* Notification Settings */}
         <motion.div
-          className="bg-white rounded-xl shadow-md p-6"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-              <Bell className="w-5 h-5 text-green-600" />
-            </div>
-            <h2 className="text-xl">Notification Settings</h2>
-          </div>
-
-          <div className="space-y-4">
-            {[
-              { label: 'Email Notifications', description: 'Receive email alerts for important events' },
-              { label: 'SMS Notifications', description: 'Get SMS alerts for critical updates' },
-              { label: 'Push Notifications', description: 'Browser notifications for real-time updates' },
-              { label: 'Delay Alerts', description: 'Notify users about bus delays' },
-              { label: 'Maintenance Alerts', description: 'Send alerts about scheduled maintenance' },
-            ].map((item, index) => (
-              <div key={index} className="flex items-center justify-between py-3 border-b last:border-0">
-                <div>
-                  <div className="text-sm">{item.label}</div>
-                  <div className="text-xs text-gray-500">{item.description}</div>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input type="checkbox" className="sr-only peer" defaultChecked={index < 3} />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                </label>
+          <AdminCard>
+            <div className="mb-6 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10">
+                <Bell className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
               </div>
-            ))}
-          </div>
+              <h2 className="text-xl font-semibold tracking-tight">Notification Settings</h2>
+            </div>
+
+            <div className="space-y-4">
+              {notificationItems.map((item, index) => (
+                <div
+                  key={item.label}
+                  className="flex items-center justify-between border-b border-transit-outline-variant/30 py-3 last:border-0"
+                >
+                  <div>
+                    <div className="text-sm text-transit-on-surface">{item.label}</div>
+                    <div className="text-xs text-transit-on-surface-variant">{item.description}</div>
+                  </div>
+                  <SettingsToggle defaultChecked={index < 3} />
+                </div>
+              ))}
+            </div>
+          </AdminCard>
         </motion.div>
 
-        {/* Security Settings */}
         <motion.div
-          className="bg-white rounded-xl shadow-md p-6"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
         >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-              <Lock className="w-5 h-5 text-purple-600" />
+          <AdminCard>
+            <div className="mb-6 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-500/10">
+                <Lock className="h-5 w-5 text-sky-600 dark:text-sky-300" />
+              </div>
+              <h2 className="text-xl font-semibold tracking-tight">Security Settings</h2>
             </div>
-            <h2 className="text-xl">Security Settings</h2>
-          </div>
 
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm mb-2">Change Password</label>
-              <div className="grid md:grid-cols-2 gap-4">
-                <input
-                  type="password"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  placeholder="New Password"
-                />
-                <input
-                  type="password"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  placeholder="Confirm Password"
-                />
-              </div>
-            </div>
-            <div className="flex items-center justify-between py-3 border-b">
+            <div className="space-y-4">
               <div>
-                <div className="text-sm">Two-Factor Authentication</div>
-                <div className="text-xs text-gray-500">Add an extra layer of security</div>
+                <label className={adminLabelClass}>Change Password</label>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <input
+                    type="password"
+                    className={adminFieldClass}
+                    placeholder="New Password"
+                  />
+                  <input
+                    type="password"
+                    className={adminFieldClass}
+                    placeholder="Confirm Password"
+                  />
+                </div>
               </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" className="sr-only peer" />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-              </label>
+              <div className="flex items-center justify-between border-b border-transit-outline-variant/30 py-3">
+                <div>
+                  <div className="text-sm text-transit-on-surface">Two-Factor Authentication</div>
+                  <div className="text-xs text-transit-on-surface-variant">
+                    Add an extra layer of security
+                  </div>
+                </div>
+                <SettingsToggle />
+              </div>
             </div>
-          </div>
+          </AdminCard>
         </motion.div>
 
-        {/* System Configuration */}
         <motion.div
-          className="bg-white rounded-xl shadow-md p-6"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
         >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-              <Database className="w-5 h-5 text-orange-600" />
+          <AdminCard>
+            <div className="mb-6 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10">
+                <Database className="h-5 w-5 text-amber-600 dark:text-amber-300" />
+              </div>
+              <h2 className="text-xl font-semibold tracking-tight">System Configuration</h2>
             </div>
-            <h2 className="text-xl">System Configuration</h2>
-          </div>
 
-          <div className="space-y-4">
-            <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm mb-2">Max Passengers Per Bus</label>
-                <input
-                  type="number"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  defaultValue="50"
-                />
+            <div className="space-y-4">
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className={adminLabelClass}>Max Passengers Per Bus</label>
+                  <input type="number" className={adminFieldClass} defaultValue="50" />
+                </div>
+                <div>
+                  <label className={adminLabelClass}>Default Frequency (mins)</label>
+                  <input type="number" className={adminFieldClass} defaultValue="20" />
+                </div>
               </div>
-              <div>
-                <label className="block text-sm mb-2">Default Frequency (mins)</label>
-                <input
-                  type="number"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  defaultValue="20"
-                />
-              </div>
-            </div>
-            <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm mb-2">Operating Start Time</label>
-                <input
-                  type="time"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  defaultValue="07:00"
-                />
-              </div>
-              <div>
-                <label className="block text-sm mb-2">Operating End Time</label>
-                <input
-                  type="time"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  defaultValue="21:00"
-                />
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className={adminLabelClass}>Operating Start Time</label>
+                  <input type="time" className={adminFieldClass} defaultValue="07:00" />
+                </div>
+                <div>
+                  <label className={adminLabelClass}>Operating End Time</label>
+                  <input type="time" className={adminFieldClass} defaultValue="21:00" />
+                </div>
               </div>
             </div>
-          </div>
+          </AdminCard>
         </motion.div>
 
-        {/* Email Configuration */}
         <motion.div
-          className="bg-white rounded-xl shadow-md p-6"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
         >
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-              <Mail className="w-5 h-5 text-red-600" />
+          <AdminCard>
+            <div className="mb-6 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-500/10">
+                <Mail className="h-5 w-5 text-red-600 dark:text-red-300" />
+              </div>
+              <h2 className="text-xl font-semibold tracking-tight">Email Configuration</h2>
             </div>
-            <h2 className="text-xl">Email Configuration</h2>
-          </div>
 
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm mb-2">SMTP Server</label>
-              <input
-                type="text"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
-                placeholder="smtp.example.com"
-              />
-            </div>
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="space-y-4">
               <div>
-                <label className="block text-sm mb-2">Port</label>
+                <label className={adminLabelClass}>SMTP Server</label>
                 <input
-                  type="number"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  placeholder="587"
+                  type="text"
+                  className={adminFieldClass}
+                  placeholder="smtp.example.com"
                 />
               </div>
-              <div>
-                <label className="block text-sm mb-2">From Email</label>
-                <input
-                  type="email"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  placeholder="transport@diu.edu.bd"
-                />
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className={adminLabelClass}>Port</label>
+                  <input type="number" className={adminFieldClass} placeholder="587" />
+                </div>
+                <div>
+                  <label className={adminLabelClass}>From Email</label>
+                  <input
+                    type="email"
+                    className={adminFieldClass}
+                    placeholder="transport@diu.edu.bd"
+                  />
+                </div>
               </div>
             </div>
-          </div>
+          </AdminCard>
         </motion.div>
 
-        {/* Save Button */}
         <div className="flex justify-end gap-3">
-          <Button className="bg-gray-200 text-gray-800 hover:bg-gray-300">
+          <Button type="button" variant="outline">
             Reset to Defaults
           </Button>
-          <Button className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700">
-            Save All Settings
-          </Button>
+          <Button type="button">Save All Settings</Button>
         </div>
       </div>
     </div>

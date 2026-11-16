@@ -73,25 +73,41 @@ export function Navbar() {
     }
   }
 
+  const canAccessBookings = isAuthenticated && isPortalUser;
+  const bookingHref = canAccessBookings ? '/booking' : '/login';
+
   const navLinks: NavLink[] = [
     { name: 'Home', href: '/' },
     { name: 'Routes', href: '/routes' },
-    { name: 'Live Tracking', href: '/tracking' },
     { name: 'Schedule', href: '/schedule' },
-    { name: 'Booking', href: '/booking' },
-    { name: 'My Bookings', href: '/my-bookings' },
+    { name: 'Booking', href: bookingHref },
+    ...(canAccessBookings ? [{ name: 'My Bookings', href: '/my-bookings' }] : []),
     ...(!isAuthenticated ? [{ name: 'Transport Guidelines', href: '/policy' }] : []),
   ];
 
-  const linkClass = (href: string) => {
-    const active = location.pathname === href;
+  const isLinkActive = (name: string, href: string) => {
+    if (name === 'Booking') {
+      return location.pathname === '/booking';
+    }
+    return location.pathname === href;
+  };
+
+  const linkClass = (name: string, href: string) => {
+    const active = isLinkActive(name, href);
     return [
-      'px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 whitespace-nowrap',
+      'px-3 py-2 rounded-full text-sm font-semibold transition-all duration-200 whitespace-nowrap lg:px-3.5 xl:px-4',
       active
         ? 'bg-transit-primary text-transit-on-primary shadow-[0_4px_16px_rgba(0,55,176,0.25)]'
         : 'text-transit-on-surface-variant hover:bg-transit-surface-high hover:text-transit-on-surface',
     ].join(' ');
   };
+
+  function navLinkProps(link: NavLink) {
+    if (link.name === 'Booking' && !canAccessBookings) {
+      return { to: '/login' as const, state: { from: { pathname: '/booking' } } };
+    }
+    return { to: link.href };
+  }
 
   const roleLabel =
     user?.role === 'teacher' ? 'Teacher' : user?.role === 'student' ? 'Student' : user?.role || '';
@@ -106,33 +122,39 @@ export function Navbar() {
           : 'border-transparent bg-transit-surface/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)]'
       }`}
     >
-      <div className="container-transit flex h-20 items-center justify-between gap-4">
-        <Link to="/" className="flex shrink-0 items-center gap-3">
+      <div className="container-transit flex h-16 items-center justify-between gap-2 sm:h-20 sm:gap-4">
+        <Link to="/" className="flex min-w-0 shrink items-center gap-2 sm:gap-3">
           <img
             src={logo}
             alt="DIU Transport"
-            className="h-8 w-auto object-contain drop-shadow-[0_0_10px_rgba(29,78,216,0.35)]"
+            className="h-7 w-auto shrink-0 object-contain drop-shadow-[0_0_10px_rgba(29,78,216,0.35)] sm:h-8"
           />
-          <div className="flex flex-col leading-tight">
-            <span className="text-lg font-semibold tracking-tight text-transit-primary">DIU Transport</span>
-            <span className="font-label-caps uppercase tracking-wider text-transit-on-surface-variant">
+          <div className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate text-base font-semibold tracking-tight text-transit-primary sm:text-lg">
+              DIU Transport
+            </span>
+            <span className="hidden font-label-caps uppercase tracking-wider text-transit-on-surface-variant md:inline">
               Smart Campus Transit
             </span>
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-1 rounded-full bg-transit-surface-low/70 p-1 xl:flex">
+        <nav className="hidden max-w-[min(100%,42rem)] items-center gap-0.5 overflow-x-auto rounded-full bg-transit-surface-low/70 p-1 lg:flex xl:max-w-none xl:gap-1">
           {navLinks.map((link) => (
-            <Link key={link.href} to={link.href} className={linkClass(link.href)}>
+            <Link
+              key={`${link.name}-${link.href}`}
+              {...navLinkProps(link)}
+              className={linkClass(link.name, link.href)}
+            >
               {link.name}
             </Link>
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <Link
             to="/tracking"
-            className="relative hidden items-center gap-2 rounded-xl bg-transit-primary px-4 py-2 text-sm font-semibold text-transit-on-primary shadow-[0_4px_20px_rgba(29,78,216,0.35)] transition hover:bg-transit-primary-container sm:inline-flex"
+            className="relative hidden items-center gap-2 rounded-xl bg-transit-primary px-3 py-2 text-sm font-semibold text-transit-on-primary shadow-[0_4px_20px_rgba(29,78,216,0.35)] transition hover:bg-transit-primary-container md:inline-flex xl:px-4"
           >
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-transit-tertiary-fixed opacity-75" />
@@ -266,9 +288,11 @@ export function Navbar() {
                 </div>
                 <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-transit-tertiary-fixed-dim ring-1 ring-transit-surface" />
               </div>
-              <div className="hidden flex-col text-left lg:flex">
-                <span className="text-xs font-semibold leading-tight text-transit-on-surface">{user?.name}</span>
-                <span className="text-[11px] leading-none text-transit-on-surface-variant">
+              <div className="hidden max-w-[9rem] flex-col text-left xl:flex">
+                <span className="truncate text-xs font-semibold leading-tight text-transit-on-surface">
+                  {user?.name}
+                </span>
+                <span className="truncate text-[11px] leading-none text-transit-on-surface-variant">
                   {user?.studentId ? `${roleLabel} ID #${user.studentId}` : roleLabel}
                 </span>
               </div>
@@ -294,7 +318,7 @@ export function Navbar() {
 
           <button
             type="button"
-            className="rounded-xl p-2 text-transit-on-surface hover:bg-transit-surface-high xl:hidden"
+            className="rounded-xl p-2 text-transit-on-surface hover:bg-transit-surface-high lg:hidden"
             onClick={() => setIsOpen((open) => !open)}
             aria-label="Toggle navigation menu"
           >
@@ -306,7 +330,7 @@ export function Navbar() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="border-t border-transit-outline-variant/40 bg-transit-surface xl:hidden"
+            className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-transit-outline-variant/40 bg-transit-surface lg:hidden"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -314,10 +338,10 @@ export function Navbar() {
             <div className="container-transit space-y-1 py-4">
               {navLinks.map((link) => (
                 <Link
-                  key={link.href}
-                  to={link.href}
+                  key={`${link.name}-${link.href}`}
+                  {...navLinkProps(link)}
                   className={`block rounded-xl px-3 py-2.5 text-sm font-semibold ${
-                    location.pathname === link.href
+                    isLinkActive(link.name, link.href)
                       ? 'bg-transit-primary text-transit-on-primary'
                       : 'text-transit-on-surface-variant hover:bg-transit-surface-low'
                   }`}
@@ -327,7 +351,7 @@ export function Navbar() {
               ))}
               <Link
                 to="/tracking"
-                className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-transit-primary px-3 py-2.5 text-sm font-semibold text-transit-on-primary"
+                className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-transit-primary px-3 py-2.5 text-sm font-semibold text-transit-on-primary md:hidden"
               >
                 Track Bus
               </Link>
@@ -335,7 +359,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => logout()}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-transit-outline-variant px-3 py-2.5 text-sm font-semibold text-transit-on-surface"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-transit-outline-variant px-3 py-2.5 text-sm font-semibold text-transit-on-surface md:hidden"
                 >
                   <LogOut className="h-4 w-4" />
                   Logout ({user?.name})
@@ -343,7 +367,7 @@ export function Navbar() {
               ) : (
                 <Link
                   to="/login"
-                  className="flex items-center justify-center gap-2 rounded-xl border border-transit-outline-variant px-3 py-2.5 text-sm font-semibold text-transit-on-surface"
+                  className="flex items-center justify-center gap-2 rounded-xl border border-transit-outline-variant px-3 py-2.5 text-sm font-semibold text-transit-on-surface sm:hidden"
                 >
                   <LogIn className="h-4 w-4" />
                   Login

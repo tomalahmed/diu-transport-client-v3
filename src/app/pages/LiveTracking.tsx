@@ -397,16 +397,28 @@ export function LiveTracking() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center py-16">
-        <p className="text-transit-on-surface-variant">Loading live bus data...</p>
+      <div
+        className={`flex min-h-[50vh] items-center justify-center py-16 ${
+          isAdminView ? 'bg-transit-bg p-8 text-transit-on-surface' : ''
+        }`}
+      >
+        <p className="font-mono text-sm tracking-wide text-transit-on-surface-variant">
+          Loading live bus data...
+        </p>
       </div>
     );
   }
 
   if (error || !selectedBus) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center py-16">
-        <p className="text-transit-error">{error || 'No active buses available'}</p>
+      <div
+        className={`flex min-h-[50vh] items-center justify-center py-16 ${
+          isAdminView ? 'bg-transit-bg p-8 text-transit-on-surface' : ''
+        }`}
+      >
+        <p className="font-mono text-sm text-transit-error">
+          {error || 'No active buses available'}
+        </p>
       </div>
     );
   }
@@ -415,7 +427,13 @@ export function LiveTracking() {
   const selectedSeats = seatsLeft(selectedBus);
 
   return (
-    <div className={isAdminView ? 'p-8' : 'relative w-full overflow-hidden bg-transit-bg'}>
+    <div
+      className={
+        isAdminView
+          ? 'bg-transit-bg p-8 text-transit-on-surface'
+          : 'relative w-full overflow-hidden bg-transit-bg'
+      }
+    >
       <div className={isAdminView ? '' : 'container-transit py-9'}>
         <TripStatusBanner className="mb-6" />
 
@@ -427,20 +445,32 @@ export function LiveTracking() {
 
         <div className="mb-9 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="flex max-w-2xl flex-col gap-1">
-            <div className="inline-flex w-fit items-center gap-2 rounded-full bg-transit-surface-high px-4 py-1">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-transit-tertiary-fixed-dim opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-transit-tertiary" />
-              </span>
-              <span className="font-label-caps uppercase tracking-wider text-transit-on-surface-variant">
-                Dual GPS · RTK Precision Fleet Telemetry
-              </span>
-            </div>
+            {isAdminView ? (
+              <p className="mb-2 font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-primary uppercase">
+                OPS / LIVE TRACKING
+              </p>
+            ) : (
+              <div className="inline-flex w-fit items-center gap-2 rounded-full bg-transit-surface-high px-4 py-1">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-transit-tertiary-fixed-dim opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-transit-tertiary" />
+                </span>
+                <span className="font-label-caps uppercase tracking-wider text-transit-on-surface-variant">
+                  Dual GPS · RTK Precision Fleet Telemetry
+                </span>
+              </div>
+            )}
             <div className="mt-1 flex items-center gap-2">
               <div className="flex items-center justify-center rounded-xl bg-transit-primary-container p-2.5 text-transit-on-primary shadow-md">
                 <Radar className="h-7 w-7" />
               </div>
-              <h1 className="text-3xl font-extrabold tracking-tight text-transit-on-surface md:text-[44px] md:leading-[52px]">
+              <h1
+                className={
+                  isAdminView
+                    ? 'text-3xl font-semibold tracking-tight text-transit-on-surface'
+                    : 'text-3xl font-extrabold tracking-tight text-transit-on-surface md:text-[44px] md:leading-[52px]'
+                }
+              >
                 Live Fleet Radar & Telemetry
               </h1>
             </div>
