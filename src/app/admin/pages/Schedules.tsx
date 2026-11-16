@@ -3,7 +3,29 @@ import { motion } from 'motion/react';
 import { Clock, Calendar, Plus, Edit2, Trash2, Bus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../../components/ui/button';
+import { cn } from '../../components/ui/utils';
 import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api';
+import { AdminCard } from '../components/AdminCard';
+import { AdminPageHeader } from '../components/AdminPageHeader';
+import {
+  adminBadgeBaseClass,
+  adminFieldClass,
+  adminIconActionClass,
+  adminIconDangerClass,
+  adminLabelClass,
+  adminModalFooterClass,
+  adminModalHeaderClass,
+  adminModalOverlayClass,
+  adminModalPanelClass,
+  adminMonoClass,
+  adminStatusChipClass,
+  adminTableCellClass,
+  adminTableClass,
+  adminTableHeadCellClass,
+  adminTableHeadClass,
+  adminTableRowClass,
+  adminTableWrapClass,
+} from '../ui';
 
 interface ScheduleData {
   id: string;
@@ -149,154 +171,181 @@ export function Schedules() {
     }
   };
 
-  return (
-    <div className="p-8">
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="mb-2 text-3xl">Schedule Management</h1>
-          <p className="text-gray-600">Manage bus schedules and timings</p>
-        </div>
-        <Button
-          onClick={openAdd}
-          className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700"
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          Add New Schedule
-        </Button>
-      </div>
+  const statTiles = [
+    { label: 'Total Schedules', value: schedules.length },
+    {
+      label: 'Weekday Schedules',
+      value: schedules.filter((s) => s.dayType === 'weekday').length,
+    },
+    {
+      label: 'Weekend Schedules',
+      value: schedules.filter((s) => s.dayType === 'weekend').length,
+    },
+    {
+      label: 'Daily Trips',
+      value: schedules.reduce((acc, s) => acc + s.totalTrips, 0),
+    },
+  ];
 
-      {loading && <p className="text-gray-600">Loading schedules...</p>}
-      {error && <p className="text-red-600">{error}</p>}
+  return (
+    <div className="p-8 text-transit-on-surface">
+      <AdminPageHeader
+        eyebrow="TIMETABLE"
+        title="Schedule Management"
+        description="Manage bus schedules and timings"
+        actions={
+          <Button onClick={openAdd}>
+            <Plus className="mr-2 h-4 w-4" />
+            Add New Schedule
+          </Button>
+        }
+      />
+
+      {loading && (
+        <p className="font-mono text-sm text-transit-on-surface-variant">Loading schedules...</p>
+      )}
+      {error && <p className="font-mono text-sm text-red-600 dark:text-red-300">{error}</p>}
 
       {!loading && !error && (
         <>
           <div className="mb-8 grid gap-6 md:grid-cols-4">
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="mb-2 text-2xl">{schedules.length}</div>
-              <div className="text-sm text-gray-600">Total Schedules</div>
-            </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-              <div className="mb-2 text-2xl">{schedules.filter((s) => s.dayType === 'weekday').length}</div>
-              <div className="text-sm text-gray-600">Weekday Schedules</div>
-            </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-              <div className="mb-2 text-2xl">{schedules.filter((s) => s.dayType === 'weekend').length}</div>
-              <div className="text-sm text-gray-600">Weekend Schedules</div>
-            </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <div className="mb-2 text-2xl">{schedules.reduce((acc, s) => acc + s.totalTrips, 0)}</div>
-              <div className="text-sm text-gray-600">Daily Trips</div>
-            </motion.div>
+            {statTiles.map((tile, index) => (
+              <motion.div
+                key={tile.label}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <AdminCard rim>
+                  <div className={`mb-2 text-2xl font-semibold tracking-tight ${adminMonoClass}`}>
+                    {tile.value}
+                  </div>
+                  <div className="font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
+                    {tile.label}
+                  </div>
+                </AdminCard>
+              </motion.div>
+            ))}
           </div>
 
-          <div className="mb-6 flex gap-4">
-            <button
-              onClick={() => setActiveTab('weekday')}
-              className={`rounded-lg px-6 py-3 transition-all ${
-                activeTab === 'weekday'
-                  ? 'bg-gradient-to-r from-blue-600 to-green-600 text-white shadow-lg'
-                  : 'bg-white text-gray-700 hover:bg-gray-100'
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <Calendar className="h-5 w-5" />
-                <span>Weekdays</span>
-              </div>
-            </button>
-            <button
-              onClick={() => setActiveTab('weekend')}
-              className={`rounded-lg px-6 py-3 transition-all ${
-                activeTab === 'weekend'
-                  ? 'bg-gradient-to-r from-blue-600 to-green-600 text-white shadow-lg'
-                  : 'bg-white text-gray-700 hover:bg-gray-100'
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <Calendar className="h-5 w-5" />
-                <span>Weekends</span>
-              </div>
-            </button>
+          <div className="mb-6 flex flex-wrap gap-3">
+            {(['weekday', 'weekend'] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                className={cn(
+                  'rounded-lg border px-6 py-3 transition-all',
+                  activeTab === tab
+                    ? 'border-transit-primary/50 bg-transit-primary text-transit-on-primary'
+                    : 'border-transit-outline-variant/40 bg-transit-surface text-transit-on-surface hover:bg-transit-surface-high/60',
+                )}
+              >
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-5 w-5" />
+                  <span>{tab === 'weekday' ? 'Weekdays' : 'Weekends'}</span>
+                </div>
+              </button>
+            ))}
           </div>
 
-          <motion.div className="overflow-hidden rounded-xl bg-white shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Route</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Start Time</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">End Time</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Frequency</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Total Trips</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Buses Required</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {filteredSchedules.map((schedule, index) => (
-                    <motion.tr
-                      key={schedule.id}
-                      className="transition-colors hover:bg-gray-50"
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.3, delay: index * 0.05 }}
-                    >
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <Bus className="h-4 w-4 text-blue-600" />
-                          <span className="text-sm">{schedule.route}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <Clock className="h-4 w-4 text-green-600" />
-                          <span className="text-sm">{schedule.startTime}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <Clock className="h-4 w-4 text-orange-600" />
-                          <span className="text-sm">{schedule.endTime}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="inline-block rounded-full bg-blue-100 px-3 py-1 text-xs text-blue-700">
-                          Every {schedule.frequency}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-sm">{schedule.totalTrips}</td>
-                      <td className="px-6 py-4 text-sm">{schedule.busesRequired}</td>
-                      <td className="px-6 py-4">
-                        <div className="flex gap-2">
-                          <button onClick={() => openEdit(schedule)} className="rounded-lg p-2 text-blue-600 transition-colors hover:bg-blue-50">
-                            <Edit2 className="h-4 w-4" />
-                          </button>
-                          <button onClick={() => handleDelete(schedule.id)} className="rounded-lg p-2 text-red-600 transition-colors hover:bg-red-50">
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </motion.tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          <motion.div
+            className={adminTableWrapClass}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <table className={adminTableClass}>
+              <thead className={adminTableHeadClass}>
+                <tr>
+                  <th className={adminTableHeadCellClass}>Route</th>
+                  <th className={adminTableHeadCellClass}>Start Time</th>
+                  <th className={adminTableHeadCellClass}>End Time</th>
+                  <th className={adminTableHeadCellClass}>Frequency</th>
+                  <th className={adminTableHeadCellClass}>Total Trips</th>
+                  <th className={adminTableHeadCellClass}>Buses Required</th>
+                  <th className={adminTableHeadCellClass}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredSchedules.map((schedule, index) => (
+                  <motion.tr
+                    key={schedule.id}
+                    className={adminTableRowClass}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3, delay: index * 0.05 }}
+                  >
+                    <td className={adminTableCellClass}>
+                      <div className="flex items-center gap-2">
+                        <Bus className="h-4 w-4 text-transit-primary" />
+                        <span>{schedule.route}</span>
+                      </div>
+                    </td>
+                    <td className={adminTableCellClass}>
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
+                        <span className={adminMonoClass}>{schedule.startTime}</span>
+                      </div>
+                    </td>
+                    <td className={adminTableCellClass}>
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-amber-600 dark:text-amber-300" />
+                        <span className={adminMonoClass}>{schedule.endTime}</span>
+                      </div>
+                    </td>
+                    <td className={adminTableCellClass}>
+                      <span className={`${adminBadgeBaseClass} ${adminStatusChipClass.info}`}>
+                        Every {schedule.frequency}
+                      </span>
+                    </td>
+                    <td className={`${adminTableCellClass} ${adminMonoClass}`}>{schedule.totalTrips}</td>
+                    <td className={`${adminTableCellClass} ${adminMonoClass}`}>{schedule.busesRequired}</td>
+                    <td className={adminTableCellClass}>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(schedule)}
+                          className={adminIconActionClass}
+                          aria-label={`Edit ${schedule.route}`}
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(schedule.id)}
+                          className={adminIconDangerClass}
+                          aria-label={`Delete ${schedule.route}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </motion.tr>
+                ))}
+              </tbody>
+            </table>
           </motion.div>
         </>
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <motion.div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-2xl" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
-            <div className="border-b p-6">
-              <h2 className="text-2xl">{editingSchedule ? 'Edit Schedule' : 'Add New Schedule'}</h2>
+        <div className={adminModalOverlayClass}>
+          <motion.div
+            className={adminModalPanelClass}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+          >
+            <div className={adminModalHeaderClass}>
+              <h2 className="text-2xl font-semibold tracking-tight">
+                {editingSchedule ? 'Edit Schedule' : 'Add New Schedule'}
+              </h2>
             </div>
             <div className="space-y-4 p-6">
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="mb-2 block text-sm">Route</label>
+                  <label className={adminLabelClass}>Route</label>
                   <select
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.routeId}
                     onChange={(e) => handleRouteChange(e.target.value)}
                   >
@@ -309,9 +358,9 @@ export function Schedules() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Day Type</label>
+                  <label className={adminLabelClass}>Day Type</label>
                   <select
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.dayType}
                     onChange={(e) => setForm({ ...form, dayType: e.target.value as ScheduleData['dayType'] })}
                   >
@@ -323,20 +372,20 @@ export function Schedules() {
 
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="mb-2 block text-sm">Start Time</label>
+                  <label className={adminLabelClass}>Start Time</label>
                   <input
                     type="text"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     placeholder="7:00 AM"
                     value={form.startTime}
                     onChange={(e) => setForm({ ...form, startTime: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">End Time</label>
+                  <label className={adminLabelClass}>End Time</label>
                   <input
                     type="text"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     placeholder="9:00 PM"
                     value={form.endTime}
                     onChange={(e) => setForm({ ...form, endTime: e.target.value })}
@@ -346,44 +395,40 @@ export function Schedules() {
 
               <div className="grid gap-4 md:grid-cols-3">
                 <div>
-                  <label className="mb-2 block text-sm">Frequency</label>
+                  <label className={adminLabelClass}>Frequency</label>
                   <input
                     type="text"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     placeholder="20 mins"
                     value={form.frequency}
                     onChange={(e) => setForm({ ...form, frequency: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Total Trips</label>
+                  <label className={adminLabelClass}>Total Trips</label>
                   <input
                     type="number"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.totalTrips}
                     onChange={(e) => setForm({ ...form, totalTrips: Number(e.target.value) })}
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Buses Required</label>
+                  <label className={adminLabelClass}>Buses Required</label>
                   <input
                     type="number"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.busesRequired}
                     onChange={(e) => setForm({ ...form, busesRequired: Number(e.target.value) })}
                   />
                 </div>
               </div>
             </div>
-            <div className="flex justify-end gap-3 border-t p-6">
-              <Button onClick={closeModal} className="bg-gray-200 text-gray-800 hover:bg-gray-300">
+            <div className={adminModalFooterClass}>
+              <Button variant="outline" onClick={closeModal}>
                 Cancel
               </Button>
-              <Button
-                onClick={handleSubmit}
-                disabled={saving}
-                className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700"
-              >
+              <Button onClick={handleSubmit} disabled={saving}>
                 {saving ? 'Saving...' : editingSchedule ? 'Update Schedule' : 'Add Schedule'}
               </Button>
             </div>

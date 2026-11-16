@@ -3,7 +3,29 @@ import { motion } from 'motion/react';
 import { Bus, Plus, Edit2, Trash2, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../../components/ui/button';
+import { cn } from '../../components/ui/utils';
 import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api';
+import { AdminCard } from '../components/AdminCard';
+import { AdminPageHeader } from '../components/AdminPageHeader';
+import {
+  adminBadgeBaseClass,
+  adminFieldClass,
+  adminIconActionClass,
+  adminIconDangerClass,
+  adminLabelClass,
+  adminModalFooterClass,
+  adminModalHeaderClass,
+  adminModalOverlayClass,
+  adminModalPanelClass,
+  adminMonoClass,
+  adminStatusChipClass,
+  adminTableCellClass,
+  adminTableClass,
+  adminTableHeadCellClass,
+  adminTableHeadClass,
+  adminTableRowClass,
+  adminTableWrapClass,
+} from '../ui';
 
 interface BusData {
   id: string;
@@ -31,6 +53,20 @@ const emptyForm = {
   registrationNumber: '',
   lastMaintenance: new Date().toISOString().split('T')[0],
 };
+
+function busStatusChipClass(status: string) {
+  switch (status) {
+    case 'active':
+      return adminStatusChipClass.success;
+    case 'delayed':
+    case 'maintenance':
+      return adminStatusChipClass.warning;
+    case 'offline':
+      return adminStatusChipClass.danger;
+    default:
+      return adminStatusChipClass.neutral;
+  }
+}
 
 export function Buses() {
   const [buses, setBuses] = useState<BusData[]>([]);
@@ -162,146 +198,169 @@ export function Buses() {
       bus.registrationNumber.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'active':
-        return 'bg-green-100 text-green-700';
-      case 'delayed':
-        return 'bg-amber-100 text-amber-700';
-      case 'maintenance':
-        return 'bg-yellow-100 text-yellow-700';
-      case 'offline':
-        return 'bg-red-100 text-red-700';
-      default:
-        return 'bg-gray-100 text-gray-700';
-    }
-  };
+  const statTiles = [
+    { label: 'Total Buses', value: buses.length, valueClass: 'text-transit-on-surface' },
+    {
+      label: 'Active',
+      value: buses.filter((b) => b.status === 'active').length,
+      valueClass: 'text-emerald-600 dark:text-emerald-300',
+    },
+    {
+      label: 'In Maintenance',
+      value: buses.filter((b) => b.status === 'maintenance').length,
+      valueClass: 'text-amber-600 dark:text-amber-300',
+    },
+    {
+      label: 'Offline / Delayed',
+      value: buses.filter((b) => ['offline', 'delayed'].includes(b.status)).length,
+      valueClass: 'text-red-600 dark:text-red-300',
+    },
+  ];
 
   return (
-    <div className="p-8">
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="mb-2 text-3xl">Bus Management</h1>
-          <p className="text-gray-600">Manage fleet buses and assignments</p>
-        </div>
-        <Button
-          onClick={openAdd}
-          className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700"
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          Add Bus
-        </Button>
-      </div>
+    <div className="p-8 text-transit-on-surface">
+      <AdminPageHeader
+        eyebrow="FLEET"
+        title="Bus Management"
+        description="Manage fleet buses and assignments"
+        actions={
+          <Button onClick={openAdd}>
+            <Plus className="mr-2 h-4 w-4" />
+            Add Bus
+          </Button>
+        }
+      />
 
-      {loading && <p className="text-gray-600">Loading buses...</p>}
-      {error && <p className="text-red-600">{error}</p>}
+      {loading && (
+        <p className="font-mono text-sm text-transit-on-surface-variant">Loading buses...</p>
+      )}
+      {error && <p className="font-mono text-sm text-red-600 dark:text-red-300">{error}</p>}
 
       {!loading && !error && (
         <>
           <div className="mb-8 grid gap-6 md:grid-cols-4">
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="mb-2 text-2xl">{buses.length}</div>
-              <div className="text-sm text-gray-600">Total Buses</div>
-            </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-              <div className="mb-2 text-2xl text-green-600">{buses.filter((b) => b.status === 'active').length}</div>
-              <div className="text-sm text-gray-600">Active</div>
-            </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-              <div className="mb-2 text-2xl text-yellow-600">{buses.filter((b) => b.status === 'maintenance').length}</div>
-              <div className="text-sm text-gray-600">In Maintenance</div>
-            </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <div className="mb-2 text-2xl text-red-600">{buses.filter((b) => ['offline', 'delayed'].includes(b.status)).length}</div>
-              <div className="text-sm text-gray-600">Offline / Delayed</div>
-            </motion.div>
+            {statTiles.map((tile, index) => (
+              <motion.div
+                key={tile.label}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <AdminCard rim>
+                  <div className={`mb-2 text-2xl font-semibold tracking-tight ${adminMonoClass} ${tile.valueClass}`}>
+                    {tile.value}
+                  </div>
+                  <div className="font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
+                    {tile.label}
+                  </div>
+                </AdminCard>
+              </motion.div>
+            ))}
           </div>
 
-          <div className="mb-8 rounded-xl bg-white p-6 shadow-md">
+          <AdminCard className="mb-8">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+              <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-transit-on-surface-variant" />
               <input
                 type="text"
                 placeholder="Search by Bus ID, Model or Registration..."
-                className="w-full rounded-lg border border-gray-300 py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className={cn(adminFieldClass, 'pr-4 pl-10')}
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
               />
             </div>
-          </div>
+          </AdminCard>
 
-          <motion.div className="overflow-hidden rounded-xl bg-white shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Bus ID</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Model</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Registration</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Capacity</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Route</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Status</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Last Maintenance</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {filteredBuses.map((bus, index) => (
-                    <motion.tr
-                      key={bus.id}
-                      className="transition-colors hover:bg-gray-50"
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.3, delay: index * 0.05 }}
-                    >
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <Bus className="h-4 w-4 text-blue-600" />
-                          <span className="text-sm">{bus.id}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-sm">{bus.model}</td>
-                      <td className="px-6 py-4 text-sm">{bus.registrationNumber}</td>
-                      <td className="px-6 py-4 text-sm">{bus.capacity} seats</td>
-                      <td className="px-6 py-4 text-sm">{bus.assignedRoute}</td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-block rounded-full px-3 py-1 text-xs capitalize ${getStatusColor(bus.status)}`}>
-                          {bus.status}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-sm">{bus.lastMaintenance}</td>
-                      <td className="px-6 py-4">
-                        <div className="flex gap-2">
-                          <button onClick={() => openEdit(bus)} className="rounded-lg p-2 text-blue-600 transition-colors hover:bg-blue-50">
-                            <Edit2 className="h-4 w-4" />
-                          </button>
-                          <button onClick={() => handleDelete(bus.id)} className="rounded-lg p-2 text-red-600 transition-colors hover:bg-red-50">
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </motion.tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          <motion.div
+            className={adminTableWrapClass}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <table className={adminTableClass}>
+              <thead className={adminTableHeadClass}>
+                <tr>
+                  <th className={adminTableHeadCellClass}>Bus ID</th>
+                  <th className={adminTableHeadCellClass}>Model</th>
+                  <th className={adminTableHeadCellClass}>Registration</th>
+                  <th className={adminTableHeadCellClass}>Capacity</th>
+                  <th className={adminTableHeadCellClass}>Route</th>
+                  <th className={adminTableHeadCellClass}>Status</th>
+                  <th className={adminTableHeadCellClass}>Last Maintenance</th>
+                  <th className={adminTableHeadCellClass}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredBuses.map((bus, index) => (
+                  <motion.tr
+                    key={bus.id}
+                    className={adminTableRowClass}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3, delay: index * 0.05 }}
+                  >
+                    <td className={adminTableCellClass}>
+                      <div className="flex items-center gap-2">
+                        <Bus className="h-4 w-4 text-transit-primary" />
+                        <span className={adminMonoClass}>{bus.id}</span>
+                      </div>
+                    </td>
+                    <td className={adminTableCellClass}>{bus.model}</td>
+                    <td className={`${adminTableCellClass} ${adminMonoClass}`}>{bus.registrationNumber}</td>
+                    <td className={`${adminTableCellClass} ${adminMonoClass}`}>{bus.capacity} seats</td>
+                    <td className={adminTableCellClass}>{bus.assignedRoute}</td>
+                    <td className={adminTableCellClass}>
+                      <span className={`${adminBadgeBaseClass} capitalize ${busStatusChipClass(bus.status)}`}>
+                        {bus.status}
+                      </span>
+                    </td>
+                    <td className={`${adminTableCellClass} ${adminMonoClass}`}>{bus.lastMaintenance}</td>
+                    <td className={adminTableCellClass}>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(bus)}
+                          className={adminIconActionClass}
+                          aria-label={`Edit ${bus.id}`}
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(bus.id)}
+                          className={adminIconDangerClass}
+                          aria-label={`Delete ${bus.id}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </motion.tr>
+                ))}
+              </tbody>
+            </table>
           </motion.div>
         </>
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <motion.div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-2xl" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
-            <div className="border-b p-6">
-              <h2 className="text-2xl">{editingBus ? 'Edit Bus' : 'Add Bus'}</h2>
+        <div className={adminModalOverlayClass}>
+          <motion.div
+            className={adminModalPanelClass}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+          >
+            <div className={adminModalHeaderClass}>
+              <h2 className="text-2xl font-semibold tracking-tight">
+                {editingBus ? 'Edit Bus' : 'Add Bus'}
+              </h2>
             </div>
             <div className="space-y-4 p-6">
               {!editingBus && (
                 <div>
-                  <label className="mb-2 block text-sm">Bus ID</label>
+                  <label className={adminLabelClass}>Bus ID</label>
                   <input
                     type="text"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     placeholder="BUS-007"
                     value={form.busId}
                     onChange={(e) => setForm({ ...form, busId: e.target.value })}
@@ -310,36 +369,36 @@ export function Buses() {
               )}
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="mb-2 block text-sm">Model</label>
+                  <label className={adminLabelClass}>Model</label>
                   <input
                     type="text"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.model}
                     onChange={(e) => setForm({ ...form, model: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Registration</label>
+                  <label className={adminLabelClass}>Registration</label>
                   <input
                     type="text"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.registrationNumber}
                     onChange={(e) => setForm({ ...form, registrationNumber: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Capacity</label>
+                  <label className={adminLabelClass}>Capacity</label>
                   <input
                     type="number"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.capacity}
                     onChange={(e) => setForm({ ...form, capacity: Number(e.target.value) })}
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Status</label>
+                  <label className={adminLabelClass}>Status</label>
                   <select
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.status}
                     onChange={(e) => setForm({ ...form, status: e.target.value as BusData['status'] })}
                   >
@@ -350,9 +409,9 @@ export function Buses() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Assigned Route</label>
+                  <label className={adminLabelClass}>Assigned Route</label>
                   <select
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.assignedRouteId}
                     onChange={(e) => handleRouteChange(e.target.value)}
                   >
@@ -365,25 +424,21 @@ export function Buses() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Last Maintenance</label>
+                  <label className={adminLabelClass}>Last Maintenance</label>
                   <input
                     type="date"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.lastMaintenance}
                     onChange={(e) => setForm({ ...form, lastMaintenance: e.target.value })}
                   />
                 </div>
               </div>
             </div>
-            <div className="flex justify-end gap-3 border-t p-6">
-              <Button onClick={closeModal} className="bg-gray-200 text-gray-800 hover:bg-gray-300">
+            <div className={adminModalFooterClass}>
+              <Button variant="outline" onClick={closeModal}>
                 Cancel
               </Button>
-              <Button
-                onClick={handleSubmit}
-                disabled={saving}
-                className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700"
-              >
+              <Button onClick={handleSubmit} disabled={saving}>
                 {saving ? 'Saving...' : editingBus ? 'Update Bus' : 'Add Bus'}
               </Button>
             </div>

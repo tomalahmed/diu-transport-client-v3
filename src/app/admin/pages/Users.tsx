@@ -1,9 +1,31 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Users as UsersIcon, Plus, Edit2, Trash2, Search, User } from 'lucide-react';
+import { Plus, Edit2, Trash2, Search, User } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../../components/ui/button';
+import { cn } from '../../components/ui/utils';
 import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api';
+import { AdminCard } from '../components/AdminCard';
+import { AdminPageHeader } from '../components/AdminPageHeader';
+import {
+  adminBadgeBaseClass,
+  adminFieldClass,
+  adminIconActionClass,
+  adminIconDangerClass,
+  adminLabelClass,
+  adminModalFooterClass,
+  adminModalHeaderClass,
+  adminModalOverlayClass,
+  adminModalPanelClass,
+  adminMonoClass,
+  adminStatusChipClass,
+  adminTableCellClass,
+  adminTableClass,
+  adminTableHeadCellClass,
+  adminTableHeadClass,
+  adminTableRowClass,
+  adminTableWrapClass,
+} from '../ui';
 
 interface UserData {
   id: string;
@@ -25,6 +47,25 @@ const emptyForm = {
   role: 'student' as UserData['role'],
   status: 'active' as UserData['status'],
 };
+
+function roleBadgeClass(role: string) {
+  switch (role) {
+    case 'admin':
+      return 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300';
+    case 'driver':
+      return adminStatusChipClass.info;
+    case 'teacher':
+      return adminStatusChipClass.warning;
+    case 'student':
+      return adminStatusChipClass.success;
+    default:
+      return adminStatusChipClass.neutral;
+  }
+}
+
+function statusBadgeClass(status: string) {
+  return status === 'active' ? adminStatusChipClass.success : adminStatusChipClass.danger;
+}
 
 export function Users() {
   const [users, setUsers] = useState<UserData[]>([]);
@@ -143,83 +184,85 @@ export function Users() {
     }
   };
 
-  const getRoleBadge = (role: string) => {
-    switch (role) {
-      case 'admin':
-        return 'bg-purple-100 text-purple-700';
-      case 'driver':
-        return 'bg-blue-100 text-blue-700';
-      case 'teacher':
-        return 'bg-amber-100 text-amber-700';
-      case 'student':
-        return 'bg-green-100 text-green-700';
-      default:
-        return 'bg-gray-100 text-gray-700';
-    }
-  };
-
-  const getStatusBadge = (status: string) => {
-    return status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700';
-  };
+  const statTiles = [
+    { label: 'Total Users', value: users.length, valueClass: 'text-transit-on-surface' },
+    {
+      label: 'Students',
+      value: users.filter((u) => u.role === 'student').length,
+      valueClass: 'text-emerald-600 dark:text-emerald-300',
+    },
+    {
+      label: 'Teachers',
+      value: users.filter((u) => u.role === 'teacher').length,
+      valueClass: 'text-amber-600 dark:text-amber-300',
+    },
+    {
+      label: 'Drivers',
+      value: users.filter((u) => u.role === 'driver').length,
+      valueClass: 'text-cyan-600 dark:text-cyan-300',
+    },
+    {
+      label: 'Admins',
+      value: users.filter((u) => u.role === 'admin').length,
+      valueClass: 'text-violet-600 dark:text-violet-300',
+    },
+  ];
 
   return (
-    <div className="p-8">
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="mb-2 text-3xl">User Management</h1>
-          <p className="text-gray-600">Manage students, teachers, drivers, and administrators</p>
-        </div>
-        <Button
-          onClick={openAdd}
-          className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700"
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          Add New User
-        </Button>
-      </div>
+    <div className="p-8 text-transit-on-surface">
+      <AdminPageHeader
+        eyebrow="DIRECTORY"
+        title="User Management"
+        description="Manage students, teachers, drivers, and administrators"
+        actions={
+          <Button onClick={openAdd}>
+            <Plus className="mr-2 h-4 w-4" />
+            Add New User
+          </Button>
+        }
+      />
 
-      {loading && <p className="text-gray-600">Loading users...</p>}
-      {error && <p className="text-red-600">{error}</p>}
+      {loading && (
+        <p className="font-mono text-sm text-transit-on-surface-variant">Loading users...</p>
+      )}
+      {error && <p className="font-mono text-sm text-red-600 dark:text-red-300">{error}</p>}
 
       {!loading && !error && (
         <>
           <div className="mb-8 grid gap-6 md:grid-cols-5">
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="mb-2 text-2xl">{users.length}</div>
-              <div className="text-sm text-gray-600">Total Users</div>
-            </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
-              <div className="mb-2 text-2xl text-green-600">{users.filter((u) => u.role === 'student').length}</div>
-              <div className="text-sm text-gray-600">Students</div>
-            </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-              <div className="mb-2 text-2xl text-amber-600">{users.filter((u) => u.role === 'teacher').length}</div>
-              <div className="text-sm text-gray-600">Teachers</div>
-            </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-              <div className="mb-2 text-2xl text-blue-600">{users.filter((u) => u.role === 'driver').length}</div>
-              <div className="text-sm text-gray-600">Drivers</div>
-            </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-              <div className="mb-2 text-2xl text-purple-600">{users.filter((u) => u.role === 'admin').length}</div>
-              <div className="text-sm text-gray-600">Admins</div>
-            </motion.div>
+            {statTiles.map((tile, index) => (
+              <motion.div
+                key={tile.label}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.05 }}
+              >
+                <AdminCard rim>
+                  <div className={`mb-2 text-2xl font-semibold tracking-tight ${adminMonoClass} ${tile.valueClass}`}>
+                    {tile.value}
+                  </div>
+                  <div className="font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
+                    {tile.label}
+                  </div>
+                </AdminCard>
+              </motion.div>
+            ))}
           </div>
 
-          <div className="mb-8 rounded-xl bg-white p-6 shadow-md">
+          <AdminCard className="mb-8">
             <div className="flex flex-col gap-4 md:flex-row">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-transit-on-surface-variant" />
                 <input
                   type="text"
                   placeholder="Search by Name, Email or ID..."
-                  className="w-full rounded-lg border border-gray-300 py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className={cn(adminFieldClass, 'pr-4 pl-10')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
               <select
-                className="rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className={cn(adminFieldClass, 'md:w-48')}
                 value={filterRole}
                 onChange={(e) => setFilterRole(e.target.value as typeof filterRole)}
               >
@@ -230,128 +273,148 @@ export function Users() {
                 <option value="admin">Admins</option>
               </select>
             </div>
-          </div>
+          </AdminCard>
 
-          <motion.div className="overflow-hidden rounded-xl bg-white shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Name</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Email</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">ID</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Phone</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Role</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Status</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Registered</th>
-                    <th className="px-6 py-4 text-left text-sm text-gray-600">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {filteredUsers.map((user, index) => (
-                    <motion.tr
-                      key={user.id}
-                      className="transition-colors hover:bg-gray-50"
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.3, delay: index * 0.05 }}
-                    >
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <User className="h-4 w-4 text-gray-400" />
-                          <span className="text-sm">{user.name}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-sm">{user.email}</td>
-                      <td className="px-6 py-4 text-sm">{user.studentId}</td>
-                      <td className="px-6 py-4 text-sm">{user.phone}</td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-block rounded-full px-3 py-1 text-xs ${getRoleBadge(user.role)}`}>
-                          {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-block rounded-full px-3 py-1 text-xs ${getStatusBadge(user.status)}`}>
-                          {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-sm">{user.registeredDate}</td>
-                      <td className="px-6 py-4">
-                        <div className="flex gap-2">
-                          <button onClick={() => openEdit(user)} className="rounded-lg p-2 text-blue-600 transition-colors hover:bg-blue-50">
-                            <Edit2 className="h-4 w-4" />
-                          </button>
-                          <button onClick={() => handleDelete(user.id)} className="rounded-lg p-2 text-red-600 transition-colors hover:bg-red-50">
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </motion.tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          <motion.div
+            className={adminTableWrapClass}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <table className={adminTableClass}>
+              <thead className={adminTableHeadClass}>
+                <tr>
+                  <th className={adminTableHeadCellClass}>Name</th>
+                  <th className={adminTableHeadCellClass}>Email</th>
+                  <th className={adminTableHeadCellClass}>ID</th>
+                  <th className={adminTableHeadCellClass}>Phone</th>
+                  <th className={adminTableHeadCellClass}>Role</th>
+                  <th className={adminTableHeadCellClass}>Status</th>
+                  <th className={adminTableHeadCellClass}>Registered</th>
+                  <th className={adminTableHeadCellClass}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredUsers.map((user, index) => (
+                  <motion.tr
+                    key={user.id}
+                    className={adminTableRowClass}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3, delay: index * 0.05 }}
+                  >
+                    <td className={adminTableCellClass}>
+                      <div className="flex items-center gap-2">
+                        <User className="h-4 w-4 text-transit-on-surface-variant" />
+                        <span>{user.name}</span>
+                      </div>
+                    </td>
+                    <td className={adminTableCellClass}>{user.email}</td>
+                    <td className={`${adminTableCellClass} ${adminMonoClass}`}>{user.studentId}</td>
+                    <td className={`${adminTableCellClass} ${adminMonoClass}`}>{user.phone}</td>
+                    <td className={adminTableCellClass}>
+                      <span className={`${adminBadgeBaseClass} ${roleBadgeClass(user.role)}`}>
+                        {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                      </span>
+                    </td>
+                    <td className={adminTableCellClass}>
+                      <span className={`${adminBadgeBaseClass} ${statusBadgeClass(user.status)}`}>
+                        {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+                      </span>
+                    </td>
+                    <td className={`${adminTableCellClass} ${adminMonoClass}`}>{user.registeredDate}</td>
+                    <td className={adminTableCellClass}>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(user)}
+                          className={adminIconActionClass}
+                          aria-label={`Edit ${user.name}`}
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(user.id)}
+                          className={adminIconDangerClass}
+                          aria-label={`Delete ${user.name}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </motion.tr>
+                ))}
+              </tbody>
+            </table>
           </motion.div>
         </>
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <motion.div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-2xl" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
-            <div className="border-b p-6">
-              <h2 className="text-2xl">{editingUser ? 'Edit User' : 'Add New User'}</h2>
+        <div className={adminModalOverlayClass}>
+          <motion.div
+            className={adminModalPanelClass}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+          >
+            <div className={adminModalHeaderClass}>
+              <h2 className="text-2xl font-semibold tracking-tight">
+                {editingUser ? 'Edit User' : 'Add New User'}
+              </h2>
             </div>
             <div className="p-6">
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="mb-2 block text-sm">Full Name</label>
+                  <label className={adminLabelClass}>Full Name</label>
                   <input
                     type="text"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Email</label>
+                  <label className={adminLabelClass}>Email</label>
                   <input
                     type="email"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">{editingUser ? 'New Password (optional)' : 'Password'}</label>
+                  <label className={adminLabelClass}>
+                    {editingUser ? 'New Password (optional)' : 'Password'}
+                  </label>
                   <input
                     type="password"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Student/Employee ID</label>
+                  <label className={adminLabelClass}>Student/Employee ID</label>
                   <input
                     type="text"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.studentId}
                     onChange={(e) => setForm({ ...form, studentId: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Phone</label>
+                  <label className={adminLabelClass}>Phone</label>
                   <input
                     type="tel"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Role</label>
+                  <label className={adminLabelClass}>Role</label>
                   <select
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.role}
                     onChange={(e) => setForm({ ...form, role: e.target.value as UserData['role'] })}
                   >
@@ -362,9 +425,9 @@ export function Users() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Status</label>
+                  <label className={adminLabelClass}>Status</label>
                   <select
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.status}
                     onChange={(e) => setForm({ ...form, status: e.target.value as UserData['status'] })}
                   >
@@ -374,15 +437,11 @@ export function Users() {
                 </div>
               </div>
             </div>
-            <div className="flex justify-end gap-3 border-t p-6">
-              <Button onClick={closeModal} className="bg-gray-200 text-gray-800 hover:bg-gray-300">
+            <div className={adminModalFooterClass}>
+              <Button variant="outline" onClick={closeModal}>
                 Cancel
               </Button>
-              <Button
-                onClick={handleSubmit}
-                disabled={saving}
-                className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700"
-              >
+              <Button onClick={handleSubmit} disabled={saving}>
                 {saving ? 'Saving...' : editingUser ? 'Update User' : 'Add User'}
               </Button>
             </div>

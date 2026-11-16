@@ -4,6 +4,19 @@ import { Route, MapPin, Navigation, Plus, Edit2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../../components/ui/button';
 import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api';
+import { AdminCard } from '../components/AdminCard';
+import { AdminPageHeader } from '../components/AdminPageHeader';
+import {
+  adminFieldClass,
+  adminIconActionClass,
+  adminIconDangerClass,
+  adminLabelClass,
+  adminModalFooterClass,
+  adminModalHeaderClass,
+  adminModalOverlayClass,
+  adminModalPanelClass,
+  adminMonoClass,
+} from '../ui';
 
 interface RouteData {
   id: number;
@@ -136,125 +149,155 @@ export function RouteManagement() {
     }
   };
 
-  return (
-    <div className="p-8">
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="mb-2 text-3xl">Route Management</h1>
-          <p className="text-gray-600">Manage routes, stops, and bus assignments</p>
-        </div>
-        <Button
-          onClick={openAdd}
-          className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700"
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          Add Route
-        </Button>
-      </div>
+  const statTiles = [
+    { label: 'Total Routes', value: routes.length },
+    {
+      label: 'Active Buses',
+      value: routes.reduce((acc, route) => acc + route.activeBuses, 0),
+    },
+    {
+      label: 'Total Stops',
+      value: routes.reduce((acc, route) => acc + route.stops.length, 0),
+    },
+    {
+      label: 'Total Coverage',
+      value: `${routes.reduce((acc, route) => acc + parseInt(route.distance, 10), 0)} km`,
+    },
+  ];
 
-      {loading && <p className="text-gray-600">Loading routes...</p>}
-      {error && <p className="text-red-600">{error}</p>}
+  return (
+    <div className="p-8 text-transit-on-surface">
+      <AdminPageHeader
+        eyebrow="NETWORK"
+        title="Route Management"
+        description="Manage routes, stops, and bus assignments"
+        actions={
+          <Button onClick={openAdd}>
+            <Plus className="mr-2 h-4 w-4" />
+            Add Route
+          </Button>
+        }
+      />
+
+      {loading && (
+        <p className="font-mono text-sm text-transit-on-surface-variant">Loading routes...</p>
+      )}
+      {error && <p className="font-mono text-sm text-red-600 dark:text-red-300">{error}</p>}
 
       {!loading && !error && (
         <>
           <div className="mb-8 grid gap-6 md:grid-cols-4">
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="mb-2 text-2xl">{routes.length}</div>
-              <div className="text-sm text-gray-600">Total Routes</div>
-            </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-              <div className="mb-2 text-2xl">{routes.reduce((acc, route) => acc + route.activeBuses, 0)}</div>
-              <div className="text-sm text-gray-600">Active Buses</div>
-            </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-              <div className="mb-2 text-2xl">{routes.reduce((acc, route) => acc + route.stops.length, 0)}</div>
-              <div className="text-sm text-gray-600">Total Stops</div>
-            </motion.div>
-            <motion.div className="rounded-xl bg-white p-6 shadow-md" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <div className="mb-2 text-2xl">
-                {routes.reduce((acc, route) => acc + parseInt(route.distance, 10), 0)} km
-              </div>
-              <div className="text-sm text-gray-600">Total Coverage</div>
-            </motion.div>
+            {statTiles.map((tile, index) => (
+              <motion.div
+                key={tile.label}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <AdminCard rim>
+                  <div className={`mb-2 text-2xl font-semibold tracking-tight ${adminMonoClass}`}>
+                    {tile.value}
+                  </div>
+                  <div className="font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
+                    {tile.label}
+                  </div>
+                </AdminCard>
+              </motion.div>
+            ))}
           </div>
 
           <div className="space-y-6">
             {routes.map((route, index) => (
               <motion.div
                 key={route.id}
-                className="rounded-xl bg-white p-6 shadow-md"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
               >
-                <div className="mb-4 flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="mb-3 flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100">
-                        <Route className="h-5 w-5 text-blue-600" />
+                <AdminCard rim>
+                  <div className="mb-4 flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="mb-3 flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-transit-primary/10">
+                          <Route className="h-5 w-5 text-transit-primary" />
+                        </div>
+                        <div>
+                          <h3 className="text-xl font-semibold tracking-tight">{route.name}</h3>
+                          <p className={`text-sm text-transit-on-surface-variant ${adminMonoClass}`}>
+                            {route.distance} • {route.duration}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="text-xl">{route.name}</h3>
-                        <p className="text-sm text-gray-600">
-                          {route.distance} • {route.duration}
-                        </p>
-                      </div>
-                    </div>
 
-                    <div className="mb-4">
-                      <div className="flex items-start gap-2">
-                        <Navigation className="mt-1 h-4 w-4 flex-shrink-0 text-green-600" />
-                        <div className="flex flex-wrap gap-2">
-                          {route.stops.map((stop, idx) => (
-                            <div key={idx} className="flex items-center gap-2">
-                              <span className="text-sm text-gray-700">{stop}</span>
-                              {idx < route.stops.length - 1 && <span className="text-gray-400">→</span>}
-                            </div>
-                          ))}
+                      <div className="mb-4">
+                        <div className="flex items-start gap-2">
+                          <Navigation className="mt-1 h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-300" />
+                          <div className="flex flex-wrap gap-2">
+                            {route.stops.map((stop, idx) => (
+                              <div key={idx} className="flex items-center gap-2">
+                                <span className="text-sm text-transit-on-surface">{stop}</span>
+                                {idx < route.stops.length - 1 && (
+                                  <span className="text-transit-on-surface-variant">→</span>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-6 text-sm text-transit-on-surface-variant">
+                        <div className="flex items-center gap-2">
+                          <MapPin className="h-4 w-4 text-transit-primary" />
+                          <span>{route.stops.length} stops</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span>Frequency: Every {route.frequency}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span>
+                            Buses: {route.activeBuses} active / {route.totalBuses} total
+                          </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-6 text-sm">
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-purple-600" />
-                        <span className="text-gray-600">{route.stops.length} stops</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-gray-600">Frequency: Every {route.frequency}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-gray-600">
-                          Buses: {route.activeBuses} active / {route.totalBuses} total
-                        </span>
-                      </div>
+                    <div className="ml-4 flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(route)}
+                        className={adminIconActionClass}
+                        aria-label={`Edit ${route.name}`}
+                      >
+                        <Edit2 className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(route.id)}
+                        className={adminIconDangerClass}
+                        aria-label={`Delete ${route.name}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
                     </div>
                   </div>
 
-                  <div className="ml-4 flex gap-2">
-                    <button onClick={() => openEdit(route)} className="rounded-lg p-2 text-blue-600 transition-colors hover:bg-blue-50">
-                      <Edit2 className="h-4 w-4" />
-                    </button>
-                    <button onClick={() => handleDelete(route.id)} className="rounded-lg p-2 text-red-600 transition-colors hover:bg-red-50">
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                  <div className="mt-4 border-t border-transit-outline-variant/30 pt-4">
+                    <div className="mb-2 flex justify-between text-sm text-transit-on-surface-variant">
+                      <span>Bus Availability</span>
+                      <span className={adminMonoClass}>
+                        {route.activeBuses} / {route.totalBuses} buses active
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-transit-surface-low">
+                      <div
+                        className="h-2 rounded-full bg-transit-primary"
+                        style={{
+                          width: `${route.totalBuses ? (route.activeBuses / route.totalBuses) * 100 : 0}%`,
+                        }}
+                      />
+                    </div>
                   </div>
-                </div>
-
-                <div className="mt-4 border-t pt-4">
-                  <div className="mb-2 flex justify-between text-sm text-gray-600">
-                    <span>Bus Availability</span>
-                    <span>
-                      {route.activeBuses} / {route.totalBuses} buses active
-                    </span>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-gray-200">
-                    <div
-                      className="h-2 rounded-full bg-gradient-to-r from-blue-600 to-green-600"
-                      style={{ width: `${route.totalBuses ? (route.activeBuses / route.totalBuses) * 100 : 0}%` }}
-                    />
-                  </div>
-                </div>
+                </AdminCard>
               </motion.div>
             ))}
           </div>
@@ -262,25 +305,31 @@ export function RouteManagement() {
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <motion.div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-2xl" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
-            <div className="border-b p-6">
-              <h2 className="text-2xl">{editingRoute ? 'Edit Route' : 'Add Route'}</h2>
+        <div className={adminModalOverlayClass}>
+          <motion.div
+            className={adminModalPanelClass}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+          >
+            <div className={adminModalHeaderClass}>
+              <h2 className="text-2xl font-semibold tracking-tight">
+                {editingRoute ? 'Edit Route' : 'Add Route'}
+              </h2>
             </div>
             <div className="space-y-4 p-6">
               <div>
-                <label className="mb-2 block text-sm">Route Name</label>
+                <label className={adminLabelClass}>Route Name</label>
                 <input
                   type="text"
-                  className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className={adminFieldClass}
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm">Stops (comma-separated)</label>
+                <label className={adminLabelClass}>Stops (comma-separated)</label>
                 <textarea
-                  className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className={adminFieldClass}
                   rows={3}
                   value={form.stopsText}
                   onChange={(e) => setForm({ ...form, stopsText: e.target.value })}
@@ -289,64 +338,60 @@ export function RouteManagement() {
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="mb-2 block text-sm">Duration</label>
+                  <label className={adminLabelClass}>Duration</label>
                   <input
                     type="text"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     placeholder="45 mins"
                     value={form.duration}
                     onChange={(e) => setForm({ ...form, duration: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Frequency</label>
+                  <label className={adminLabelClass}>Frequency</label>
                   <input
                     type="text"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     placeholder="20 mins"
                     value={form.frequencyShort}
                     onChange={(e) => setForm({ ...form, frequencyShort: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Distance</label>
+                  <label className={adminLabelClass}>Distance</label>
                   <input
                     type="text"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     placeholder="25 km"
                     value={form.distance}
                     onChange={(e) => setForm({ ...form, distance: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Active Buses</label>
+                  <label className={adminLabelClass}>Active Buses</label>
                   <input
                     type="number"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.activeBuses}
                     onChange={(e) => setForm({ ...form, activeBuses: Number(e.target.value) })}
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm">Total Buses</label>
+                  <label className={adminLabelClass}>Total Buses</label>
                   <input
                     type="number"
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className={adminFieldClass}
                     value={form.totalBuses}
                     onChange={(e) => setForm({ ...form, totalBuses: Number(e.target.value) })}
                   />
                 </div>
               </div>
             </div>
-            <div className="flex justify-end gap-3 border-t p-6">
-              <Button onClick={closeModal} className="bg-gray-200 text-gray-800 hover:bg-gray-300">
+            <div className={adminModalFooterClass}>
+              <Button variant="outline" onClick={closeModal}>
                 Cancel
               </Button>
-              <Button
-                onClick={handleSubmit}
-                disabled={saving}
-                className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700"
-              >
+              <Button onClick={handleSubmit} disabled={saving}>
                 {saving ? 'Saving...' : editingRoute ? 'Update Route' : 'Add Route'}
               </Button>
             </div>

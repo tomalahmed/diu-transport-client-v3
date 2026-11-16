@@ -12,7 +12,26 @@ import {
   tripStatusBadgeClass,
 } from '../../lib/booking';
 import type { TripDirection, TripStatus, TripSummary } from '../../lib/types';
-import { adminFieldClass } from '../ui';
+import { AdminCard } from '../components/AdminCard';
+import { AdminPageHeader } from '../components/AdminPageHeader';
+import {
+  adminBadgeBaseClass,
+  adminFieldClass,
+  adminIconActionClass,
+  adminIconDangerClass,
+  adminLabelClass,
+  adminModalFooterClass,
+  adminModalHeaderClass,
+  adminModalOverlayClass,
+  adminModalPanelClass,
+  adminMonoClass,
+  adminTableCellClass,
+  adminTableClass,
+  adminTableHeadCellClass,
+  adminTableHeadClass,
+  adminTableRowClass,
+  adminTableWrapClass,
+} from '../ui';
 
 interface BusOption {
   id: string;
@@ -47,15 +66,40 @@ const STATUS_ACTIONS: Record<
   { next: TripStatus; label: string; className: string }[]
 > = {
   scheduled: [
-    { next: 'boarding', label: 'Board', className: 'bg-amber-50 text-amber-800 hover:bg-amber-100' },
-    { next: 'cancelled', label: 'Cancel', className: 'bg-red-50 text-red-700 hover:bg-red-100' },
+    {
+      next: 'boarding',
+      label: 'Board',
+      className:
+        'bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25',
+    },
+    {
+      next: 'cancelled',
+      label: 'Cancel',
+      className:
+        'bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25',
+    },
   ],
   boarding: [
-    { next: 'running', label: 'Depart', className: 'bg-green-50 text-green-800 hover:bg-green-100' },
-    { next: 'cancelled', label: 'Cancel', className: 'bg-red-50 text-red-700 hover:bg-red-100' },
+    {
+      next: 'running',
+      label: 'Depart',
+      className:
+        'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25',
+    },
+    {
+      next: 'cancelled',
+      label: 'Cancel',
+      className:
+        'bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25',
+    },
   ],
   running: [
-    { next: 'completed', label: 'Complete', className: 'bg-gray-100 text-gray-800 hover:bg-gray-200' },
+    {
+      next: 'completed',
+      label: 'Complete',
+      className:
+        'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-white/10 dark:text-transit-on-surface dark:hover:bg-white/15',
+    },
   ],
   completed: [],
   cancelled: [],
@@ -311,27 +355,23 @@ export function Trips() {
       : routes;
 
   return (
-    <div className="p-4 pt-16 lg:p-8 lg:pt-8">
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="mb-2 text-3xl">Trips</h1>
-          <p className="text-gray-600">
-            Create trips and move them through boarding, departure, and completion.
-          </p>
-        </div>
-        <Button
-          onClick={openAdd}
-          className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700"
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          Add Trip
-        </Button>
-      </div>
+    <div className="p-4 pt-16 text-transit-on-surface lg:p-8 lg:pt-8">
+      <AdminPageHeader
+        eyebrow="DISPATCH"
+        title="Trips"
+        description="Create trips and move them through boarding, departure, and completion."
+        actions={
+          <Button onClick={openAdd}>
+            <Plus className="mr-2 h-4 w-4" />
+            Add Trip
+          </Button>
+        }
+      />
 
-      <div className="mb-8 rounded-xl bg-white p-6 shadow-md">
+      <AdminCard className="mb-8">
         <div className="flex flex-col gap-4 md:flex-row">
           <div className="flex-1">
-            <label className="mb-2 block text-sm text-gray-600" htmlFor="trip-date">
+            <label className={adminLabelClass} htmlFor="trip-date">
               Date
             </label>
             <input
@@ -343,7 +383,7 @@ export function Trips() {
             />
           </div>
           <div className="flex-1">
-            <label className="mb-2 block text-sm text-gray-600" htmlFor="trip-status">
+            <label className={adminLabelClass} htmlFor="trip-status">
               Status
             </label>
             <select
@@ -373,121 +413,126 @@ export function Trips() {
             </Button>
           </div>
         </div>
-      </div>
+      </AdminCard>
 
-      {loading && <p className="text-gray-600">Loading trips...</p>}
-      {error && <p className="text-red-600">{error}</p>}
+      {loading && (
+        <p className="font-mono text-sm text-transit-on-surface-variant">Loading trips...</p>
+      )}
+      {error && <p className="font-mono text-sm text-red-600 dark:text-red-300">{error}</p>}
 
       {!loading && !error && (
         <motion.div
-          className="overflow-hidden rounded-xl bg-white shadow-md"
+          className={adminTableWrapClass}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50">
+          <table className={adminTableClass}>
+            <thead className={adminTableHeadClass}>
+              <tr>
+                <th className={adminTableHeadCellClass}>Bus</th>
+                <th className={adminTableHeadCellClass}>Route</th>
+                <th className={adminTableHeadCellClass}>Direction</th>
+                <th className={adminTableHeadCellClass}>Departure</th>
+                <th className={adminTableHeadCellClass}>Seats</th>
+                <th className={adminTableHeadCellClass}>Status</th>
+                <th className={adminTableHeadCellClass}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {trips.length === 0 && (
                 <tr>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">Bus</th>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">Route</th>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">Direction</th>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">Departure</th>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">Seats</th>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">Status</th>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">Actions</th>
+                  <td
+                    colSpan={7}
+                    className="px-4 py-8 text-center text-sm text-transit-on-surface-variant"
+                  >
+                    No trips match these filters.
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {trips.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="px-6 py-8 text-center text-sm text-gray-500">
-                      No trips match these filters.
-                    </td>
-                  </tr>
-                )}
-                {trips.map((trip) => (
-                  <tr key={trip.id} className="transition-colors hover:bg-gray-50">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-2 text-sm">
-                        <CalendarClock className="h-4 w-4 text-blue-600" />
-                        {trip.busId}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-sm">{trip.routeLabel}</td>
-                    <td className="px-6 py-4 text-sm">{formatDirection(trip.direction)}</td>
-                    <td className="px-6 py-4 text-sm">{formatDeparture(trip.departureAt)}</td>
-                    <td className="px-6 py-4 text-sm">
-                      <div>
-                        {trip.bookedCount ?? 0}/{trip.totalSeats} booked
-                      </div>
-                      <div className="text-xs text-gray-500">
-                        {trip.availableCount ?? trip.totalSeats} free · teacher 1–
-                        {trip.teacherSeatCount}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span
-                        className={`inline-block rounded-full px-3 py-1 text-xs ${tripStatusBadgeClass(trip.status)}`}
-                      >
-                        {formatTripStatus(trip.status)}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex flex-wrap gap-1">
-                        {STATUS_ACTIONS[trip.status].map((action) => (
-                          <button
-                            key={action.next}
-                            type="button"
-                            disabled={pendingId === trip.id}
-                            onClick={() => handleStatus(trip, action.next)}
-                            className={`rounded-lg px-2 py-1 text-xs disabled:opacity-50 ${action.className}`}
-                          >
-                            {action.label}
-                          </button>
-                        ))}
+              )}
+              {trips.map((trip) => (
+                <tr key={trip.id} className={adminTableRowClass}>
+                  <td className={adminTableCellClass}>
+                    <div className="flex items-center gap-2">
+                      <CalendarClock className="h-4 w-4 text-transit-primary" />
+                      <span className={adminMonoClass}>{trip.busId}</span>
+                    </div>
+                  </td>
+                  <td className={adminTableCellClass}>{trip.routeLabel}</td>
+                  <td className={adminTableCellClass}>{formatDirection(trip.direction)}</td>
+                  <td className={`${adminTableCellClass} ${adminMonoClass}`}>
+                    {formatDeparture(trip.departureAt)}
+                  </td>
+                  <td className={adminTableCellClass}>
+                    <div className={adminMonoClass}>
+                      {trip.bookedCount ?? 0}/{trip.totalSeats} booked
+                    </div>
+                    <div className={`text-xs text-transit-on-surface-variant ${adminMonoClass}`}>
+                      {trip.availableCount ?? trip.totalSeats} free · teacher 1–
+                      {trip.teacherSeatCount}
+                    </div>
+                  </td>
+                  <td className={adminTableCellClass}>
+                    <span className={`${adminBadgeBaseClass} ${tripStatusBadgeClass(trip.status)}`}>
+                      {formatTripStatus(trip.status)}
+                    </span>
+                  </td>
+                  <td className={adminTableCellClass}>
+                    <div className="flex flex-wrap gap-1">
+                      {STATUS_ACTIONS[trip.status].map((action) => (
                         <button
-                          type="button"
-                          onClick={() => openEdit(trip)}
-                          className="rounded-lg p-2 text-blue-600 transition-colors hover:bg-blue-50"
-                          aria-label={`Edit ${trip.busId}`}
-                        >
-                          <Edit2 className="h-4 w-4" />
-                        </button>
-                        <button
+                          key={action.next}
                           type="button"
                           disabled={pendingId === trip.id}
-                          onClick={() => handleDelete(trip)}
-                          className="rounded-lg p-2 text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50"
-                          aria-label={`Delete ${trip.busId}`}
+                          onClick={() => handleStatus(trip, action.next)}
+                          className={`rounded-lg px-2 py-1 text-xs disabled:opacity-50 ${action.className}`}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          {action.label}
                         </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => openEdit(trip)}
+                        className={adminIconActionClass}
+                        aria-label={`Edit ${trip.busId}`}
+                      >
+                        <Edit2 className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={pendingId === trip.id}
+                        onClick={() => handleDelete(trip)}
+                        className={`${adminIconDangerClass} disabled:opacity-50`}
+                        aria-label={`Delete ${trip.busId}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </motion.div>
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className={adminModalOverlayClass}>
           <motion.div
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-2xl"
+            className={adminModalPanelClass}
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
           >
-            <div className="border-b p-6">
-              <h2 className="text-2xl">{editingTrip ? 'Edit Trip' : 'Add Trip'}</h2>
-              <p className="mt-1 text-sm text-gray-500">
+            <div className={adminModalHeaderClass}>
+              <h2 className="text-2xl font-semibold tracking-tight">
+                {editingTrip ? 'Edit Trip' : 'Add Trip'}
+              </h2>
+              <p className="mt-1 text-sm text-transit-on-surface-variant">
                 {`Booking is free. Seats 1–${form.teacherSeatCount || 6} stay in the teacher zone until 10 minutes before departure.`}
               </p>
             </div>
             <div className="grid gap-4 p-6 md:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm" htmlFor="trip-bus">
+                <label className={adminLabelClass} htmlFor="trip-bus">
                   Bus
                 </label>
                 <select
@@ -505,7 +550,7 @@ export function Trips() {
                 </select>
               </div>
               <div>
-                <label className="mb-2 block text-sm" htmlFor="trip-route">
+                <label className={adminLabelClass} htmlFor="trip-route">
                   Route
                 </label>
                 <select
@@ -523,7 +568,7 @@ export function Trips() {
                 </select>
               </div>
               <div>
-                <label className="mb-2 block text-sm" htmlFor="trip-direction">
+                <label className={adminLabelClass} htmlFor="trip-direction">
                   Direction
                 </label>
                 <select
@@ -542,7 +587,7 @@ export function Trips() {
                 </select>
               </div>
               <div>
-                <label className="mb-2 block text-sm" htmlFor="trip-departure">
+                <label className={adminLabelClass} htmlFor="trip-departure">
                   Departure
                 </label>
                 <input
@@ -556,7 +601,7 @@ export function Trips() {
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm" htmlFor="trip-seats">
+                <label className={adminLabelClass} htmlFor="trip-seats">
                   Total seats
                 </label>
                 <input
@@ -571,7 +616,7 @@ export function Trips() {
                 />
               </div>
               <div>
-                <label className="mb-2 block text-sm" htmlFor="trip-teacher-seats">
+                <label className={adminLabelClass} htmlFor="trip-teacher-seats">
                   Teacher seats
                 </label>
                 <input
@@ -589,15 +634,11 @@ export function Trips() {
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-3 border-t p-6">
-              <Button onClick={closeModal} className="bg-gray-200 text-gray-800 hover:bg-gray-300">
+            <div className={adminModalFooterClass}>
+              <Button variant="outline" onClick={closeModal}>
                 Cancel
               </Button>
-              <Button
-                onClick={handleSubmit}
-                disabled={saving}
-                className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700"
-              >
+              <Button onClick={handleSubmit} disabled={saving}>
                 {saving ? 'Saving...' : editingTrip ? 'Update Trip' : 'Add Trip'}
               </Button>
             </div>

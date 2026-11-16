@@ -11,7 +11,20 @@ import {
   todayIsoDate,
 } from '../../lib/booking';
 import type { BookingStatus, SeatBookingRecord, TripSummary } from '../../lib/types';
-import { adminFieldClass } from '../ui';
+import { AdminCard } from '../components/AdminCard';
+import { AdminPageHeader } from '../components/AdminPageHeader';
+import {
+  adminBadgeBaseClass,
+  adminFieldClass,
+  adminLabelClass,
+  adminMonoClass,
+  adminTableCellClass,
+  adminTableClass,
+  adminTableHeadCellClass,
+  adminTableHeadClass,
+  adminTableRowClass,
+  adminTableWrapClass,
+} from '../ui';
 
 function tripOptionLabel(trip: TripSummary) {
   return `${trip.busId} · ${trip.routeLabel} · ${formatDirection(trip.direction)} · ${formatDeparture(trip.departureAt)}`;
@@ -63,16 +76,17 @@ export function BookingsMonitor() {
   }, [date, status, tripId]);
 
   return (
-    <div className="p-4 pt-16 lg:p-8 lg:pt-8">
-      <div className="mb-8">
-        <h1 className="mb-2 text-3xl">Bookings</h1>
-        <p className="text-gray-600">Monitor free seat reservations by date, trip, and status.</p>
-      </div>
+    <div className="p-4 pt-16 text-transit-on-surface lg:p-8 lg:pt-8">
+      <AdminPageHeader
+        eyebrow="DAY-OF OPS"
+        title="Bookings"
+        description="Monitor free seat reservations by date, trip, and status."
+      />
 
-      <div className="mb-8 rounded-xl bg-white p-6 shadow-md">
+      <AdminCard className="mb-8">
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <div>
-            <label className="mb-2 block text-sm text-gray-600" htmlFor="monitor-date">
+            <label className={adminLabelClass} htmlFor="monitor-date">
               Date
             </label>
             <input
@@ -87,7 +101,7 @@ export function BookingsMonitor() {
             />
           </div>
           <div>
-            <label className="mb-2 block text-sm text-gray-600" htmlFor="monitor-trip">
+            <label className={adminLabelClass} htmlFor="monitor-trip">
               Trip
             </label>
             <select
@@ -105,7 +119,7 @@ export function BookingsMonitor() {
             </select>
           </div>
           <div>
-            <label className="mb-2 block text-sm text-gray-600" htmlFor="monitor-status">
+            <label className={adminLabelClass} htmlFor="monitor-status">
               Status
             </label>
             <select
@@ -145,71 +159,80 @@ export function BookingsMonitor() {
             </Button>
           </div>
         </div>
-      </div>
+      </AdminCard>
 
-      {loading && <p className="text-gray-600">Loading bookings...</p>}
-      {error && <p className="text-red-600">{error}</p>}
+      {loading && (
+        <p className="font-mono text-sm text-transit-on-surface-variant">Loading bookings...</p>
+      )}
+      {error && <p className="font-mono text-sm text-red-600 dark:text-red-300">{error}</p>}
 
       {!loading && !error && (
         <motion.div
-          className="overflow-hidden rounded-xl bg-white shadow-md"
+          className={adminTableWrapClass}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <div className="border-b px-6 py-4 text-sm text-gray-600">
-            {bookings.length} booking{bookings.length === 1 ? '' : 's'}
+          <div className="border-b border-transit-outline-variant/30 px-4 py-4 text-sm text-transit-on-surface-variant">
+            <span className={adminMonoClass}>
+              {bookings.length} booking{bookings.length === 1 ? '' : 's'}
+            </span>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50">
+          <table className={adminTableClass}>
+            <thead className={adminTableHeadClass}>
+              <tr>
+                <th className={adminTableHeadCellClass}>Passenger</th>
+                <th className={adminTableHeadCellClass}>ID</th>
+                <th className={adminTableHeadCellClass}>Email</th>
+                <th className={adminTableHeadCellClass}>Role</th>
+                <th className={adminTableHeadCellClass}>Seat</th>
+                <th className={adminTableHeadCellClass}>Status</th>
+                <th className={adminTableHeadCellClass}>Bus</th>
+                <th className={adminTableHeadCellClass}>Route</th>
+                <th className={adminTableHeadCellClass}>Departure</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bookings.length === 0 && (
                 <tr>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">Passenger</th>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">ID</th>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">Email</th>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">Role</th>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">Seat</th>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">Status</th>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">Bus</th>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">Route</th>
-                  <th className="px-6 py-4 text-left text-sm text-gray-600">Departure</th>
+                  <td
+                    colSpan={9}
+                    className="px-4 py-8 text-center text-sm text-transit-on-surface-variant"
+                  >
+                    No bookings match these filters.
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {bookings.length === 0 && (
-                  <tr>
-                    <td colSpan={9} className="px-6 py-8 text-center text-sm text-gray-500">
-                      No bookings match these filters.
-                    </td>
-                  </tr>
-                )}
-                {bookings.map((booking) => (
-                  <tr key={booking.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 text-sm">{booking.userName}</td>
-                    <td className="px-6 py-4 text-sm">{booking.studentId || '—'}</td>
-                    <td className="px-6 py-4 text-sm">{booking.userEmail || '—'}</td>
-                    <td className="px-6 py-4 text-sm capitalize">{booking.userRole}</td>
-                    <td className="px-6 py-4 text-sm">{booking.seatNo}</td>
-                    <td className="px-6 py-4">
-                      <span
-                        className={`inline-block rounded-full px-3 py-1 text-xs ${bookingStatusBadgeClass(booking.status)}`}
-                      >
-                        {formatBookingStatus(booking.status)}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-sm">{booking.trip?.busId || '—'}</td>
-                    <td className="px-6 py-4 text-sm">
-                      {booking.trip
-                        ? `${booking.trip.routeLabel} · ${formatDirection(booking.trip.direction)}`
-                        : '—'}
-                    </td>
-                    <td className="px-6 py-4 text-sm">
-                      {booking.trip ? formatDeparture(booking.trip.departureAt) : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              )}
+              {bookings.map((booking) => (
+                <tr key={booking.id} className={adminTableRowClass}>
+                  <td className={adminTableCellClass}>{booking.userName}</td>
+                  <td className={`${adminTableCellClass} ${adminMonoClass}`}>
+                    {booking.studentId || '—'}
+                  </td>
+                  <td className={adminTableCellClass}>{booking.userEmail || '—'}</td>
+                  <td className={`${adminTableCellClass} capitalize`}>{booking.userRole}</td>
+                  <td className={`${adminTableCellClass} ${adminMonoClass}`}>{booking.seatNo}</td>
+                  <td className={adminTableCellClass}>
+                    <span
+                      className={`${adminBadgeBaseClass} ${bookingStatusBadgeClass(booking.status)}`}
+                    >
+                      {formatBookingStatus(booking.status)}
+                    </span>
+                  </td>
+                  <td className={`${adminTableCellClass} ${adminMonoClass}`}>
+                    {booking.trip?.busId || '—'}
+                  </td>
+                  <td className={adminTableCellClass}>
+                    {booking.trip
+                      ? `${booking.trip.routeLabel} · ${formatDirection(booking.trip.direction)}`
+                      : '—'}
+                  </td>
+                  <td className={`${adminTableCellClass} ${adminMonoClass}`}>
+                    {booking.trip ? formatDeparture(booking.trip.departureAt) : '—'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </motion.div>
       )}
     </div>

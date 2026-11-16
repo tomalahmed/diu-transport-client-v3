@@ -62,3 +62,20 @@ export const adminStatusChipClass = {
   info: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300',
   neutral: 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-transit-on-surface-variant',
 } as const;
+
+export const adminModalOverlayClass =
+  'fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4';
+
+export const adminModalPanelClass =
+  'max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-transit-outline-variant/40 bg-transit-surface text-transit-on-surface shadow-2xl';
+
+export const adminModalHeaderClass = 'border-b border-transit-outline-variant/40 p-6';
+
+export const adminModalFooterClass =
+  'flex justify-end gap-3 border-t border-transit-outline-variant/40 p-6';
+
+export const adminIconActionClass =
+  'rounded-lg p-2 text-transit-primary transition-colors hover:bg-transit-primary/10';
+
+export const adminIconDangerClass =
+  'rounded-lg p-2 text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-300';
