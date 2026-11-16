@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { AdminSidebar } from './components/AdminSidebar';
 import { useAuth } from '../context/AuthContext';
+import { adminPageShellClass } from './ui';
 
 export function AdminLayout() {
   const { isAuthenticated, isAdmin, loading } = useAuth();
@@ -8,8 +9,10 @@ export function AdminLayout() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-100">
-        <p className="text-gray-600">Checking admin session...</p>
+      <div className={`flex min-h-screen items-center justify-center ${adminPageShellClass}`}>
+        <p className="font-mono text-sm tracking-wide text-transit-on-surface-variant">
+          Checking admin session...
+        </p>
       </div>
     );
   }
@@ -19,7 +22,7 @@ export function AdminLayout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
+    <div className={`flex min-h-screen ${adminPageShellClass}`}>
       <AdminSidebar />
       <main className="flex-1 overflow-auto">
         <Outlet />

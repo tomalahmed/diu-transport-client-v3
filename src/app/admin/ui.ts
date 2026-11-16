@@ -1,5 +1,13 @@
 /** Shared admin command-center presentation classes (transit tokens). */
 
+/** Dashboard `/admin` is exact-only; nested admin routes use prefix match. */
+export function isAdminNavActive(pathname: string, path: string): boolean {
+  if (path === '/admin') {
+    return pathname === '/admin' || pathname === '/admin/';
+  }
+  return pathname === path || pathname.startsWith(`${path}/`);
+}
+
 export const adminPageShellClass =
   'bg-transit-bg text-transit-on-surface';
 
