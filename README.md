@@ -1,367 +1,167 @@
-# DIU Campus Transport System
+# DIU Smart Transport (Client)
 
-A comprehensive web-based transportation management system for DIU (Daffodil International University) campus transport operations. This platform provides students with real-time bus tracking, schedule information, and route management, while offering administrators a complete dashboard for fleet and operations management.
+Student / teacher portal and admin dashboard for DIU campus bus tracking, seat booking, and operations.
 
-> **Final Defense Project**
+> Final Defense Project · Frontend (Vite + React)
 
----
+## Live demo
 
-## 📋 Table of Contents
+**Production:** [https://diu-smart-transport.vercel.app/](https://diu-smart-transport.vercel.app/)
 
-- [Overview](#overview)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-  - [Development](#development)
-  - [Build](#build)
-- [Features in Detail](#features-in-detail)
-  - [Public Features](#public-features)
-  - [Admin Dashboard](#admin-dashboard)
-- [Components](#components)
-- [Configuration](#configuration)
-- [Contributing](#contributing)
-- [License](#license)
+| Side | URL |
+|---|---|
+| Frontend (this repo) | https://diu-smart-transport.vercel.app/ |
+| Backend API | https://diu-transport-backend-v3.onrender.com |
+
+Deploy pairing notes: see sibling docs `docs/DEPLOY_VERCEL_RENDER.md` in the project workspace (or backend README).
 
 ---
 
-## 🎯 Overview
+## Screenshots
 
-DIU Campus Transport is a full-featured transportation management platform designed to streamline bus operations and improve the student experience. The system consists of:
+Drop images into `docs/screenshots/` using these **exact filenames**. Markdown below will light up once the files exist.
 
-- **Public Portal**: For students and staff to access transport information
-- **Admin Dashboard**: For transportation staff and administrators to manage operations
+| Filename | Screen |
+|---|---|
+| `ss-home.png` | Home / hero |
+| `ss-routes.png` | Routes |
+| `ss-schedule.png` | Schedule |
+| `ss-live-tracking.png` | Live Tracking (public map) |
+| `ss-login.png` | Student / teacher login |
+| `ss-booking.png` | Book a Seat |
+| `ss-my-bookings.png` | My Bookings |
+| `ss-notifications.png` | Navbar notifications bell |
+| `ss-admin-dashboard.png` | Admin dashboard |
+| `ss-admin-trips.png` | Admin trips (Depart / Complete) |
+| `ss-admin-boarding.png` | Admin boarding |
+| `ss-admin-fines.png` | Admin fines |
 
-The application is built with modern web technologies and provides a responsive, user-friendly interface across all devices.
-
----
-
-## ✨ Features
-
-### General Features
-- 🎨 **Dark/Light Theme Support** - Toggle between themes for user preference
-- 📱 **Responsive Design** - Works seamlessly on desktop, tablet, and mobile devices
-- ⚡ **Fast Performance** - Built with Vite for optimal load times
-- 🎭 **Smooth Animations** - Page transitions and interactive elements with Motion library
-- 🔒 **Modern Security** - Built-in form validation and error handling
-
-### Public Portal Features
-- 🏠 **Home Page** - Landing page with key information and features
-- 🛣️ **Route Management** - Browse available bus routes
-- ⏰ **Schedule Viewer** - Check bus schedules and timings
-- 📍 **Live Tracking** - Real-time bus location tracking
-- 👥 **Drivers Information** - View driver profiles and information
-- 💬 **Contact Form** - Get in touch with transportation team
-- 📄 **Privacy Policy** - Legal and policy information
-
-### Admin Dashboard Features
-- 📊 **Dashboard** - Overview of all operations with key metrics
-- 🚌 **Bus Management** - Add, edit, and manage buses
-- 🛣️ **Route Management** - Create and manage transportation routes
-- ⏰ **Schedule Management** - Create and maintain schedules
-- 📈 **Analytics** - View transportation analytics and reports
-- 👥 **User Management** - Manage admin users and permissions
-- ⚙️ **Settings** - Configure system settings
-- 📍 **Real-time Tracking** - Monitor bus locations
-
----
-
-## 🛠️ Tech Stack
-
-### Frontend Framework
-- **React 19** - UI library
-- **TypeScript** - Type-safe JavaScript
-- **Vite** - Build tool and dev server
-- **React Router** - Client-side routing with lazy loading
-
-### UI & Styling
-- **Tailwind CSS** - Utility-first CSS framework
-- **Shadcn/UI** - High-quality React components
-- **Material-UI (MUI)** - Additional component library
-- **Radix UI** - Primitive components for building design systems
-- **Lucide React** - Icon library
-- **Embla Carousel** - Carousel component
-- **Motion** - Animation library
-
-### Development Tools
-- **PostCSS** - CSS processing
-- **ESLint** - Code linting (configured)
-- **TypeScript** - Type checking
-
-### Additional Libraries
-- **React Hook Form** - Form handling
-- **Zod** - TypeScript-first schema validation
-- **Date-fns** - Date utilities
-- **Sonner** - Toast notifications
-- **Canvas Confetti** - Confetti animations
-
----
-
-## 📁 Project Structure
-
-```
-diu-transport/
-├── src/
-│   ├── app/
-│   │   ├── pages/                 # Public pages
-│   │   │   ├── Home.tsx          # Landing page
-│   │   │   ├── Routes.tsx        # Route information
-│   │   │   ├── Schedule.tsx      # Schedule viewer
-│   │   │   ├── LiveTracking.tsx  # Real-time tracking
-│   │   │   ├── Contact.tsx       # Contact form
-│   │   │   ├── Policy.tsx        # Privacy policy
-│   │   │   ├── Drivers.tsx       # Driver information
-│   │   │   └── Root.tsx          # Root layout
-│   │   ├── admin/                # Admin section
-│   │   │   ├── AdminLayout.tsx   # Admin layout wrapper
-│   │   │   ├── components/
-│   │   │   │   └── AdminSidebar.tsx  # Navigation sidebar
-│   │   │   └── pages/
-│   │   │       ├── Dashboard.tsx
-│   │   │       ├── Buses.tsx
-│   │   │       ├── RouteManagement.tsx
-│   │   │       ├── Schedules.tsx
-│   │   │       ├── Analytics.tsx
-│   │   │       ├── Users.tsx
-│   │   │       └── Settings.tsx
-│   │   ├── components/           # Shared components
-│   │   │   ├── Navbar.tsx
-│   │   │   ├── Hero.tsx
-│   │   │   ├── Features.tsx
-│   │   │   ├── HowItWorks.tsx
-│   │   │   ├── Stats.tsx
-│   │   │   ├── Footer.tsx
-│   │   │   ├── FloatingParticles.tsx
-│   │   │   ├── PageTransition.tsx
-│   │   │   ├── ScrollToTop.tsx
-│   │   │   └── ui/              # UI component library
-│   │   ├── context/             # React Context
-│   │   │   └── ThemeContext.tsx
-│   │   ├── routes.ts            # Route configuration
-│   │   └── App.tsx              # Main App component
-│   ├── assets/                  # Static assets
-│   ├── styles/                  # Global styles
-│   │   ├── index.css
-│   │   ├── tailwind.css
-│   │   ├── theme.css
-│   │   └── fonts.css
-│   ├── main.tsx                 # Entry point
-│   └── vite-env.d.ts           # Vite environment types
-├── index.html                   # HTML template
-├── package.json                 # Dependencies
-├── vite.config.ts              # Vite configuration
-├── tsconfig.json               # TypeScript configuration
-├── postcss.config.mjs          # PostCSS configuration
-└── README.md                    # This file
+```text
+docs/screenshots/
+  ss-home.png
+  ss-routes.png
+  ss-schedule.png
+  ss-live-tracking.png
+  ss-login.png
+  ss-booking.png
+  ss-my-bookings.png
+  ss-notifications.png
+  ss-admin-dashboard.png
+  ss-admin-trips.png
+  ss-admin-boarding.png
+  ss-admin-fines.png
 ```
 
+### Preview (add files later)
+
+![Home — ss-home.png](docs/screenshots/ss-home.png)
+
+![Live Tracking — ss-live-tracking.png](docs/screenshots/ss-live-tracking.png)
+
+![Book a Seat — ss-booking.png](docs/screenshots/ss-booking.png)
+
+![My Bookings — ss-my-bookings.png](docs/screenshots/ss-my-bookings.png)
+
+![Notifications — ss-notifications.png](docs/screenshots/ss-notifications.png)
+
+![Admin Trips — ss-admin-trips.png](docs/screenshots/ss-admin-trips.png)
+
+![Admin Boarding — ss-admin-boarding.png](docs/screenshots/ss-admin-boarding.png)
+
+![Admin Fines — ss-admin-fines.png](docs/screenshots/ss-admin-fines.png)
+
 ---
 
-## 🚀 Getting Started
+## Features
+
+### Public (no login)
+- Browse home, routes, schedule, drivers, contact, policy
+- **Live Tracking** — open the map and follow active buses without signing in
+
+### Login required
+- **Notifications** — arrival pings, waypoints, and fine updates in the navbar bell
+- **Wakeup Ping** / browser alerts on Live Tracking
+- Seat booking and My Bookings
+- Unpaid fine blocking (students) synced live when admin marks paid
+
+### Admin
+- Fleet, routes, schedules, trips, boarding, bookings monitor, fines
+- Depart starts a trip GPS simulation for that bus’s route while **BUS-003** demo stays on Route 3
+- Mark Boarded / Mark Not Boarded (no-show → fine)
+- Live ops tracking under `/admin/tracking`
+
+---
+
+## Tech stack
+
+- React 19 + TypeScript + Vite
+- React Router (lazy routes)
+- Tailwind CSS + Radix / shadcn-style UI
+- Leaflet map, Socket.io client, Sonner toasts
+- Auth session via backend cookies / token flow in `AuthContext`
+
+---
+
+## Getting started
 
 ### Prerequisites
 
-- **Node.js** 18.x or higher
-- **npm** or **yarn** package manager
+- Node.js 18+
+- Running backend (local or Render) — see `diu-transport-backend-v3`
 
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd diu-transport
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-   Or with yarn:
-   ```bash
-   yarn install
-   ```
-
-### Development
-
-Start the development server with hot module replacement:
+### Install
 
 ```bash
-npm run dev
+cd diu-transport-client-v3
+npm install
 ```
 
-The application will be available at `http://localhost:5173` (default Vite port).
+### Environment
 
-**Features during development:**
-- Hot Module Replacement (HMR) for instant updates
-- TypeScript type checking
-- Component auto-refresh
+Create `.env` (or set in Vercel):
 
-### Build
+```env
+VITE_API_URL=http://localhost:5000/api
+VITE_SOCKET_URL=http://localhost:5000
+```
 
-Create a production-ready build:
+Production example:
+
+```env
+VITE_API_URL=https://diu-transport-backend-v3.onrender.com/api
+VITE_SOCKET_URL=https://diu-transport-backend-v3.onrender.com
+```
+
+No trailing slash. Vite bakes these in at **build** time.
+
+### Dev / build
 
 ```bash
-npm run build
+npm run dev      # http://localhost:5173
+npm run build    # dist/
 ```
 
-The optimized production files will be generated in the `dist/` directory.
+---
+
+## Project layout (high level)
+
+```text
+src/app/
+  pages/           # Public portal (Home, Tracking, Booking, …)
+  admin/pages/     # Admin dashboard
+  components/      # Navbar, map, loaders, UI kit
+  context/         # Auth + notification feed
+  lib/             # api, socket, types
+```
 
 ---
 
-## 📚 Features in Detail
+## Related backend
 
-### Public Features
+API + Socket.io + GPS simulator live in **`diu-transport-backend-v3`**.
 
-#### 🏠 Home Page
-- Hero section with key messaging
-- Features showcase
-- Statistics display
-- How it works section
-- Call-to-action buttons
-
-#### 🛣️ Route Management
-- Browse all available routes
-- Route details and stops
-- Route mapping integration
-
-#### ⏰ Schedule Viewer
-- View bus schedules
-- Filter by routes
-- Time-based information
-
-#### 📍 Live Tracking
-- Real-time bus location tracking
-- Map integration
-- ETA calculation
-- Route visualization
-
-#### 👥 Drivers
-- Driver profile information
-- Contact details
-- Experience and qualifications
-
-#### 💬 Contact
-- Contact form for inquiries
-- Form validation
-- Message submission
-
-### Admin Dashboard
-
-#### 📊 Dashboard
-- Key metrics overview
-- Real-time statistics
-- Quick access to all features
-- Performance indicators
-
-#### 🚌 Bus Management
-- Add new buses to fleet
-- Edit bus information
-- Track bus specifications
-- Maintenance scheduling
-
-#### 🛣️ Route Management
-- Create new routes
-- Edit existing routes
-- Define route stops
-- Manage route assignments
-
-#### ⏰ Schedule Management
-- Create schedules
-- Manage timings
-- Assign buses to schedules
-- View schedule conflicts
-
-#### 📈 Analytics
-- Transportation analytics
-- Usage statistics
-- Performance metrics
-- Report generation
-
-#### 👥 User Management
-- Manage admin users
-- Role-based access control
-- User permissions
-
-#### ⚙️ Settings
-- System configuration
-- Admin preferences
-- General settings
+Health check: `GET /api/health`
 
 ---
 
-## 🧩 Components
-
-### UI Components Library
-The project includes a comprehensive set of reusable UI components built with Radix UI and Tailwind CSS:
-
-- **Layout**: Card, Separator, Breadcrumb
-- **Forms**: Input, Select, Checkbox, Radio Group, Switch, Textarea, Form
-- **Navigation**: Navigation Menu, Menubar, Dropdown Menu
-- **Feedback**: Alert, Alert Dialog, Popover, Tooltip
-- **Data Display**: Table, Pagination, Tabs
-- **Overlay**: Dialog, Drawer, Sheet
-- **Other**: Avatar, Badge, Progress, Slider, Carousel
-
-### Page Components
-All page components use the included UI component library for consistency and maintainability.
-
----
-
-## ⚙️ Configuration
-
-### Vite Configuration
-[vite.config.ts](vite.config.ts) contains build and dev server configurations.
-
-### TypeScript Configuration
-[tsconfig.json](tsconfig.json) defines TypeScript compiler options.
-
-### Tailwind CSS
-[tailwind.css](src/styles/tailwind.css) with Tailwind configuration.
-
-### Theme Context
-The application supports theme switching via [ThemeContext.tsx](src/app/context/ThemeContext.tsx). Components can subscribe to theme changes.
-
----
-
-## 🤝 Contributing
-
-To contribute to this project:
-
-1. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-2. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-3. Push to the branch (`git push origin feature/AmazingFeature`)
-4. Open a Pull Request
-
-### Code Style
-- Follow TypeScript best practices
-- Use functional components with hooks
-- Keep components modular and reusable
-- Add proper TypeScript types
-
----
-
-## 📝 License
-
-This project is part of the final defense project for DIU Campus Transport System.
-
----
-
-## 📞 Support
-
-For issues, questions, or suggestions, please contact the development team or open an issue in the repository.
-
----
-
-## 🔗 Quick Links
-
-- **Vite Documentation**: https://vitejs.dev/
-- **React Documentation**: https://react.dev/
-- **Tailwind CSS**: https://tailwindcss.com/
-- **TypeScript**: https://www.typescriptlang.org/
-- **Shadcn/UI**: https://ui.shadcn.com/
-
----
-
-**Last Updated**: 2026-07-06
+**Last updated:** 2026-12-01
