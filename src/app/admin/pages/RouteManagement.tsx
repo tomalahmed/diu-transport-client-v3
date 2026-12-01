@@ -251,7 +251,12 @@ export function RouteManagement() {
                           <span>{route.stops.length} stops</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span>Frequency: Every {route.frequency}</span>
+                          <span>
+                            Frequency:{' '}
+                            {route.frequency?.toLowerCase().startsWith('every')
+                              ? route.frequency
+                              : `Every ${route.frequencyShort || route.frequency}`}
+                          </span>
                         </div>
                         <div className="flex items-center gap-2">
                           <span>

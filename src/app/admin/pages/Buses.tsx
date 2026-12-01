@@ -136,6 +136,23 @@ export function Buses() {
   };
 
   const handleSubmit = async () => {
+    if (!editingBus && !form.busId.trim()) {
+      toast.error('Bus ID is required');
+      return;
+    }
+    if (!form.model.trim()) {
+      toast.error('Bus model is required');
+      return;
+    }
+    if (!form.assignedRouteId.trim()) {
+      toast.error('Select an assigned route before saving');
+      return;
+    }
+    if (!Number(form.capacity) || Number(form.capacity) < 1) {
+      toast.error('Capacity must be at least 1');
+      return;
+    }
+
     try {
       setSaving(true);
       if (editingBus) {

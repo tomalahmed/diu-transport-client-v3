@@ -433,13 +433,38 @@ export function LiveTracking() {
     );
   }
 
+  if (isAdminView && (error || !selectedBus)) {
+    return (
+      <div className="bg-transit-bg p-8 text-transit-on-surface">
+        <p className="mb-2 font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-primary uppercase">
+          OPS / LIVE TRACKING
+        </p>
+        <h1 className="mb-6 text-3xl font-semibold tracking-tight">Live Tracking</h1>
+        <div className="mb-6">
+          <DemoScenarioPanel />
+        </div>
+        <div className="rounded-xl border border-transit-outline-variant/40 bg-transit-surface p-6">
+          <p className="font-mono text-sm text-transit-error">
+            {error || 'No active buses with GPS coordinates yet.'}
+          </p>
+          <p className="mt-2 text-sm text-transit-on-surface-variant">
+            Seed the database or start the Normal demo scenario so BUS-003 appears on the map. Then refresh.
+          </p>
+          <button
+            type="button"
+            className="mt-4 rounded-lg bg-transit-primary px-4 py-2 text-sm font-semibold text-transit-on-primary"
+            onClick={() => window.location.reload()}
+          >
+            Refresh fleet
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (error || !selectedBus) {
     return (
-      <div
-        className={`flex min-h-[50vh] items-center justify-center py-16 ${
-          isAdminView ? 'bg-transit-bg p-8 text-transit-on-surface' : ''
-        }`}
-      >
+      <div className="flex min-h-[50vh] items-center justify-center py-16">
         <p className="font-mono text-sm text-transit-error">
           {error || 'No active buses available'}
         </p>

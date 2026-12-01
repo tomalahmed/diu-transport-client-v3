@@ -279,14 +279,20 @@ export function Trips() {
 
     try {
       setSaving(true);
+      let savedDeparture = payload.departureAt;
       if (editingTrip) {
-        await apiPut(`/trips/${editingTrip.id}`, payload, true);
+        const updated = await apiPut<{ departureAt?: string }>(`/trips/${editingTrip.id}`, payload, true);
+        savedDeparture = updated.departureAt || payload.departureAt;
         toast.success('Trip updated');
       } else {
-        await apiPost('/trips', payload, true);
+        const created = await apiPost<{ departureAt?: string }>('/trips', payload, true);
+        savedDeparture = created.departureAt || payload.departureAt;
         toast.success('Trip created');
       }
-      const departureDate = form.departureAt.slice(0, 10);
+      // Filter by Asia/Dhaka calendar day so trips don’t “vanish” after save on Render (UTC).
+      const departureDate = new Date(savedDeparture).toLocaleDateString('en-CA', {
+        timeZone: 'Asia/Dhaka',
+      });
       closeModal();
       setDateFilter(departureDate);
       setStatusFilter('');
@@ -478,7 +484,7 @@ export function Trips() {
                   </td>
                   <td className={adminTableCellClass}>
                     <div className="flex flex-wrap gap-1">
-                      {STATUS_ACTIONS[trip.status].map((action) => (
+                      {(STATUS_ACTIONS[trip.status] ?? []).map((action) => (
                         <button
                           key={action.next}
                           type="button"

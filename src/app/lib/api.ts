@@ -22,6 +22,21 @@ export function setAuthToken(token: string | null) {
   }
 }
 
+function redirectOnUnauthorized() {
+  if (typeof window === 'undefined') return;
+
+  const path = window.location.pathname;
+  if (path.startsWith('/login') || path.startsWith('/admin/login') || path.startsWith('/register')) {
+    return;
+  }
+
+  const target = path.startsWith('/admin') ? '/admin/login' : '/login';
+  const next = `${target}?expired=1`;
+  if (window.location.pathname + window.location.search !== next) {
+    window.location.assign(next);
+  }
+}
+
 function buildHeaders(auth = false): HeadersInit {
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
@@ -37,8 +52,13 @@ function buildHeaders(auth = false): HeadersInit {
   return headers;
 }
 
-async function handleResponse<T>(response: Response): Promise<T> {
+async function handleResponse<T>(response: Response, auth = false): Promise<T> {
   if (!response.ok) {
+    if (auth && response.status === 401) {
+      setAuthToken(null);
+      redirectOnUnauthorized();
+    }
+
     let message = response.statusText;
 
     try {
@@ -59,7 +79,7 @@ export async function apiGet<T>(path: string, auth = false): Promise<T> {
     headers: buildHeaders(auth),
   });
 
-  return handleResponse<T>(response);
+  return handleResponse<T>(response, auth);
 }
 
 export async function apiPost<T>(path: string, body?: unknown, auth = false): Promise<T> {
@@ -69,7 +89,7 @@ export async function apiPost<T>(path: string, body?: unknown, auth = false): Pr
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-  return handleResponse<T>(response);
+  return handleResponse<T>(response, auth);
 }
 
 export async function apiPut<T>(path: string, body?: unknown, auth = false): Promise<T> {
@@ -79,7 +99,7 @@ export async function apiPut<T>(path: string, body?: unknown, auth = false): Pro
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-  return handleResponse<T>(response);
+  return handleResponse<T>(response, auth);
 }
 
 export async function apiPatch<T>(path: string, body?: unknown, auth = false): Promise<T> {
@@ -89,7 +109,7 @@ export async function apiPatch<T>(path: string, body?: unknown, auth = false): P
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-  return handleResponse<T>(response);
+  return handleResponse<T>(response, auth);
 }
 
 export async function apiDelete<T>(path: string, auth = false): Promise<T> {
@@ -98,5 +118,5 @@ export async function apiDelete<T>(path: string, auth = false): Promise<T> {
     headers: buildHeaders(auth),
   });
 
-  return handleResponse<T>(response);
+  return handleResponse<T>(response, auth);
 }

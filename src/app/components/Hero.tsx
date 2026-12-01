@@ -51,7 +51,7 @@ export function Hero({ activeBuses = 0 }: { activeBuses?: number }) {
           <div className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-cyan-500/30 bg-slate-900/90 px-4 py-1.5 text-cyan-300 shadow-[0_0_35px_-5px_rgba(6,182,212,0.4)] backdrop-blur-md">
             <span className="h-2 w-2 animate-ping rounded-full bg-cyan-400" />
             <span className="font-mono text-[11px] font-semibold tracking-wide uppercase sm:text-xs">
-              Campus Transit Intelligence · Smart Mobility 2.0
+              Campus Transportation Intelligence · Smart Mobility
             </span>
           </div>
 

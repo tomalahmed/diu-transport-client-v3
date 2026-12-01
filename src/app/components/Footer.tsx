@@ -121,7 +121,7 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col items-center justify-between gap-4 pt-6 text-xs text-transit-inverse-on/55 sm:flex-row">
-          <p>© 2026 Daffodil International University. Transport Operations & Intelligence Division.</p>
+          <p>© 2026 Daffodil International University. Transport Operations & Intelligence Division. <br /> Design & Development by, <a href="https://natomal.me" target="_blank" rel="noopener noreferrer" className="text-transit-inverse-on hover:text-transit-inverse-on/80"> Natomal.</a></p>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             <Link to="/contact" className="transition-colors hover:text-transit-inverse-on">
               Contact

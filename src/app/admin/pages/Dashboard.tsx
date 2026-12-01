@@ -236,7 +236,9 @@ export function Dashboard() {
                           <div className="h-2 w-full max-w-[80px] rounded-full bg-transit-surface-low">
                             <div
                               className="h-2 rounded-full bg-transit-primary"
-                              style={{ width: `${(bus.passengers / bus.capacity) * 100}%` }}
+                              style={{
+                                width: `${bus.capacity > 0 ? (bus.passengers / bus.capacity) * 100 : 0}%`,
+                              }}
                             />
                           </div>
                           <span className={`text-xs text-transit-on-surface-variant ${adminMonoClass}`}>
