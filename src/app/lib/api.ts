@@ -1,5 +1,80 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const AUTH_TOKEN_KEY = 'diu_auth_token';
+const TAB_ID_KEY = 'diu_tab_id';
+const TAB_CHANNEL = 'diu_auth_tabs';
+
+type TabMessage = { type: 'ping' | 'here'; tabId: string };
+
+let tabChannel: BroadcastChannel | null = null;
+
+function currentTabId() {
+  let id = sessionStorage.getItem(TAB_ID_KEY);
+  if (!id) {
+    id = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    sessionStorage.setItem(TAB_ID_KEY, id);
+  }
+  return id;
+}
+
+function getTabChannel() {
+  if (tabChannel) return tabChannel;
+  if (typeof BroadcastChannel === 'undefined') return null;
+
+  try {
+    tabChannel = new BroadcastChannel(TAB_CHANNEL);
+  } catch {
+    return null;
+  }
+
+  tabChannel.addEventListener('message', (event: MessageEvent<TabMessage>) => {
+    const data = event.data;
+    if (data?.type === 'ping' && data.tabId && data.tabId !== currentTabId()) {
+      tabChannel?.postMessage({ type: 'here', tabId: currentTabId() } satisfies TabMessage);
+    }
+  });
+
+  return tabChannel;
+}
+
+function otherTabIsOpen() {
+  const bus = getTabChannel();
+  if (!bus) return Promise.resolve(false);
+
+  const id = currentTabId();
+  return new Promise<boolean>((resolve) => {
+    let settled = false;
+    const finish = (found: boolean) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      bus.removeEventListener('message', onMessage);
+      resolve(found);
+    };
+    const timer = window.setTimeout(() => finish(false), 400);
+    function onMessage(event: MessageEvent<TabMessage>) {
+      const data = event.data;
+      if (data?.type === 'here' && data.tabId && data.tabId !== id) finish(true);
+    }
+    bus.addEventListener('message', onMessage);
+    bus.postMessage({ type: 'ping', tabId: id } satisfies TabMessage);
+  });
+}
+
+async function initAuthStorage() {
+  if (typeof window === 'undefined') return;
+
+  getTabChannel();
+  if (sessionStorage.getItem(AUTH_TOKEN_KEY)) return;
+
+  // Another open tab keeps its own login. This tab starts signed out so a
+  // second account can sign in without replacing that token.
+  if (await otherTabIsOpen()) return;
+
+  const saved = localStorage.getItem(AUTH_TOKEN_KEY);
+  if (saved) sessionStorage.setItem(AUTH_TOKEN_KEY, saved);
+}
+
+export const authReady: Promise<void> = initAuthStorage().catch(() => undefined);
 
 export class ApiError extends Error {
   status: number;
@@ -11,13 +86,22 @@ export class ApiError extends Error {
 }
 
 export function getAuthToken() {
-  return localStorage.getItem(AUTH_TOKEN_KEY);
+  if (typeof window === 'undefined') return null;
+  return sessionStorage.getItem(AUTH_TOKEN_KEY);
 }
 
 export function setAuthToken(token: string | null) {
+  if (typeof window === 'undefined') return;
+
   if (token) {
+    sessionStorage.setItem(AUTH_TOKEN_KEY, token);
     localStorage.setItem(AUTH_TOKEN_KEY, token);
-  } else {
+    return;
+  }
+
+  const own = sessionStorage.getItem(AUTH_TOKEN_KEY);
+  sessionStorage.removeItem(AUTH_TOKEN_KEY);
+  if (own && localStorage.getItem(AUTH_TOKEN_KEY) === own) {
     localStorage.removeItem(AUTH_TOKEN_KEY);
   }
 }

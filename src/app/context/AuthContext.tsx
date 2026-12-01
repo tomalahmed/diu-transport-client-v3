@@ -14,7 +14,7 @@ import {
   playArrivalSound,
   showArrivalNotification,
 } from '../lib/arrivalNotify';
-import { apiDelete, apiGet, apiPost, getAuthToken, setAuthToken } from '../lib/api';
+import { apiDelete, apiGet, apiPost, authReady, getAuthToken, setAuthToken } from '../lib/api';
 import { getSocket } from '../lib/socket';
 import type {
   ArrivalAlertEvent,
@@ -94,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let isMounted = true;
 
     async function restoreSession() {
+      await authReady;
       const token = getAuthToken();
 
       if (!token) {
