@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { Bell, LogIn, LogOut, Menu, X } from 'lucide-react';
+import { Bell, LogIn, LogOut, Menu, Radar, X } from 'lucide-react';
 import { ColorModeToggle } from './ColorModeToggle';
 import { useAuth } from '../context/AuthContext';
 
@@ -39,6 +39,13 @@ export function Navbar() {
   const showBell = isAuthenticated && isPortalUser;
   const showBadge = unreadCount > 0 || activePings.length > 0;
   const canClear = notifications.length > 0 || activePings.length > 0;
+  const canLiveTrack = isAuthenticated && isPortalUser;
+  const canAccessBookings = canLiveTrack;
+
+  const trackTo = canLiveTrack ? '/tracking' : '/login';
+  const trackState = canLiveTrack
+    ? undefined
+    : { from: { pathname: '/tracking', search: location.pathname === '/tracking' ? location.search : '' } };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -73,27 +80,25 @@ export function Navbar() {
     }
   }
 
-  const canAccessBookings = isAuthenticated && isPortalUser;
-  const bookingHref = canAccessBookings ? '/booking' : '/login';
-
-  const navLinks: NavLink[] = [
+  /** Browse links — hide Contact + Live Tracking when signed in (Track Bus CTA covers tracking). */
+  const publicLinks: NavLink[] = [
     { name: 'Home', href: '/' },
     { name: 'Routes', href: '/routes' },
     { name: 'Schedule', href: '/schedule' },
-    { name: 'Booking', href: bookingHref },
-    ...(canAccessBookings ? [{ name: 'My Bookings', href: '/my-bookings' }] : []),
-    ...(!isAuthenticated ? [{ name: 'Transport Guidelines', href: '/policy' }] : []),
+    { name: 'Booking', href: '/booking' },
+    ...(!canLiveTrack ? [{ name: 'Contact', href: '/contact' }] : []),
   ];
 
-  const isLinkActive = (name: string, href: string) => {
-    if (name === 'Booking') {
-      return location.pathname === '/booking';
-    }
-    return location.pathname === href;
-  };
+  const memberLinks: NavLink[] = canAccessBookings
+    ? [{ name: 'My Bookings', href: '/my-bookings' }]
+    : [];
 
-  const linkClass = (name: string, href: string) => {
-    const active = isLinkActive(name, href);
+  const navLinks = [...publicLinks, ...memberLinks];
+
+  const isLinkActive = (href: string) => location.pathname === href;
+
+  const linkClass = (href: string) => {
+    const active = isLinkActive(href);
     return [
       'px-3 py-2 rounded-full text-sm font-semibold transition-all duration-200 whitespace-nowrap lg:px-3.5 xl:px-4',
       active
@@ -101,13 +106,6 @@ export function Navbar() {
         : 'text-transit-on-surface-variant hover:bg-transit-surface-high hover:text-transit-on-surface',
     ].join(' ');
   };
-
-  function navLinkProps(link: NavLink) {
-    if (link.name === 'Booking' && !canAccessBookings) {
-      return { to: '/login' as const, state: { from: { pathname: '/booking' } } };
-    }
-    return { to: link.href };
-  }
 
   const roleLabel =
     user?.role === 'teacher' ? 'Teacher' : user?.role === 'student' ? 'Student' : user?.role || '';
@@ -139,28 +137,27 @@ export function Navbar() {
           </div>
         </Link>
 
-        <nav className="hidden max-w-[min(100%,42rem)] items-center gap-0.5 overflow-x-auto rounded-full bg-transit-surface-low/70 p-1 lg:flex xl:max-w-none xl:gap-1">
+        <nav className="hidden max-w-[min(100%,36rem)] items-center gap-0.5 overflow-x-auto rounded-full bg-transit-surface-low/70 p-1 xl:flex xl:max-w-none xl:gap-1">
           {navLinks.map((link) => (
-            <Link
-              key={`${link.name}-${link.href}`}
-              {...navLinkProps(link)}
-              className={linkClass(link.name, link.href)}
-            >
+            <Link key={`${link.name}-${link.href}`} to={link.href} className={linkClass(link.href)}>
               {link.name}
             </Link>
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <Link
-            to="/tracking"
+            to={trackTo}
+            state={trackState}
             className="relative hidden items-center gap-2 rounded-xl bg-transit-primary px-3 py-2 text-sm font-semibold text-transit-on-primary shadow-[0_4px_20px_rgba(29,78,216,0.35)] transition hover:bg-transit-primary-container md:inline-flex xl:px-4"
+            title={canLiveTrack ? 'Open live tracking' : 'Sign in to track buses live'}
           >
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-transit-tertiary-fixed opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-transit-tertiary-fixed" />
             </span>
-            Track Bus
+            <Radar className="h-4 w-4 opacity-90" />
+            <span>{canLiveTrack ? 'Track Bus' : 'Sign in to Track'}</span>
           </Link>
 
           <ColorModeToggle />
@@ -278,7 +275,7 @@ export function Navbar() {
           {isAuthenticated && isPortalUser ? (
             <div className="hidden items-center gap-2 md:flex">
               <div className="relative">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-transit-primary-container text-xs font-bold text-transit-on-primary ring-2 ring-transit-primary ring-offset-2 ring-offset-transit-surface shadow-[0_0_12px_2px_rgba(29,78,216,0.25)]">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-transit-primary-container text-xs font-bold text-transit-on-primary shadow-[0_0_12px_2px_rgba(29,78,216,0.25)] ring-2 ring-transit-primary ring-offset-2 ring-offset-transit-surface">
                   {(user?.name || 'U')
                     .split(' ')
                     .map((part) => part[0])
@@ -309,6 +306,7 @@ export function Navbar() {
           ) : (
             <Link
               to="/login"
+              state={{ from: { pathname: location.pathname, search: location.search } }}
               className="hidden items-center gap-1.5 rounded-xl border border-transit-outline-variant px-3 py-2 text-sm font-semibold text-transit-on-surface transition hover:bg-transit-surface-low sm:inline-flex"
             >
               <LogIn className="h-4 w-4" />
@@ -318,7 +316,7 @@ export function Navbar() {
 
           <button
             type="button"
-            className="rounded-xl p-2 text-transit-on-surface hover:bg-transit-surface-high lg:hidden"
+            className="rounded-xl p-2 text-transit-on-surface hover:bg-transit-surface-high xl:hidden"
             onClick={() => setIsOpen((open) => !open)}
             aria-label="Toggle navigation menu"
           >
@@ -330,18 +328,21 @@ export function Navbar() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-transit-outline-variant/40 bg-transit-surface lg:hidden"
+            className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-transit-outline-variant/40 bg-transit-surface xl:hidden"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
           >
             <div className="container-transit space-y-1 py-4">
-              {navLinks.map((link) => (
+              <p className="px-3 pb-1 font-label-caps text-[10px] tracking-wider text-transit-on-surface-variant uppercase">
+                Browse
+              </p>
+              {publicLinks.map((link) => (
                 <Link
-                  key={`${link.name}-${link.href}`}
-                  {...navLinkProps(link)}
+                  key={`m-${link.name}`}
+                  to={link.href}
                   className={`block rounded-xl px-3 py-2.5 text-sm font-semibold ${
-                    isLinkActive(link.name, link.href)
+                    isLinkActive(link.href)
                       ? 'bg-transit-primary text-transit-on-primary'
                       : 'text-transit-on-surface-variant hover:bg-transit-surface-low'
                   }`}
@@ -349,12 +350,37 @@ export function Navbar() {
                   {link.name}
                 </Link>
               ))}
+
+              {memberLinks.length > 0 && (
+                <>
+                  <p className="mt-3 px-3 pb-1 font-label-caps text-[10px] tracking-wider text-transit-on-surface-variant uppercase">
+                    Your transit
+                  </p>
+                  {memberLinks.map((link) => (
+                    <Link
+                      key={`m-${link.name}`}
+                      to={link.href}
+                      className={`block rounded-xl px-3 py-2.5 text-sm font-semibold ${
+                        isLinkActive(link.href)
+                          ? 'bg-transit-primary text-transit-on-primary'
+                          : 'text-transit-on-surface-variant hover:bg-transit-surface-low'
+                      }`}
+                    >
+                      {link.name}
+                    </Link>
+                  ))}
+                </>
+              )}
+
               <Link
-                to="/tracking"
-                className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-transit-primary px-3 py-2.5 text-sm font-semibold text-transit-on-primary md:hidden"
+                to={trackTo}
+                state={trackState}
+                className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-transit-primary px-3 py-2.5 text-sm font-semibold text-transit-on-primary"
               >
-                Track Bus
+                <Radar className="h-4 w-4" />
+                {canLiveTrack ? 'Track Bus' : 'Sign in to Track'}
               </Link>
+
               {isAuthenticated && isPortalUser ? (
                 <button
                   type="button"
@@ -367,6 +393,7 @@ export function Navbar() {
               ) : (
                 <Link
                   to="/login"
+                  state={{ from: { pathname: location.pathname, search: location.search } }}
                   className="flex items-center justify-center gap-2 rounded-xl border border-transit-outline-variant px-3 py-2.5 text-sm font-semibold text-transit-on-surface sm:hidden"
                 >
                   <LogIn className="h-4 w-4" />

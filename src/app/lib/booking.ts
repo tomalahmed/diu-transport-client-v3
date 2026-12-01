@@ -30,6 +30,15 @@ export function isIsoDate(value: string) {
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
 }
 
+/** Booking dates must be today or later (YYYY-MM-DD lexicographic compare works). */
+export function clampBookingDate(value: string) {
+  const today = todayIsoDate();
+  if (!isIsoDate(value) || value < today) {
+    return today;
+  }
+  return value;
+}
+
 export function formatDeparture(iso: string) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {

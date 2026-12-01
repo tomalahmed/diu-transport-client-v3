@@ -13,8 +13,10 @@ export function StudentLogin() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const redirectTo =
-    (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/tracking';
+  const from = (location.state as { from?: { pathname?: string; search?: string } } | null)?.from;
+  const redirectTo = from?.pathname
+    ? `${from.pathname}${from.search || ''}`
+    : '/tracking';
 
   if (!loading && isAuthenticated && isPortalUser) {
     return <Navigate to={redirectTo} replace />;

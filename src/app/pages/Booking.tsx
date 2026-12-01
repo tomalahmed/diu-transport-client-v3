@@ -19,11 +19,11 @@ import { useAuth } from '../context/AuthContext';
 import { ApiError, apiGet, apiPost } from '../lib/api';
 import {
   TEACHER_SEAT_RELEASE_MINUTES,
+  clampBookingDate,
   formatDeparture,
   formatDirection,
   formatTripStatus,
   isBookableTripStatus,
-  isIsoDate,
   isPortalBookingRole,
   todayIsoDate,
 } from '../lib/booking';
@@ -52,8 +52,9 @@ export function Booking() {
   const isStudent = user?.role === 'student';
 
   const busId = (searchParams.get('busId') || '').trim();
+  const today = todayIsoDate();
   const rawDate = searchParams.get('date') || '';
-  const date = isIsoDate(rawDate) ? rawDate : todayIsoDate();
+  const date = clampBookingDate(rawDate);
 
   const tripQueryKey = `${date}|${busId}`;
   const [tripData, setTripData] = useState<{ key: string; trips: TripSummary[] } | null>(null);
@@ -108,9 +109,18 @@ export function Booking() {
 
   function setDate(nextDate: string) {
     const params = new URLSearchParams(searchParams);
-    params.set('date', nextDate);
+    params.set('date', clampBookingDate(nextDate));
     setSearchParams(params, { replace: true });
   }
+
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams);
+    const current = params.get('date') || '';
+    if (current !== date) {
+      params.set('date', date);
+      setSearchParams(params, { replace: true });
+    }
+  }, [date, searchParams, setSearchParams]);
 
   function clearBusFilter() {
     const params = new URLSearchParams(searchParams);
@@ -341,6 +351,7 @@ export function Booking() {
                 <Calendar className="mr-2 h-5 w-5 shrink-0 text-transit-primary" />
                 <input
                   type="date"
+                  min={today}
                   value={date}
                   onChange={(event) => setDate(event.target.value)}
                   className="w-full cursor-pointer bg-transparent text-sm font-semibold text-transit-on-surface focus:outline-none"

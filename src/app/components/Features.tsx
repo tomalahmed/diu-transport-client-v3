@@ -9,8 +9,22 @@ import {
   Ticket,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useAuth } from '../context/AuthContext';
 
-const features = [
+type FeatureCard = {
+  icon: typeof MapPinned;
+  title: string;
+  description: string;
+  href: string;
+  linkLabel: string;
+  loginFrom?: string;
+  iconWrap: string;
+  titleHover: string;
+  linkClass: string;
+  borderHover: string;
+};
+
+const features: FeatureCard[] = [
   {
     icon: MapPinned,
     title: 'Structured Route Coverage',
@@ -31,6 +45,7 @@ const features = [
       'Monitor active buses, next-stop ETA, and seat occupancy before you walk out — refreshed from live GPS feeds.',
     href: '/tracking',
     linkLabel: 'Open live radar view',
+    loginFrom: '/tracking',
     iconWrap:
       'bg-cyan-50 border-cyan-100 text-cyan-600 group-hover:bg-cyan-500 group-hover:text-white dark:bg-cyan-500/15 dark:border-cyan-500/30 dark:text-cyan-400',
     titleHover: 'group-hover:text-cyan-600 dark:group-hover:text-cyan-400',
@@ -70,6 +85,7 @@ const features = [
       'Trip status changes, arrival pings, and operational notices surface in the portal so you can adjust early.',
     href: '/tracking',
     linkLabel: 'Open live tracking',
+    loginFrom: '/tracking',
     iconWrap:
       'bg-amber-50 border-amber-100 text-amber-600 group-hover:bg-amber-500 group-hover:text-white dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-400',
     titleHover: 'group-hover:text-amber-600 dark:group-hover:text-amber-400',
@@ -83,6 +99,7 @@ const features = [
       'View upcoming reservations, cancel before cutoff, and keep boarding QR stubs ready from My Bookings.',
     href: '/my-bookings',
     linkLabel: 'View my passes',
+    loginFrom: '/my-bookings',
     iconWrap:
       'bg-emerald-50 border-emerald-100 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-400',
     titleHover: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400',
@@ -92,6 +109,9 @@ const features = [
 ];
 
 export function Features() {
+  const { isAuthenticated, isPortalUser } = useAuth();
+  const canAccessBookings = isAuthenticated && isPortalUser;
+
   return (
     <section
       className="relative bg-gradient-to-b from-transit-bg via-transit-surface to-transit-surface-low py-24"
@@ -120,6 +140,12 @@ export function Features() {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {features.map((feature, index) => {
             const Icon = feature.icon;
+            const needsLogin = Boolean(feature.loginFrom) && !canAccessBookings;
+            const to = needsLogin ? '/login' : feature.href;
+            const linkState = needsLogin
+              ? { from: { pathname: feature.loginFrom } }
+              : undefined;
+
             return (
               <motion.div
                 key={feature.title}
@@ -129,7 +155,8 @@ export function Features() {
                 transition={{ duration: 0.35, delay: index * 0.05 }}
               >
                 <Link
-                  to={feature.href}
+                  to={to}
+                  state={linkState}
                   className={`group block h-full rounded-2xl border border-transit-outline-variant/40 bg-transit-surface p-7 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08),0_0_1px_1px_rgba(59,130,246,0.12)] transition duration-300 hover:shadow-xl dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] ${feature.borderHover}`}
                 >
                   <div

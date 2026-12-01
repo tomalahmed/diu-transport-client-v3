@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { motion } from 'motion/react';
 import {
   AlertTriangle,
@@ -147,7 +147,7 @@ export function LiveTracking() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const focusBusId = searchParams.get('busId');
-  const { user, isAuthenticated, isPortalUser, refreshActivePings } = useAuth();
+  const { user, isAuthenticated, isPortalUser, loading: authLoading, refreshActivePings } = useAuth();
   const isAdminView = location.pathname.startsWith('/admin/tracking');
   const canBookSeat = isPortalBookingRole(user?.role);
   const [buses, setBuses] = useState<TrackingBus[]>([]);
@@ -159,7 +159,9 @@ export function LiveTracking() {
   const [error, setError] = useState<string | null>(null);
   const [fleetFilter, setFleetFilter] = useState<FleetFilter>('all');
   const [query, setQuery] = useState('');
-  const [mapZoomToken, setMapZoomToken] = useState(0);
+  const [zoomInToken, setZoomInToken] = useState(0);
+  const [zoomOutToken, setZoomOutToken] = useState(0);
+  const [focusToken, setFocusToken] = useState(0);
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | 'unsupported'>(
     () => (typeof Notification === 'undefined' ? 'unsupported' : Notification.permission),
   );
@@ -337,10 +339,13 @@ export function LiveTracking() {
       return;
     }
 
-    const bookingTo = `/booking?busId=${encodeURIComponent(id)}`;
+    const bookingSearch = `?busId=${encodeURIComponent(id)}`;
+    const bookingTo = `/booking${bookingSearch}`;
 
     if (!isAuthenticated || !canBookSeat) {
-      navigate('/login', { state: { from: { pathname: bookingTo } } });
+      navigate('/login', {
+        state: { from: { pathname: '/booking', search: bookingSearch } },
+      });
       return;
     }
 
@@ -398,6 +403,20 @@ export function LiveTracking() {
     } finally {
       setSubscribing(false);
     }
+  }
+
+  if (!isAdminView && authLoading) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center py-16">
+        <p className="font-mono text-sm tracking-wide text-transit-on-surface-variant">
+          Checking your session...
+        </p>
+      </div>
+    );
+  }
+
+  if (!isAdminView && (!isAuthenticated || !isPortalUser)) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
   if (loading) {
@@ -667,10 +686,12 @@ export function LiveTracking() {
             <div className="relative flex min-h-[440px] flex-col overflow-hidden rounded-2xl border border-transit-outline-variant/40 bg-transit-surface-low text-transit-on-surface shadow-xl">
               <div className="absolute inset-0 z-0">
                 <TrackingMap
-                  key={`${selectedBus.id}-${mapZoomToken}`}
                   buses={buses}
                   selectedBusId={selectedBus.id}
                   routePath={ROUTE_3_PATH}
+                  zoomInToken={zoomInToken}
+                  zoomOutToken={zoomOutToken}
+                  focusToken={focusToken}
                 />
               </div>
 
@@ -693,10 +714,10 @@ export function LiveTracking() {
                 </div>
               </div>
 
-              <div className="relative z-0 flex-grow" />
+              <div className="pointer-events-none relative z-0 flex-grow" />
 
-              <div className="relative z-20 flex items-end justify-between bg-gradient-to-t from-black/50 via-black/15 to-transparent p-4">
-                <div className="flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-black/70 px-4 py-1.5 text-white backdrop-blur-md">
+              <div className="pointer-events-none relative z-20 flex items-end justify-between bg-gradient-to-t from-black/50 via-black/15 to-transparent p-4">
+                <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-black/70 px-4 py-1.5 text-white backdrop-blur-md">
                   {buses.slice(0, 4).map((bus, index) => (
                     <span key={bus.id} className="flex items-center gap-1 font-label-caps text-[11px]">
                       <span
@@ -711,20 +732,20 @@ export function LiveTracking() {
                     DSC Campus
                   </span>
                 </div>
-                <div className="flex flex-col gap-1 shadow-md">
+                <div className="pointer-events-auto flex flex-col gap-1 shadow-md">
                   <button
                     type="button"
-                    aria-label="Refresh map focus"
+                    aria-label="Zoom in"
                     className="flex h-8 w-8 items-center justify-center rounded-lg border border-transit-outline-variant/40 bg-transit-surface text-transit-on-surface transition-colors hover:bg-transit-surface-high"
-                    onClick={() => setMapZoomToken((n) => n + 1)}
+                    onClick={() => setZoomInToken((n) => n + 1)}
                   >
                     <Plus className="h-[18px] w-[18px]" />
                   </button>
                   <button
                     type="button"
-                    aria-label="Reset map"
+                    aria-label="Zoom out"
                     className="flex h-8 w-8 items-center justify-center rounded-lg border border-transit-outline-variant/40 bg-transit-surface text-transit-on-surface transition-colors hover:bg-transit-surface-high"
-                    onClick={() => setMapZoomToken((n) => n + 1)}
+                    onClick={() => setZoomOutToken((n) => n + 1)}
                   >
                     <Minus className="h-[18px] w-[18px]" />
                   </button>
@@ -732,7 +753,7 @@ export function LiveTracking() {
                     type="button"
                     aria-label="Center selected bus"
                     className="flex h-8 w-8 items-center justify-center rounded-lg bg-transit-primary-container text-transit-on-primary transition-colors hover:bg-transit-primary"
-                    onClick={() => setMapZoomToken((n) => n + 1)}
+                    onClick={() => setFocusToken((n) => n + 1)}
                   >
                     <Crosshair className="h-[18px] w-[18px]" />
                   </button>

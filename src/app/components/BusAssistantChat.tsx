@@ -1,7 +1,9 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocation } from 'react-router';
 import { Bot, Send, X } from 'lucide-react';
 import { Button } from './ui/button';
+import { shouldShowBusAssistant } from '../lib/assistantVisibility';
 import { apiPost } from '../lib/api';
 import type { AssistantAskResponse } from '../lib/types';
 
@@ -26,6 +28,8 @@ const QUICK_CHIPS = [
 const HISTORY_LIMIT = 6;
 
 export function BusAssistantChat() {
+  const location = useLocation();
+  const visible = shouldShowBusAssistant(location.pathname);
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     { role: 'assistant', text: GREETING },
@@ -40,6 +44,12 @@ export function BusAssistantChat() {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!visible) {
+      setOpen(false);
+    }
+  }, [visible, location.pathname]);
 
   useEffect(() => {
     if (!open) {
@@ -96,7 +106,7 @@ export function BusAssistantChat() {
     void sendQuestion(input);
   }
 
-  if (!mounted) {
+  if (!mounted || !visible) {
     return null;
   }
 

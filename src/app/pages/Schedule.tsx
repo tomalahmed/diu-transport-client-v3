@@ -19,6 +19,7 @@ import {
   TrendingUp,
   Zap,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { apiGet } from '../lib/api';
 import type { ScheduleItem } from '../lib/types';
 
@@ -128,6 +129,8 @@ function statusBadge(status: LiveStatus) {
 }
 
 export function Schedule() {
+  const { isAuthenticated, isPortalUser } = useAuth();
+  const canLiveTrack = isAuthenticated && isPortalUser;
   const [activeTab, setActiveTab] = useState<DayTab>('weekday');
   const [routeFilter, setRouteFilter] = useState<RouteFilter>('all');
   const [schedules, setSchedules] = useState<ScheduleItem[]>([]);
@@ -391,11 +394,12 @@ export function Schedule() {
               </button>
               <span className="text-transit-outline-variant">•</span>
               <Link
-                to="/tracking"
+                to={canLiveTrack ? '/tracking' : '/login'}
+                state={canLiveTrack ? undefined : { from: { pathname: '/tracking' } }}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-transit-secondary hover:underline"
               >
                 <Radar className="h-4 w-4" />
-                Open Telemetry Radar
+                {canLiveTrack ? 'Open Telemetry Radar' : 'Sign in for Radar'}
               </Link>
             </div>
           </div>

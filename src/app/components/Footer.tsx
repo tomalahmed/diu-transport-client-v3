@@ -1,23 +1,33 @@
 import { Link } from 'react-router';
 import { Clock, Mail, MapPin } from 'lucide-react';
-
-const corridorLinks = [
-  { to: '/', label: 'Home' },
-  { to: '/routes', label: 'Campus Express Routes' },
-  { to: '/tracking', label: 'Live Tracking & GPS' },
-  { to: '/schedule', label: 'Schedules' },
-  { to: '/booking', label: 'Seat Booking' },
-  { to: '/my-bookings', label: 'My Bookings' },
-];
-
-const supportLinks = [
-  { to: '/contact', label: 'Contact Us' },
-  { to: '/drivers', label: 'Drivers' },
-  { to: '/policy', label: 'Transport Guidelines' },
-  { to: '/login', label: 'Student / Teacher Login' },
-];
+import { useAuth } from '../context/AuthContext';
 
 export function Footer() {
+  const { isAuthenticated, isPortalUser } = useAuth();
+  const canAccessBookings = isAuthenticated && isPortalUser;
+
+  const corridorLinks = [
+    { to: '/', label: 'Home' },
+    { to: '/routes', label: 'Campus Express Routes' },
+    {
+      to: canAccessBookings ? '/tracking' : '/login',
+      label: canAccessBookings ? 'Live Tracking & GPS' : 'Live Tracking (sign in)',
+      from: canAccessBookings ? undefined : '/tracking',
+    },
+    { to: '/schedule', label: 'Schedules' },
+    { to: '/booking', label: 'Seat Booking' },
+    ...(canAccessBookings
+      ? [{ to: '/my-bookings', label: 'My Bookings' }]
+      : [{ to: '/login', label: 'My Bookings (sign in)', from: '/my-bookings' }]),
+  ];
+
+  const supportLinks = [
+    { to: '/contact', label: 'Contact Us' },
+    { to: '/drivers', label: 'Drivers' },
+    { to: '/policy', label: 'Transport Guidelines' },
+    ...(!isAuthenticated ? [{ to: '/login', label: 'Student / Teacher Login' }] : []),
+  ];
+
   return (
     <footer className="mt-14 w-full bg-transit-inverse text-transit-inverse-on">
       <div className="container-transit py-14">
@@ -48,8 +58,13 @@ export function Footer() {
             </span>
             {corridorLinks.map((link) => (
               <Link
-                key={link.to}
+                key={`${link.label}-${link.to}`}
                 to={link.to}
+                state={
+                  'from' in link && link.from
+                    ? { from: { pathname: link.from } }
+                    : undefined
+                }
                 className="text-sm text-transit-inverse-on/55 transition-colors hover:text-transit-inverse-on"
               >
                 {link.label}
