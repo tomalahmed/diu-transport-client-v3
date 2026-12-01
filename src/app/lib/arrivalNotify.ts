@@ -100,16 +100,30 @@ export function arrivalPermissionNote(permission: NotificationPermissionResult) 
   return 'A sound will play in this tab when the bus arrives.';
 }
 
+export function arrivalWaypointLine(event: ArrivalAlertEvent) {
+  const parts = [
+    event.currentLocation ? `Currently: ${event.currentLocation}` : null,
+    event.nextStop ? `Next: ${event.nextStop}` : null,
+    event.eta ? `ETA ${event.eta}` : null,
+  ].filter(Boolean);
+  return parts.join(' · ');
+}
+
 export function showArrivalNotification(event: ArrivalAlertEvent) {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
     return;
   }
 
   const inBackground = document.visibilityState === 'hidden';
+  const waypoint = arrivalWaypointLine(event);
+  const title =
+    event.phase === 'approaching'
+      ? 'DIU Transport — Bus approaching'
+      : 'DIU Transport — Bus arriving';
 
   try {
-    const notification = new Notification('DIU Transport — Bus arriving', {
-      body: event.route ? `${event.message} · ${event.route}` : event.message,
+    const notification = new Notification(title, {
+      body: [event.message, event.route, waypoint].filter(Boolean).join(' · '),
       tag: `arrival-${event.busId}-${event.stopName}`,
       silent: !inBackground,
     });

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { motion } from 'motion/react';
 import {
   AlertTriangle,
@@ -10,6 +10,7 @@ import {
   Bus,
   Clock,
   Crosshair,
+  LogIn,
   MapPin,
   Minus,
   Navigation,
@@ -81,6 +82,7 @@ function mergeBusUpdate(buses: TrackingBus[], update: Partial<TrackingBus> & { b
         capacity: update.capacity ?? 45,
         status: (update.status as TrackingBus['status']) || 'active',
         coordinates: update.coordinates,
+        stops: update.stops,
       },
     ];
   }
@@ -148,8 +150,9 @@ export function LiveTracking() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const focusBusId = searchParams.get('busId');
-  const { user, isAuthenticated, isPortalUser, loading: authLoading, refreshActivePings } = useAuth();
+  const { user, isAuthenticated, isPortalUser, refreshActivePings } = useAuth();
   const isAdminView = location.pathname.startsWith('/admin/tracking');
+  const canNotify = isAuthenticated && isPortalUser;
   const canBookSeat = isPortalBookingRole(user?.role);
   const [buses, setBuses] = useState<TrackingBus[]>([]);
   const [selectedBus, setSelectedBus] = useState<TrackingBus | null>(null);
@@ -264,7 +267,13 @@ export function LiveTracking() {
           return current;
         }
 
-        return { ...current, ...update, id: updateId, coordinates: update.coordinates ?? current.coordinates };
+        return {
+          ...current,
+          ...update,
+          id: updateId,
+          coordinates: update.coordinates ?? current.coordinates,
+          stops: update.stops ?? current.stops,
+        };
       });
     };
 
@@ -312,9 +321,18 @@ export function LiveTracking() {
   }, [buses, fleetFilter, query]);
 
   const alertStopOptions = useMemo(() => {
+    const fromLive = selectedBus?.stops?.filter(Boolean) ?? [];
+    if (fromLive.length > 0) {
+      return fromLive;
+    }
+
     const stops = [...ROUTE_3_STOPS];
-    if (selectedBus?.nextStop && !stops.includes(selectedBus.nextStop)) {
-      stops.unshift(selectedBus.nextStop);
+    for (const name of [selectedBus?.nextStop, selectedBus?.currentLocation]) {
+      if (!name) continue;
+      const cleaned = name.replace(/^Near\s+/i, '').trim();
+      if (cleaned && !stops.includes(cleaned)) {
+        stops.unshift(cleaned);
+      }
     }
     return stops;
   }, [selectedBus]);
@@ -406,14 +424,6 @@ export function LiveTracking() {
     }
   }
 
-  if (!isAdminView && authLoading) {
-    return null;
-  }
-
-  if (!isAdminView && (!isAuthenticated || !isPortalUser)) {
-    return <Navigate to="/login" replace state={{ from: location }} />;
-  }
-
   if (loading) {
     return (
       <LoadingScreen
@@ -439,7 +449,7 @@ export function LiveTracking() {
             {error || 'No active buses with GPS coordinates yet.'}
           </p>
           <p className="mt-2 text-sm text-transit-on-surface-variant">
-            Seed the database or start the Normal demo scenario so BUS-003 appears on the map. Then refresh.
+            Seed the database or Depart an admin trip to see live buses on the map (BUS-003 demo always runs). Then refresh.
           </p>
           <button
             type="button"
@@ -881,56 +891,79 @@ export function LiveTracking() {
                         <span className="text-sm font-bold text-transit-on-surface">Corridor Proximity Alerts</span>
                       </div>
                       <span className="font-label-caps text-[10px] font-semibold tracking-wider text-transit-on-surface-variant uppercase">
-                        Sound & Push
+                        {canNotify ? 'Sound & Push' : 'Login required'}
                       </span>
                     </div>
-                    <div className="flex flex-col items-center gap-2 sm:flex-row">
-                      <select
-                        className="w-full cursor-pointer appearance-none rounded-lg bg-transit-surface px-4 py-2.5 text-sm text-transit-on-surface focus:outline-none"
-                        value={alertStop}
-                        onChange={(event) => setAlertStop(event.target.value)}
-                      >
-                        {alertStopOptions.map((stop) => (
-                          <option key={stop} value={stop}>
-                            Notify when bus reaches {stop}
-                          </option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        disabled={subscribing}
-                        onClick={handleArrivalAlert}
-                        className={`flex w-full shrink-0 items-center justify-center gap-1 rounded-lg px-6 py-2.5 text-xs font-semibold text-white transition-colors sm:w-auto ${
-                          activeSubscription
-                            ? 'bg-transit-surface-highest hover:bg-transit-outline'
-                            : 'bg-transit-primary hover:bg-transit-primary-container'
-                        }`}
-                      >
-                        {activeSubscription ? (
-                          <>
-                            <BellOff className="h-[18px] w-[18px]" />
-                            Cancel Ping
-                          </>
-                        ) : (
-                          <>
-                            <Bell className="h-[18px] w-[18px]" />
-                            {subscribing ? 'Saving...' : 'Set Wakeup Ping'}
-                          </>
+
+                    {canNotify ? (
+                      <>
+                        <div className="flex flex-col items-center gap-2 sm:flex-row">
+                          <select
+                            className="w-full cursor-pointer appearance-none rounded-lg bg-transit-surface px-4 py-2.5 text-sm text-transit-on-surface focus:outline-none"
+                            value={alertStop}
+                            onChange={(event) => setAlertStop(event.target.value)}
+                          >
+                            {alertStopOptions.map((stop) => (
+                              <option key={stop} value={stop}>
+                                Notify when bus reaches {stop}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            disabled={subscribing}
+                            onClick={handleArrivalAlert}
+                            className={`flex w-full shrink-0 items-center justify-center gap-1 rounded-lg px-6 py-2.5 text-xs font-semibold text-white transition-colors sm:w-auto ${
+                              activeSubscription
+                                ? 'bg-transit-surface-highest hover:bg-transit-outline'
+                                : 'bg-transit-primary hover:bg-transit-primary-container'
+                            }`}
+                          >
+                            {activeSubscription ? (
+                              <>
+                                <BellOff className="h-[18px] w-[18px]" />
+                                Cancel Ping
+                              </>
+                            ) : (
+                              <>
+                                <Bell className="h-[18px] w-[18px]" />
+                                {subscribing ? 'Saving...' : 'Set Wakeup Ping'}
+                              </>
+                            )}
+                          </button>
+                        </div>
+                        {notificationPermission === 'default' && subscriptions.some((item) => !item.notified) && (
+                          <button
+                            type="button"
+                            onClick={enableBrowserAlerts}
+                            className="rounded-lg border border-transit-outline-variant px-3 py-2 text-xs font-semibold text-transit-on-surface hover:bg-transit-surface"
+                          >
+                            Enable sound and browser notifications
+                          </button>
                         )}
-                      </button>
-                    </div>
-                    {notificationPermission === 'default' && subscriptions.some((item) => !item.notified) && (
-                      <button
-                        type="button"
-                        onClick={enableBrowserAlerts}
-                        className="rounded-lg border border-transit-outline-variant px-3 py-2 text-xs font-semibold text-transit-on-surface hover:bg-transit-surface"
-                      >
-                        Enable sound and browser notifications
-                      </button>
+                        <p className="text-xs text-transit-on-surface-variant">
+                          Plays a sound and a browser notification. Keep this tab open.
+                        </p>
+                      </>
+                    ) : (
+                      <div className="rounded-xl border border-dashed border-transit-outline-variant/60 bg-transit-surface/80 px-4 py-5 text-center">
+                        <p className="text-sm font-semibold text-transit-on-surface">
+                          Sign in to get arrival notifications
+                        </p>
+                        <p className="mt-1 text-xs text-transit-on-surface-variant">
+                          Live map stays open for everyone. Wakeup pings, browser alerts, and the bell feed need a
+                          student or teacher account.
+                        </p>
+                        <Link
+                          to="/login"
+                          state={{ from: location }}
+                          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-transit-primary px-5 py-2.5 text-xs font-semibold text-transit-on-primary shadow-[0_4px_16px_rgba(29,78,216,0.28)] transition hover:bg-transit-primary-container"
+                        >
+                          <LogIn className="h-4 w-4" />
+                          Login for alerts
+                        </Link>
+                      </div>
                     )}
-                    <p className="text-xs text-transit-on-surface-variant">
-                      Plays a sound and a browser notification. Keep this tab open.
-                    </p>
                   </div>
                 </div>
               )}

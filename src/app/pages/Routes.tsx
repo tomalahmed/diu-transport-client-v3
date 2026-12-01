@@ -15,7 +15,6 @@ import {
   X,
 } from 'lucide-react';
 import { LoadingScreen } from '../components/LoadingScreen';
-import { useAuth } from '../context/AuthContext';
 import { apiGet } from '../lib/api';
 import type { RouteItem } from '../lib/types';
 
@@ -97,8 +96,6 @@ function displayTitle(route: RouteItem) {
 }
 
 export function Routes() {
-  const { isAuthenticated, isPortalUser } = useAuth();
-  const canLiveTrack = isAuthenticated && isPortalUser;
   const [routes, setRoutes] = useState<RouteItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -428,12 +425,11 @@ export function Routes() {
                     View Schedule
                   </Link>
                   <Link
-                    to={canLiveTrack ? '/tracking' : '/login'}
-                    state={canLiveTrack ? undefined : { from: { pathname: '/tracking' } }}
+                    to="/tracking"
                     className="inline-flex items-center gap-1 rounded-xl bg-transit-primary px-6 py-2.5 text-sm font-semibold text-transit-on-primary shadow-[0_4px_20px_rgba(29,78,216,0.35)] transition hover:bg-transit-primary-container"
                   >
                     <Navigation className="h-[18px] w-[18px]" />
-                    {canLiveTrack ? 'Track Live' : 'Sign in to Track'}
+                    Track Live
                   </Link>
                 </div>
               </div>

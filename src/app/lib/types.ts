@@ -35,6 +35,8 @@ export interface TrackingBus {
   capacity: number;
   status: 'active' | 'maintenance' | 'offline' | 'delayed';
   coordinates: { lat: number; lng: number } | null;
+  /** Live route stop names in travel order (from GPS sim). */
+  stops?: string[];
 }
 
 export interface DashboardStats {
@@ -79,6 +81,10 @@ export interface ArrivalAlertEvent {
   stopName: string;
   route?: string;
   message: string;
+  currentLocation?: string;
+  nextStop?: string;
+  eta?: string;
+  phase?: 'approaching' | 'arrived';
 }
 
 export interface ArrivalSubscription {
@@ -89,13 +95,18 @@ export interface ArrivalSubscription {
   createdAt: string;
 }
 
-/** In-app navbar feed item for arrival proximity alerts. */
+/** In-app navbar bell feed (arrival pings + fine status). */
 export interface ArrivalNotificationItem {
   id: string;
+  kind?: 'arrival' | 'fine' | 'fine_paid';
   busId: string;
   stopName: string;
   message: string;
   route?: string;
+  currentLocation?: string;
+  nextStop?: string;
+  eta?: string;
+  phase?: 'approaching' | 'arrived';
   createdAt: string;
   read: boolean;
 }

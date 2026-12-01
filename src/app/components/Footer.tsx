@@ -9,11 +9,7 @@ export function Footer() {
   const corridorLinks = [
     { to: '/', label: 'Home' },
     { to: '/routes', label: 'Campus Express Routes' },
-    {
-      to: canAccessBookings ? '/tracking' : '/login',
-      label: canAccessBookings ? 'Live Tracking & GPS' : 'Live Tracking (sign in)',
-      from: canAccessBookings ? undefined : '/tracking',
-    },
+    { to: '/tracking', label: 'Live Tracking & GPS' },
     { to: '/schedule', label: 'Schedules' },
     { to: '/booking', label: 'Seat Booking' },
     ...(canAccessBookings

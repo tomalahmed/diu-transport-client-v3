@@ -45,7 +45,6 @@ const features: FeatureCard[] = [
       'Monitor active buses, next-stop ETA, and seat occupancy before you walk out — refreshed from live GPS feeds.',
     href: '/tracking',
     linkLabel: 'Open live radar view',
-    loginFrom: '/tracking',
     iconWrap:
       'bg-cyan-50 border-cyan-100 text-cyan-600 group-hover:bg-cyan-500 group-hover:text-white dark:bg-cyan-500/15 dark:border-cyan-500/30 dark:text-cyan-400',
     titleHover: 'group-hover:text-cyan-600 dark:group-hover:text-cyan-400',
@@ -82,10 +81,9 @@ const features: FeatureCard[] = [
     icon: Bell,
     title: 'Real-Time Service Advisories',
     description:
-      'Trip status changes, arrival pings, and operational notices surface in the portal so you can adjust early.',
+      'Watch the live map freely. Sign in to unlock arrival pings, bell alerts, and operational notices.',
     href: '/tracking',
     linkLabel: 'Open live tracking',
-    loginFrom: '/tracking',
     iconWrap:
       'bg-amber-50 border-amber-100 text-amber-600 group-hover:bg-amber-500 group-hover:text-white dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-400',
     titleHover: 'group-hover:text-amber-600 dark:group-hover:text-amber-400',

@@ -8,7 +8,12 @@ import {
   type ReactNode,
 } from 'react';
 import { toast } from 'sonner';
-import { armArrivalSoundUnlock, playArrivalSound, showArrivalNotification } from '../lib/arrivalNotify';
+import {
+  armArrivalSoundUnlock,
+  arrivalWaypointLine,
+  playArrivalSound,
+  showArrivalNotification,
+} from '../lib/arrivalNotify';
 import { apiDelete, apiGet, apiPost, getAuthToken, setAuthToken } from '../lib/api';
 import { getSocket } from '../lib/socket';
 import type {
@@ -16,6 +21,7 @@ import type {
   ArrivalNotificationItem,
   ArrivalSubscription,
   FineAddedEvent,
+  FinePaidEvent,
 } from '../lib/types';
 
 interface AuthUser {
@@ -143,18 +149,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const handleArrival = (event: ArrivalAlertEvent) => {
+      const waypoint = arrivalWaypointLine(event);
       toast.success(event.message, {
-        description: event.route ? `${event.route}` : undefined,
+        description: [event.route, waypoint].filter(Boolean).join(' · ') || undefined,
       });
       playArrivalSound();
       showArrivalNotification(event);
 
       const item: ArrivalNotificationItem = {
         id: `${event.busId}-${event.stopName}-${Date.now()}`,
+        kind: 'arrival',
         busId: event.busId,
         stopName: event.stopName,
         message: event.message,
         route: event.route,
+        currentLocation: event.currentLocation,
+        nextStop: event.nextStop,
+        eta: event.eta,
+        phase: event.phase,
         createdAt: new Date().toISOString(),
         read: false,
       };
@@ -173,18 +185,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const amountLabel = Number.isFinite(amount) ? `${amount} tk` : 'a no-show fine';
       const unpaidLabel = Number.isFinite(unpaidTotal) ? `${unpaidTotal} tk` : 'updated';
 
-      toast.warning(`No-show fine of ${amountLabel} added`, {
-        description: `Unpaid total is now ${unpaidLabel}. Pay it before booking another seat.`,
-      });
+      // Toast is handled in useMyFines; bell feed lives here.
+      setNotifications((current) =>
+        [
+          {
+            id: `fine-${event.fineId || Date.now()}`,
+            kind: 'fine' as const,
+            busId: event.tripId || 'Fine',
+            stopName: 'Unpaid',
+            message: `No-show fine of ${amountLabel} added`,
+            route: `Unpaid total ${unpaidLabel}`,
+            createdAt: new Date().toISOString(),
+            read: false,
+          },
+          ...current,
+        ].slice(0, MAX_NOTIFICATIONS),
+      );
+    };
+
+    const handleFinePaid = (event: FinePaidEvent) => {
+      const amount = Number(event?.amount);
+      const unpaidTotal = Number(event?.unpaidTotal);
+      const amountLabel = Number.isFinite(amount) ? `${amount} tk` : 'fine';
+      const unpaidLabel = Number.isFinite(unpaidTotal) ? `${unpaidTotal} tk` : '0 tk';
+
+      setNotifications((current) =>
+        [
+          {
+            id: `fine-paid-${event.fineId || Date.now()}`,
+            kind: 'fine_paid' as const,
+            busId: event.bookingId || 'Fine',
+            stopName: 'Paid',
+            message: `${amountLabel} marked paid`,
+            route: `Unpaid total ${unpaidLabel}`,
+            createdAt: new Date().toISOString(),
+            read: false,
+          },
+          ...current,
+        ].slice(0, MAX_NOTIFICATIONS),
+      );
     };
 
     socket.on('arrivalAlert', handleArrival);
     socket.on('fineAdded', handleFineAdded);
+    socket.on('finePaid', handleFinePaid);
     const disarmSound = armArrivalSoundUnlock();
 
     return () => {
       socket.off('arrivalAlert', handleArrival);
       socket.off('fineAdded', handleFineAdded);
+      socket.off('finePaid', handleFinePaid);
       disarmSound();
     };
   }, [user]);

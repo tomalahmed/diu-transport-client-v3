@@ -315,10 +315,11 @@ export function Trips() {
         { status: next },
         true,
       );
-      if (next === 'running' && updated.noShowResult) {
-        const { noShows, finesCreated } = updated.noShowResult;
+      if (next === 'running') {
+        const noShows = updated.noShowResult?.noShows ?? 0;
+        const finesCreated = updated.noShowResult?.finesCreated ?? 0;
         toast.success(
-          `Trip departed. ${noShows} no-show${noShows === 1 ? '' : 's'}, ${finesCreated} student fine${finesCreated === 1 ? '' : 's'}.`,
+          `Trip departed — ${trip.busId} is now on Live Tracking. ${noShows} no-show${noShows === 1 ? '' : 's'}, ${finesCreated} student fine${finesCreated === 1 ? '' : 's'}.`,
         );
       } else {
         toast.success(`Trip is now ${formatTripStatus(next).toLowerCase()}`);

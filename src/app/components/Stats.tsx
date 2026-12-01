@@ -1,7 +1,6 @@
 import { Link } from 'react-router';
 import { ArrowUpRight, Bus, RadioTower } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useAuth } from '../context/AuthContext';
 import type { TrackingBus } from '../lib/types';
 
 function statusLabel(status: TrackingBus['status']) {
@@ -47,8 +46,6 @@ interface StatsProps {
 }
 
 export function Stats({ buses = [], loading = false }: StatsProps) {
-  const { isAuthenticated, isPortalUser } = useAuth();
-  const canLiveTrack = isAuthenticated && isPortalUser;
   const showcase = buses.slice(0, 3);
 
   return (
@@ -147,11 +144,10 @@ export function Stats({ buses = [], loading = false }: StatsProps) {
               {buses.length > 0 ? ` · ${buses.length} active` : ''}.
             </span>
             <Link
-              to={canLiveTrack ? '/tracking' : '/login'}
-              state={canLiveTrack ? undefined : { from: { pathname: '/tracking' } }}
+              to="/tracking"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 transition-colors hover:text-cyan-300"
             >
-              <span>{canLiveTrack ? 'View full dynamic corridor radar' : 'Sign in for full corridor radar'}</span>
+              <span>View full dynamic corridor radar</span>
               <ArrowUpRight className="h-3 w-3" />
             </Link>
           </div>

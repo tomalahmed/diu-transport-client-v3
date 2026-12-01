@@ -1,7 +1,6 @@
 import { Link } from 'react-router';
 import { ArrowRight, Clock, Crosshair, Route, SatelliteDish, Shield } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useAuth } from '../context/AuthContext';
 
 const pillars = [
   {
@@ -28,11 +27,6 @@ const pillars = [
 ];
 
 export function Hero({ activeBuses = 0 }: { activeBuses?: number }) {
-  const { isAuthenticated, isPortalUser } = useAuth();
-  const canLiveTrack = isAuthenticated && isPortalUser;
-  const trackTo = canLiveTrack ? '/tracking' : '/login';
-  const trackState = canLiveTrack ? undefined : { from: { pathname: '/tracking' } };
-
   return (
     <section className="relative overflow-hidden border-b border-slate-800 bg-[#060d1f] pt-12 pb-24 lg:pt-20 lg:pb-32">
       <div className="pointer-events-none absolute inset-0">
@@ -70,12 +64,11 @@ export function Hero({ activeBuses = 0 }: { activeBuses?: number }) {
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4 sm:gap-5">
             <Link
-              to={trackTo}
-              state={trackState}
+              to="/tracking"
               className="flex items-center gap-3 rounded-full bg-gradient-to-r from-blue-600 via-blue-600 to-cyan-500 px-8 py-3.5 text-sm font-bold text-white shadow-[0_0_35px_-5px_rgba(37,99,235,0.45)] transition duration-300 hover:-translate-y-0.5 hover:from-blue-500 hover:to-cyan-400 sm:text-base"
             >
               <SatelliteDish className="h-4 w-4" />
-              <span>{canLiveTrack ? 'Track Live Bus' : 'Sign in to Track'}</span>
+              <span>Track Live Bus</span>
               <ArrowRight className="h-3 w-3" />
             </Link>
             <Link

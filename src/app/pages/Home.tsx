@@ -6,13 +6,10 @@ import { Features } from '../components/Features';
 import { HowItWorks } from '../components/HowItWorks';
 import { Stats } from '../components/Stats';
 import { TripStatusBanner } from '../components/TripStatusBanner';
-import { useAuth } from '../context/AuthContext';
 import { apiGet } from '../lib/api';
 import type { TrackingBus } from '../lib/types';
 
 export function Home() {
-  const { isAuthenticated, isPortalUser } = useAuth();
-  const canLiveTrack = isAuthenticated && isPortalUser;
   const [buses, setBuses] = useState<TrackingBus[]>([]);
   const [busesLoading, setBusesLoading] = useState(true);
 
@@ -72,12 +69,11 @@ export function Home() {
                   <ArrowRight className="h-3 w-3" />
                 </Link>
                 <Link
-                  to={canLiveTrack ? '/tracking' : '/login'}
-                  state={canLiveTrack ? undefined : { from: { pathname: '/tracking' } }}
+                  to="/tracking"
                   className="flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-center text-sm font-semibold text-slate-200 backdrop-blur-md transition duration-300 hover:bg-white/15 hover:text-white sm:w-auto"
                 >
                   <MapPin className="h-4 w-4 text-cyan-400" />
-                  <span>{canLiveTrack ? 'Track Live Radar' : 'Sign in to Track'}</span>
+                  <span>Track Live Radar</span>
                 </Link>
               </div>
             </div>
