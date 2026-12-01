@@ -5,9 +5,7 @@ import {
   AlertTriangle,
   BellRing,
   Bus,
-  CheckCircle2,
   CircleSlash2,
-  Clock,
   Expand,
   Info,
   Leaf,
@@ -22,6 +20,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../components/ui/button';
+import { LoadingScreen } from '../components/LoadingScreen';
 import { UnpaidFineBanner } from '../components/UnpaidFineBanner';
 import { useAuth } from '../context/AuthContext';
 import { apiDelete, apiGet } from '../lib/api';
@@ -36,12 +35,18 @@ import {
 import type { SeatBookingRecord } from '../lib/types';
 import { useMyFines } from '../lib/useMyFines';
 
-type PassFilter = 'all' | 'upcoming' | 'completed' | 'cancelled';
+type PassFilter = 'all' | 'upcoming' | 'no_show' | 'cancelled';
 
 function passBucket(status: SeatBookingRecord['status']): Exclude<PassFilter, 'all'> {
   if (status === 'booked') return 'upcoming';
-  if (status === 'boarded') return 'completed';
+  if (status === 'no_show') return 'no_show';
   return 'cancelled';
+}
+
+function isVisibleBooking(booking: SeatBookingRecord) {
+  if (booking.status === 'boarded') return false;
+  if (booking.trip?.status === 'completed') return false;
+  return true;
 }
 
 function parseRouteEnds(label?: string): { from: string; to: string } {
@@ -162,10 +167,11 @@ export function MyBookings() {
     }
 
     let cancelled = false;
+    const silent = fines.bookingsSyncKey > 0;
 
     async function loadBookings() {
       try {
-        setLoading(true);
+        if (!silent) setLoading(true);
         const data = await apiGet<SeatBookingRecord[]>('/bookings/me', true);
         if (cancelled) return;
         setBookings(data);
@@ -174,7 +180,7 @@ export function MyBookings() {
         if (cancelled) return;
         setError(err instanceof Error ? err.message : 'Failed to load bookings');
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled && !silent) setLoading(false);
       }
     }
 
@@ -182,25 +188,43 @@ export function MyBookings() {
     return () => {
       cancelled = true;
     };
-  }, [canView]);
+  }, [canView, fines.bookingsSyncKey]);
+
+  const unpaidFines = useMemo(
+    () => fines.fines.filter((fine) => fine.status === 'unpaid'),
+    [fines.fines],
+  );
+
+  const fineByBookingId = useMemo(() => {
+    const map = new Map<string, (typeof unpaidFines)[number]>();
+    for (const fine of unpaidFines) {
+      if (fine.bookingId) map.set(fine.bookingId, fine);
+    }
+    return map;
+  }, [unpaidFines]);
+
+  const visibleBookings = useMemo(
+    () => bookings.filter(isVisibleBooking),
+    [bookings],
+  );
 
   const counts = useMemo(() => {
     let upcoming = 0;
-    let completed = 0;
+    let noShow = 0;
     let cancelled = 0;
-    for (const booking of bookings) {
+    for (const booking of visibleBookings) {
       const bucket = passBucket(booking.status);
       if (bucket === 'upcoming') upcoming += 1;
-      else if (bucket === 'completed') completed += 1;
+      else if (bucket === 'no_show') noShow += 1;
       else cancelled += 1;
     }
-    return { upcoming, completed, cancelled, total: bookings.length };
-  }, [bookings]);
+    return { upcoming, noShow, cancelled, total: visibleBookings.length };
+  }, [visibleBookings]);
 
   const filtered = useMemo(() => {
-    if (filter === 'all') return bookings;
-    return bookings.filter((booking) => passBucket(booking.status) === filter);
-  }, [bookings, filter]);
+    if (filter === 'all') return visibleBookings;
+    return visibleBookings.filter((booking) => passBucket(booking.status) === filter);
+  }, [visibleBookings, filter]);
 
   async function confirmCancel() {
     if (!cancelTarget) return;
@@ -226,7 +250,7 @@ export function MyBookings() {
   const filterTabs: Array<{ key: PassFilter; label: string; count?: number }> = [
     { key: 'all', label: 'All Passes' },
     { key: 'upcoming', label: 'Upcoming', count: counts.upcoming },
-    { key: 'completed', label: 'Completed', count: counts.completed },
+    { key: 'no_show', label: 'No-show', count: counts.noShow },
     { key: 'cancelled', label: 'Cancelled', count: counts.cancelled },
   ];
 
@@ -269,8 +293,6 @@ export function MyBookings() {
           </Link>
         </motion.div>
 
-        {authLoading && <p className="text-transit-on-surface-variant">Checking your session...</p>}
-
         {!authLoading && user && !canView && (
           <p className="text-transit-on-surface-variant">Seat bookings are available to students and teachers.</p>
         )}
@@ -280,25 +302,21 @@ export function MyBookings() {
             <UnpaidFineBanner unpaidTotal={fines.unpaidTotal} unpaidCount={fines.unpaidCount} />
             {fines.error && <p className="mb-4 text-sm text-transit-error">{fines.error}</p>}
 
-            {fines.fines.length > 0 && (
+            {unpaidFines.length > 0 && (
               <div className="mb-6 rounded-xl border border-transit-outline-variant/30 bg-transit-surface p-4 shadow-sm">
-                <h2 className="mb-3 text-sm font-semibold text-transit-on-surface">Fines</h2>
+                <h2 className="mb-3 text-sm font-semibold text-transit-on-surface">Unpaid fines</h2>
                 <ul className="space-y-2">
-                  {fines.fines.map((fine) => (
+                  {unpaidFines.map((fine) => (
                     <li key={fine.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
                       <span className="text-transit-on-surface-variant">
                         {fine.amount} tk
                         {fine.trip ? ` · ${fine.trip.busId} · ${formatDeparture(fine.trip.departureAt)}` : ''}
-                        {fine.reason === 'no_show' ? ' · No-show' : ''}
+                        {fine.seatNo != null ? ` · Seat ${fine.seatNo}` : ''}
+                        {' · '}
+                        Booking {formatBookingStatus(fine.bookingStatus || 'no_show')}
                       </span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-xs ${
-                          fine.status === 'unpaid'
-                            ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200'
-                            : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
-                        }`}
-                      >
-                        {fine.status === 'unpaid' ? 'Unpaid' : 'Paid'}
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-500/15 dark:text-amber-200">
+                        Fine: Unpaid
                       </span>
                     </li>
                   ))}
@@ -308,14 +326,14 @@ export function MyBookings() {
 
             <div className="relative mb-10 overflow-hidden rounded-xl bg-transit-surface p-6 shadow-md">
               <div className="absolute top-0 left-0 h-full w-2 bg-gradient-to-b from-transit-primary via-transit-primary-container to-transit-secondary-container" />
-              <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-4">
+              <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-3">
                 <div className="flex items-center gap-4">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-transit-surface-container text-transit-primary">
                     <Bus className="h-7 w-7" />
                   </div>
                   <div>
                     <p className="text-lg font-bold text-transit-on-surface">{counts.total} Trips</p>
-                    <p className="text-xs font-semibold text-transit-on-surface-variant">Your booking history</p>
+                    <p className="text-xs font-semibold text-transit-on-surface-variant">Active booking history</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -325,15 +343,6 @@ export function MyBookings() {
                   <div>
                     <p className="text-lg font-bold text-transit-on-surface">{counts.upcoming} Active</p>
                     <p className="text-xs font-semibold text-transit-on-surface-variant">Upcoming reservations</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-transit-surface-container text-transit-primary-container">
-                    <Clock className="h-7 w-7" />
-                  </div>
-                  <div>
-                    <p className="text-lg font-bold text-transit-on-surface">{counts.completed} Boarded</p>
-                    <p className="text-xs font-semibold text-transit-on-surface-variant">Completed trips</p>
                   </div>
                 </div>
                 <div className="flex items-center justify-start md:justify-end">
@@ -382,13 +391,15 @@ export function MyBookings() {
               </div>
             </div>
 
-            {loading && <p className="text-transit-on-surface-variant">Loading bookings...</p>}
+            {loading && <LoadingScreen variant="section" label="Loading bookings…" />}
             {error && <p className="text-transit-error">{error}</p>}
 
             {!loading && !error && filtered.length === 0 && (
               <div className="rounded-xl border border-transit-outline-variant/30 bg-transit-surface p-10 text-center shadow-sm">
                 <p className="text-transit-on-surface-variant">
-                  {bookings.length === 0 ? 'You have no seat bookings yet.' : 'No passes in this filter.'}
+                  {visibleBookings.length === 0
+                    ? 'You have no active seat bookings.'
+                    : 'No passes in this filter.'}
                 </p>
                 <Button asChild className="mt-4 bg-transit-primary text-transit-on-primary hover:bg-transit-primary-container">
                   <Link to="/booking">Book a seat</Link>
@@ -571,40 +582,48 @@ export function MyBookings() {
                   );
                 }
 
-                if (bucket === 'completed') {
+                if (bucket === 'no_show') {
+                  const linkedFine = fineByBookingId.get(booking.id);
                   return (
                     <article
                       key={booking.id}
-                      className="group relative w-full overflow-hidden rounded-xl bg-transit-surface shadow-md transition hover:shadow-lg"
+                      className="group relative w-full overflow-hidden rounded-xl border border-amber-500/20 bg-transit-surface shadow-md transition hover:shadow-lg"
                     >
                       <div className="flex flex-col lg:flex-row">
                         <div className="flex flex-1 flex-col justify-between p-6 md:p-8">
                           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                             <div className="flex items-center gap-2">
-                              <span className="font-label-caps rounded-full bg-transit-surface-low px-4 py-1 text-[11px] font-bold tracking-wider text-transit-on-surface uppercase">
+                              <span className="font-label-caps rounded-full bg-amber-100 px-4 py-1 text-[11px] font-bold tracking-wider text-amber-900 uppercase dark:bg-amber-500/15 dark:text-amber-200">
                                 {trip?.busId ?? 'BUS'} · {trip ? formatDirection(trip.direction) : 'Trip'}
                               </span>
-                              <span className="text-xs text-transit-on-surface-variant">Regular Fleet Coach</span>
+                              <span className="text-xs text-transit-on-surface-variant">Coach Shuttle</span>
                             </div>
-                            <div className="inline-flex items-center gap-1.5 rounded-full bg-transit-surface-container px-4 py-1">
-                              <CheckCircle2 className="h-4 w-4 text-transit-tertiary" />
-                              <span className="font-label-caps text-[11px] font-bold tracking-wide text-transit-tertiary uppercase">
-                                Boarded &amp; Completed
-                              </span>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-4 py-1 dark:bg-amber-500/15">
+                                <AlertTriangle className="h-4 w-4 text-amber-800 dark:text-amber-200" />
+                                <span className="font-label-caps text-[11px] font-bold tracking-wide text-amber-900 uppercase dark:text-amber-200">
+                                  No-show
+                                </span>
+                              </div>
+                              {linkedFine && (
+                                <span className="rounded-full bg-red-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-red-800 dark:bg-red-500/15 dark:text-red-200">
+                                  Fine: Unpaid · {linkedFine.amount} tk
+                                </span>
+                              )}
                             </div>
                           </div>
 
                           <div className="mb-8 grid grid-cols-1 items-center gap-4 md:grid-cols-12">
                             <div className="md:col-span-4">
                               <span className="font-label-caps text-[11px] tracking-wider text-transit-on-surface-variant uppercase">
-                                Origin Point
+                                Origin
                               </span>
                               <p className="text-2xl font-bold text-transit-on-surface md:text-[32px] md:leading-10">
                                 {ends.from}
                               </p>
                             </div>
                             <div className="flex flex-col items-center justify-center px-2 md:col-span-4">
-                              <div className="flex w-full items-center gap-1 opacity-60">
+                              <div className="flex w-full items-center gap-1 opacity-50">
                                 <div className="h-2.5 w-2.5 shrink-0 rounded-full bg-transit-outline" />
                                 <div className="h-0.5 flex-1 bg-transit-outline-variant" />
                                 <div className="h-2.5 w-2.5 shrink-0 rounded-full bg-transit-outline" />
@@ -626,7 +645,7 @@ export function MyBookings() {
                           <div className="mb-6 grid grid-cols-2 gap-4 rounded-xl bg-transit-surface-low p-4 sm:grid-cols-4">
                             <div>
                               <span className="font-label-caps text-[11px] text-transit-on-surface-variant uppercase">
-                                Seat Number
+                                Seat
                               </span>
                               <p className="mt-0.5 text-xl font-bold text-transit-on-surface">Seat {booking.seatNo}</p>
                             </div>
@@ -648,54 +667,42 @@ export function MyBookings() {
                             </div>
                             <div>
                               <span className="font-label-caps text-[11px] text-transit-on-surface-variant uppercase">
-                                Result
+                                Booking status
                               </span>
-                              <p className="mt-0.5 text-xl font-bold text-transit-tertiary">Boarded</p>
+                              <p className="mt-0.5 text-xl font-bold text-amber-800 dark:text-amber-200">No-show</p>
                             </div>
                           </div>
 
                           <div className="flex flex-wrap items-center justify-between gap-4">
                             <Link
                               to={rebookHref}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-transit-surface-high px-4 py-2 text-sm font-semibold text-transit-on-surface transition hover:bg-transit-surface-highest"
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-transit-surface-high px-4 py-2 text-sm font-semibold text-transit-primary transition hover:bg-transit-surface-highest"
                             >
                               <RefreshCw className="h-[18px] w-[18px]" />
-                              Re-book This Route
+                              Re-book this trip
                             </Link>
-                            <span className="text-xs text-transit-outline">
-                              Pass Ref:{' '}
-                              <span className="font-semibold text-transit-on-surface">{passRef(booking.id)}</span>
-                            </span>
+                            <span className="font-mono text-xs text-transit-outline">{passRef(booking.id)}</span>
                           </div>
                         </div>
 
                         <TicketNotch />
 
-                        <div className="flex w-full shrink-0 flex-col items-center justify-between bg-transit-surface-low p-6 text-center md:p-8 lg:w-72">
-                          <div className="my-auto flex flex-col items-center gap-2">
-                            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-transit-surface-container text-transit-tertiary">
-                              <CheckCircle2 className="h-9 w-9" />
-                            </div>
-                            <p className="text-lg font-bold text-transit-on-surface">Trip Completed</p>
-                            <p className="max-w-[200px] text-xs text-transit-on-surface-variant">
-                              Arrived on {ends.to}
-                              {trip?.departureAt ? ` · ${formatTravelDate(trip.departureAt, now)}` : ''}.
-                            </p>
+                        <div className="flex w-full shrink-0 flex-col items-center justify-center bg-amber-50/80 p-6 text-center md:p-8 lg:w-72 dark:bg-amber-500/10">
+                          <div className="mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
+                            <AlertTriangle className="h-7 w-7" />
                           </div>
-                          <Link
-                            to={rebookHref}
-                            className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-transit-surface-highest px-4 py-2 text-xs font-semibold text-transit-on-surface transition hover:bg-transit-surface-high"
-                          >
-                            <RefreshCw className="h-[18px] w-[18px]" />
-                            Re-book This Route
-                          </Link>
+                          <p className="text-lg font-semibold text-transit-on-surface">Marked No-show</p>
+                          <p className="mt-1 max-w-[200px] text-xs text-transit-on-surface-variant">
+                            {linkedFine
+                              ? `Linked fine unpaid (${linkedFine.amount} tk). Clear with admin before booking again.`
+                              : 'This reservation was marked as a no-show after departure.'}
+                          </p>
                         </div>
                       </div>
                     </article>
                   );
                 }
 
-                const isNoShow = booking.status === 'no_show';
                 return (
                   <article
                     key={booking.id}
@@ -713,7 +720,7 @@ export function MyBookings() {
                           <div className="inline-flex items-center gap-1.5 rounded-full bg-transit-surface-high px-4 py-1">
                             <CircleSlash2 className="h-4 w-4 text-transit-on-surface-variant" />
                             <span className="font-label-caps text-[11px] font-bold tracking-wide text-transit-on-surface-variant uppercase">
-                              {isNoShow ? 'No-show' : 'Cancelled by User'}
+                              Cancelled by User
                             </span>
                           </div>
                         </div>
@@ -774,9 +781,7 @@ export function MyBookings() {
                             <span className="font-label-caps text-[11px] text-transit-outline uppercase">
                               Seat Pool
                             </span>
-                            <p className="mt-0.5 text-xl font-semibold text-transit-tertiary">
-                              {isNoShow ? 'No-show logged' : 'Quota Restored'}
-                            </p>
+                            <p className="mt-0.5 text-xl font-semibold text-transit-tertiary">Quota Restored</p>
                           </div>
                         </div>
 
@@ -798,13 +803,9 @@ export function MyBookings() {
                         <div className="mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-transit-surface-high text-transit-outline">
                           <CircleSlash2 className="h-7 w-7" />
                         </div>
-                        <p className="text-lg font-semibold text-transit-on-surface-variant">
-                          {isNoShow ? 'Marked No-show' : 'Seat Released'}
-                        </p>
+                        <p className="text-lg font-semibold text-transit-on-surface-variant">Seat Released</p>
                         <p className="mt-1 max-w-[200px] text-xs text-transit-outline">
-                          {isNoShow
-                            ? 'This reservation was marked as a no-show after departure.'
-                            : `Cancelled before the ${CANCEL_CUTOFF_MINUTES}-minute departure limit.`}
+                          Cancelled before the {CANCEL_CUTOFF_MINUTES}-minute departure limit.
                         </p>
                       </div>
                     </div>

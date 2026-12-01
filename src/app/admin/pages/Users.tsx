@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Plus, Edit2, Trash2, Search, User } from 'lucide-react';
 import { toast } from 'sonner';
+import { LoadingScreen } from '../../components/LoadingScreen';
 import { Button } from '../../components/ui/button';
 import { cn } from '../../components/ui/utils';
 import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api';
@@ -222,9 +223,7 @@ export function Users() {
         }
       />
 
-      {loading && (
-        <p className="font-mono text-sm text-transit-on-surface-variant">Loading users...</p>
-      )}
+      {loading && <LoadingScreen variant="section" label="Loading users…" />}
       {error && <p className="font-mono text-sm text-red-600 dark:text-red-300">{error}</p>}
 
       {!loading && !error && (

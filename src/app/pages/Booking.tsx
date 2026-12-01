@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { LoadingScreen } from '../components/LoadingScreen';
 import { SeatMap } from '../components/SeatMap';
 import { Button } from '../components/ui/button';
 import { UnpaidFineBanner } from '../components/UnpaidFineBanner';
@@ -142,7 +143,8 @@ export function Booking() {
         if (busId) params.set('busId', busId);
         const data = await apiGet<TripSummary[]>(`/trips?${params.toString()}`);
         if (cancelled) return;
-        setTripData({ key: tripQueryKey, trips: data });
+        const openTrips = data.filter((trip) => trip.status !== 'completed');
+        setTripData({ key: tripQueryKey, trips: openTrips });
         setTripsError(null);
       } catch (err) {
         if (cancelled) return;
@@ -415,7 +417,7 @@ export function Booking() {
         </div>
 
         {waitingForTrips && trips.length === 0 && (
-          <p className="mb-6 text-transit-on-surface-variant">Loading trips...</p>
+          <LoadingScreen variant="section" label="Loading trips…" className="mb-6 min-h-[28vh] py-8" />
         )}
         {!waitingForTrips && tripsError && <p className="mb-6 text-transit-error">{tripsError}</p>}
         {!waitingForTrips && !tripsError && trips.length === 0 && (
@@ -539,8 +541,6 @@ export function Booking() {
 
           <div className="flex flex-col gap-4 lg:col-span-7">
             <div className="relative flex flex-col items-center rounded-2xl bg-transit-surface/95 p-6 shadow-[0_12px_40px_-6px_rgba(15,23,42,0.08)] backdrop-blur-xl md:p-8">
-              {authLoading && <p className="text-transit-on-surface-variant">Checking your session...</p>}
-
               {!authLoading && !user && (
                 <div className="w-full max-w-md rounded-xl border border-transit-outline-variant/40 bg-transit-surface-low p-5 text-center">
                   <p className="mb-3 text-sm text-transit-on-surface">

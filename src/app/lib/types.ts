@@ -179,6 +179,8 @@ export interface FineRecord {
   reason: string;
   createdAt: string;
   updatedAt: string;
+  seatNo?: number;
+  bookingStatus?: BookingStatus;
   trip?: {
     id: string;
     busId: string;
@@ -202,6 +204,15 @@ export interface FineAddedEvent {
   unpaidTotal: number;
   fineId?: string;
   tripId?: string;
+}
+
+export interface FinePaidEvent {
+  fineId: string;
+  status: 'paid';
+  unpaidTotal: number;
+  bookingId?: string;
+  bookingStatus?: BookingStatus;
+  amount?: number;
 }
 
 export interface TripStatusChangedEvent {

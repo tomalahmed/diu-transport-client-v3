@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
+import { LoadingScreen } from '../../components/LoadingScreen';
 import { Button } from '../../components/ui/button';
 import { apiGet } from '../../lib/api';
 import {
@@ -161,9 +162,7 @@ export function BookingsMonitor() {
         </div>
       </AdminCard>
 
-      {loading && (
-        <p className="font-mono text-sm text-transit-on-surface-variant">Loading bookings...</p>
-      )}
+      {loading && <LoadingScreen variant="section" label="Loading bookings…" />}
       {error && <p className="font-mono text-sm text-red-600 dark:text-red-300">{error}</p>}
 
       {!loading && !error && (

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Bus, Users, Route, TrendingUp, Clock, MapPin, AlertCircle } from 'lucide-react';
+import { LoadingScreen } from '../../components/LoadingScreen';
 import { apiGet } from '../../lib/api';
 import type { DashboardStats } from '../../lib/types';
 import { AdminCard } from '../components/AdminCard';
@@ -138,13 +139,7 @@ export function Dashboard() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center p-8">
-        <p className="font-mono text-sm tracking-wide text-transit-on-surface-variant">
-          Loading dashboard...
-        </p>
-      </div>
-    );
+    return <LoadingScreen variant="section" label="Loading dashboard…" className="p-8" />;
   }
 
   if (error || !stats) {

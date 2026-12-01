@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { DemoScenarioPanel } from '../components/DemoScenarioPanel';
+import { LoadingScreen } from '../components/LoadingScreen';
 import { TrackingMap } from '../components/TrackingMap';
 import { TripStatusBanner } from '../components/TripStatusBanner';
 import { useAuth } from '../context/AuthContext';
@@ -406,13 +407,7 @@ export function LiveTracking() {
   }
 
   if (!isAdminView && authLoading) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center py-16">
-        <p className="font-mono text-sm tracking-wide text-transit-on-surface-variant">
-          Checking your session...
-        </p>
-      </div>
-    );
+    return null;
   }
 
   if (!isAdminView && (!isAuthenticated || !isPortalUser)) {
@@ -421,15 +416,11 @@ export function LiveTracking() {
 
   if (loading) {
     return (
-      <div
-        className={`flex min-h-[50vh] items-center justify-center py-16 ${
-          isAdminView ? 'bg-transit-bg p-8 text-transit-on-surface' : ''
-        }`}
-      >
-        <p className="font-mono text-sm tracking-wide text-transit-on-surface-variant">
-          Loading live bus data...
-        </p>
-      </div>
+      <LoadingScreen
+        variant="section"
+        label="Loading live bus data…"
+        className={isAdminView ? 'bg-transit-bg p-8 text-transit-on-surface' : 'py-16'}
+      />
     );
   }
 

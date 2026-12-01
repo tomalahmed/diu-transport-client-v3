@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Bus, Plus, Edit2, Trash2, Search } from 'lucide-react';
 import { toast } from 'sonner';
+import { LoadingScreen } from '../../components/LoadingScreen';
 import { Button } from '../../components/ui/button';
 import { cn } from '../../components/ui/utils';
 import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api';
@@ -248,9 +249,7 @@ export function Buses() {
         }
       />
 
-      {loading && (
-        <p className="font-mono text-sm text-transit-on-surface-variant">Loading buses...</p>
-      )}
+      {loading && <LoadingScreen variant="section" label="Loading buses…" />}
       {error && <p className="font-mono text-sm text-red-600 dark:text-red-300">{error}</p>}
 
       {!loading && !error && (

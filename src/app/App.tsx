@@ -1,8 +1,19 @@
 import { ThemeProvider } from 'next-themes';
 import { RouterProvider } from 'react-router';
+import { LoadingScreen } from './components/LoadingScreen';
 import { Toaster } from './components/ui/sonner';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { router } from './routes';
+
+function AppRoutes() {
+  const { loading } = useAuth();
+
+  if (loading) {
+    return <LoadingScreen variant="fullscreen" label="Restoring session…" />;
+  }
+
+  return <RouterProvider router={router} />;
+}
 
 export default function App() {
   return (
@@ -13,7 +24,7 @@ export default function App() {
       storageKey="diu-color-mode"
     >
       <AuthProvider>
-        <RouterProvider router={router} />
+        <AppRoutes />
         <Toaster richColors position="top-right" />
       </AuthProvider>
     </ThemeProvider>

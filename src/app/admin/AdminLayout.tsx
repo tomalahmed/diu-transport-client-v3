@@ -7,14 +7,9 @@ export function AdminLayout() {
   const { isAuthenticated, isAdmin, loading } = useAuth();
   const location = useLocation();
 
+  // Session restore is gated in App; loading here should already be false.
   if (loading) {
-    return (
-      <div className={`flex min-h-screen items-center justify-center ${adminPageShellClass}`}>
-        <p className="font-mono text-sm tracking-wide text-transit-on-surface-variant">
-          Checking admin session...
-        </p>
-      </div>
-    );
+    return null;
   }
 
   if (!isAuthenticated || !isAdmin) {

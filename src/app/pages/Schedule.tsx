@@ -19,6 +19,7 @@ import {
   TrendingUp,
   Zap,
 } from 'lucide-react';
+import { LoadingScreen } from '../components/LoadingScreen';
 import { useAuth } from '../context/AuthContext';
 import { apiGet } from '../lib/api';
 import type { ScheduleItem } from '../lib/types';
@@ -282,7 +283,7 @@ export function Schedule() {
           </div>
 
           <div className="w-full overflow-x-auto">
-            {loading && <p className="p-8 text-center text-transit-on-surface-variant">Loading schedules...</p>}
+            {loading && <LoadingScreen variant="section" label="Loading schedules…" className="p-8" />}
             {error && <p className="p-8 text-center text-transit-error">{error}</p>}
 
             {!loading && !error && filtered.length === 0 && (

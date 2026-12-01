@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { CalendarClock, Plus, Edit2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { LoadingScreen } from '../../components/LoadingScreen';
 import { Button } from '../../components/ui/button';
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '../../lib/api';
 import {
@@ -153,7 +154,7 @@ function validateForm(form: TripForm) {
 function statusConfirmMessage(next: TripStatus) {
   if (next === 'boarding') return 'Start boarding for this trip?';
   if (next === 'running') {
-    return 'Depart this trip? Passengers still marked booked become no-shows. Students are fined; teachers are not.';
+    return 'Depart this trip? Anyone still Booked (not Mark Boarded) becomes a no-show. Students get an unpaid fine; teachers do not.';
   }
   if (next === 'completed') return 'Mark this trip completed?';
   if (next === 'cancelled') return 'Cancel this trip? New seat bookings will stop.';
@@ -421,9 +422,7 @@ export function Trips() {
         </div>
       </AdminCard>
 
-      {loading && (
-        <p className="font-mono text-sm text-transit-on-surface-variant">Loading trips...</p>
-      )}
+      {loading && <LoadingScreen variant="section" label="Loading trips…" />}
       {error && <p className="font-mono text-sm text-red-600 dark:text-red-300">{error}</p>}
 
       {!loading && !error && (
@@ -483,16 +482,16 @@ export function Trips() {
                     </span>
                   </td>
                   <td className={adminTableCellClass}>
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       {(STATUS_ACTIONS[trip.status] ?? []).map((action) => (
                         <button
                           key={action.next}
                           type="button"
                           disabled={pendingId === trip.id}
                           onClick={() => handleStatus(trip, action.next)}
-                          className={`rounded-lg px-2 py-1 text-xs disabled:opacity-50 ${action.className}`}
+                          className={`inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold shadow-sm transition disabled:opacity-50 ${action.className}`}
                         >
-                          {action.label}
+                          {pendingId === trip.id ? 'Updating…' : action.label}
                         </button>
                       ))}
                       <button

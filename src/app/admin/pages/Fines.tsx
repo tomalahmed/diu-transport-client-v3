@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
+import { LoadingScreen } from '../../components/LoadingScreen';
 import { Button } from '../../components/ui/button';
 import { cn } from '../../components/ui/utils';
 import { apiGet, apiPatch } from '../../lib/api';
-import { formatDeparture, formatDirection } from '../../lib/booking';
+import { formatBookingStatus, formatDeparture, formatDirection } from '../../lib/booking';
 import type { FineRecord, FineStatus } from '../../lib/types';
 import { AdminCard } from '../components/AdminCard';
 import { AdminPageHeader } from '../components/AdminPageHeader';
@@ -124,7 +125,7 @@ export function Fines() {
       <AdminPageHeader
         eyebrow="DAY-OF OPS"
         title="Student Fines"
-        description="View no-show fines for students, mark them paid offline, and update the fine amount used for future departures."
+        description="Offline no-show fines from Depart. Mark Paid clears the student’s unpaid banner live and hides the fine on their My Bookings list. Paid history stays here for audit."
       />
 
       <div className="mb-8 grid gap-6 lg:grid-cols-3">
@@ -154,8 +155,14 @@ export function Fines() {
                   onChange={(event) => setFineInput(event.target.value)}
                 />
               </div>
-              <Button onClick={handleSaveFineAmount} disabled={savingSettings}>
-                {savingSettings ? 'Saving...' : 'Update fine amount'}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleSaveFineAmount}
+                disabled={savingSettings}
+                className="h-9"
+              >
+                {savingSettings ? 'Saving…' : 'Update fine amount'}
               </Button>
             </div>
             {settings && (
@@ -203,9 +210,7 @@ export function Fines() {
         </select>
       </AdminCard>
 
-      {loading && (
-        <p className="font-mono text-sm text-transit-on-surface-variant">Loading fines...</p>
-      )}
+      {loading && <LoadingScreen variant="section" label="Loading fines…" />}
       {error && <p className="font-mono text-sm text-red-600 dark:text-red-300">{error}</p>}
 
       {!loading && !error && fines.length === 0 && (
@@ -224,10 +229,11 @@ export function Fines() {
             <thead className={adminTableHeadClass}>
               <tr>
                 <th className={adminTableHeadCellClass}>Student</th>
-                <th className={adminTableHeadCellClass}>Email</th>
                 <th className={adminTableHeadCellClass}>Trip</th>
+                <th className={adminTableHeadCellClass}>Seat</th>
+                <th className={adminTableHeadCellClass}>Booking status</th>
                 <th className={adminTableHeadCellClass}>Amount</th>
-                <th className={adminTableHeadCellClass}>Status</th>
+                <th className={adminTableHeadCellClass}>Fine status</th>
                 <th className={adminTableHeadCellClass}>Created</th>
                 <th className={adminTableHeadCellClass}>Actions</th>
               </tr>
@@ -235,8 +241,12 @@ export function Fines() {
             <tbody>
               {fines.map((fine) => (
                 <tr key={fine.id} className={adminTableRowClass}>
-                  <td className={adminTableCellClass}>{fine.userName}</td>
-                  <td className={adminTableCellClass}>{fine.userEmail}</td>
+                  <td className={adminTableCellClass}>
+                    <div>{fine.userName}</div>
+                    <div className={`text-xs text-transit-on-surface-variant ${adminMonoClass}`}>
+                      {fine.userEmail}
+                    </div>
+                  </td>
                   <td className={adminTableCellClass}>
                     {fine.trip ? (
                       <div>
@@ -252,6 +262,19 @@ export function Fines() {
                       </div>
                     ) : (
                       <span className={adminMonoClass}>{fine.tripId}</span>
+                    )}
+                  </td>
+                  <td className={`${adminTableCellClass} ${adminMonoClass}`}>
+                    {fine.seatNo != null ? fine.seatNo : '—'}
+                  </td>
+                  <td className={adminTableCellClass}>
+                    <span className={`${adminBadgeBaseClass} ${adminStatusChipClass.warning}`}>
+                      {formatBookingStatus(fine.bookingStatus || 'no_show')}
+                    </span>
+                    {fine.bookingStatus === 'no_show' && (
+                      <div className="mt-1 text-[11px] text-transit-on-surface-variant">
+                        Linked booking marked no-show
+                      </div>
                     )}
                   </td>
                   <td className={`${adminTableCellClass} ${adminMonoClass}`}>{fine.amount} tk</td>
@@ -271,11 +294,17 @@ export function Fines() {
                         size="sm"
                         disabled={payingId === fine.id}
                         onClick={() => void handleMarkPaid(fine.id)}
+                        className={cn(
+                          'h-8 border-0 bg-emerald-600 text-white shadow-sm hover:bg-emerald-700',
+                          'dark:bg-emerald-500/90 dark:text-white dark:hover:bg-emerald-500',
+                        )}
                       >
-                        {payingId === fine.id ? 'Saving...' : 'Mark Paid'}
+                        {payingId === fine.id ? 'Marking paid…' : 'Mark Paid'}
                       </Button>
                     ) : (
-                      <span className="text-sm text-transit-on-surface-variant">Paid offline</span>
+                      <span className={`${adminBadgeBaseClass} ${adminStatusChipClass.success}`}>
+                        Paid
+                      </span>
                     )}
                   </td>
                 </tr>

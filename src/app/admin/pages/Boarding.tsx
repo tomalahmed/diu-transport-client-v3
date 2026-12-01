@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
+import { LoadingScreen } from '../../components/LoadingScreen';
 import { Button } from '../../components/ui/button';
+import { cn } from '../../components/ui/utils';
 import { apiGet, apiPatch } from '../../lib/api';
 import {
   bookingStatusBadgeClass,
@@ -21,6 +23,7 @@ import {
   adminFieldClass,
   adminLabelClass,
   adminMonoClass,
+  adminStatusChipClass,
   adminTableCellClass,
   adminTableClass,
   adminTableHeadCellClass,
@@ -29,12 +32,20 @@ import {
   adminTableWrapClass,
 } from '../ui';
 
+type BoardingView = 'all' | 'not_boarded';
+
 function tripOptionLabel(trip: TripSummary) {
   return `${trip.busId} · ${trip.routeLabel} · ${formatDirection(trip.direction)} · ${formatDeparture(trip.departureAt)} · ${formatTripStatus(trip.status)}`;
 }
 
 function canMarkBoarded(trip: TripSummary | undefined, booking: SeatBookingRecord) {
   if (!trip || booking.status !== 'booked') return false;
+  return trip.status === 'scheduled' || trip.status === 'boarding';
+}
+
+function canMarkNotBoarded(trip: TripSummary | undefined, booking: SeatBookingRecord) {
+  if (!trip || booking.status !== 'booked') return false;
+  if (booking.userRole !== 'student') return false;
   return trip.status === 'scheduled' || trip.status === 'boarding';
 }
 
@@ -48,6 +59,7 @@ export function Boarding() {
   const [error, setError] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
+  const [view, setView] = useState<BoardingView>('all');
 
   useEffect(() => {
     let cancelled = false;
@@ -116,6 +128,15 @@ export function Boarding() {
   const selected = trips.find((trip) => trip.id === selectedId);
   const bookedCount = bookings.filter((booking) => booking.status === 'booked').length;
   const boardedCount = bookings.filter((booking) => booking.status === 'boarded').length;
+  const notBoardedStudents = useMemo(
+    () =>
+      bookings.filter(
+        (booking) => booking.status === 'booked' && booking.userRole === 'student',
+      ),
+    [bookings],
+  );
+
+  const visibleBookings = view === 'not_boarded' ? notBoardedStudents : bookings;
 
   const markBoarded = async (booking: SeatBookingRecord) => {
     try {
@@ -130,16 +151,37 @@ export function Boarding() {
     }
   };
 
+  const markNotBoarded = async (booking: SeatBookingRecord) => {
+    try {
+      setPendingId(booking.id);
+      const result = await apiPatch<{ fineCreated?: boolean }>(
+        `/bookings/${booking.id}/not-boarded`,
+        {},
+        true,
+      );
+      toast.success(
+        result.fineCreated
+          ? `${booking.userName} marked no-show — unpaid fine created`
+          : `${booking.userName} marked no-show`,
+      );
+      setReloadToken((token) => token + 1);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to mark not boarded');
+    } finally {
+      setPendingId(null);
+    }
+  };
+
   return (
     <div className="p-4 pt-16 text-transit-on-surface lg:p-8 lg:pt-8">
       <AdminPageHeader
         eyebrow="DAY-OF OPS"
         title="Boarding"
-        description="Pick a trip and mark booked passengers as boarded."
+        description="Mark Boarded for arrivals. Open Not boarded to list students still Booked and Mark Not Boarded to apply no-show + unpaid fine immediately. Remaining booked seats still fine on Depart."
         actions={
           <Link
             to="/admin/trips"
-            className="text-sm text-transit-primary hover:underline"
+            className="inline-flex h-8 items-center rounded-lg border border-transit-outline-variant/50 bg-transit-surface-low px-3 text-xs font-semibold text-transit-primary transition hover:bg-transit-surface-high"
           >
             Manage trip status
           </Link>
@@ -183,12 +225,17 @@ export function Boarding() {
             </select>
           </div>
         </div>
+        <p className="mt-4 text-xs text-transit-on-surface-variant">
+          Tip: <span className="font-semibold text-transit-on-surface">Mark Boarded</span> for
+          arrivals. Use{' '}
+          <span className="font-semibold text-transit-on-surface">Not boarded</span> to fine
+          student absentees now, or leave them Booked and hit{' '}
+          <span className="font-semibold text-transit-on-surface">Depart</span> later.
+        </p>
       </AdminCard>
 
       {error && <p className="mb-4 font-mono text-sm text-red-600 dark:text-red-300">{error}</p>}
-      {loadingTrips && (
-        <p className="font-mono text-sm text-transit-on-surface-variant">Loading trips...</p>
-      )}
+      {loadingTrips && <LoadingScreen variant="section" label="Loading trips…" />}
 
       {!loadingTrips && trips.length === 0 && !error && (
         <AdminCard className="text-center">
@@ -206,11 +253,41 @@ export function Boarding() {
 
       {!loadingTrips && selected && (
         <>
-          <div className="mb-8 grid gap-6 md:grid-cols-4">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+          <div className="mb-6 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setView('all')}
+              className={cn(
+                'inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold transition',
+                view === 'all'
+                  ? 'bg-transit-primary text-transit-on-primary shadow-sm'
+                  : 'bg-transit-surface-low text-transit-on-surface-variant hover:bg-transit-surface-high',
+              )}
             >
+              All passengers
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('not_boarded')}
+              className={cn(
+                'inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold transition',
+                view === 'not_boarded'
+                  ? 'bg-amber-600 text-white shadow-sm dark:bg-amber-500'
+                  : 'bg-amber-100 text-amber-900 hover:bg-amber-200 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/25',
+              )}
+            >
+              Not boarded ({notBoardedStudents.length} students)
+            </button>
+            <Link
+              to="/admin/fines"
+              className="inline-flex h-8 items-center rounded-lg border border-transit-outline-variant/50 bg-transit-surface-low px-3 text-xs font-semibold text-transit-primary transition hover:bg-transit-surface-high"
+            >
+              Open Fines
+            </Link>
+          </div>
+
+          <div className="mb-8 grid gap-6 md:grid-cols-4">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
               <AdminCard rim>
                 <div className={`mb-2 text-sm text-transit-on-surface-variant ${adminMonoClass}`}>
                   {selected.busId}
@@ -241,7 +318,9 @@ export function Boarding() {
               transition={{ delay: 0.1 }}
             >
               <AdminCard rim>
-                <div className={`mb-2 text-2xl font-semibold tracking-tight text-cyan-600 dark:text-cyan-300 ${adminMonoClass}`}>
+                <div
+                  className={`mb-2 text-2xl font-semibold tracking-tight text-cyan-600 dark:text-cyan-300 ${adminMonoClass}`}
+                >
                   {bookedCount}
                 </div>
                 <div className="font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
@@ -255,7 +334,9 @@ export function Boarding() {
               transition={{ delay: 0.15 }}
             >
               <AdminCard rim>
-                <div className={`mb-2 text-2xl font-semibold tracking-tight text-emerald-600 dark:text-emerald-300 ${adminMonoClass}`}>
+                <div
+                  className={`mb-2 text-2xl font-semibold tracking-tight text-emerald-600 dark:text-emerald-300 ${adminMonoClass}`}
+                >
                   {boardedCount}
                 </div>
                 <div className="font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
@@ -265,9 +346,14 @@ export function Boarding() {
             </motion.div>
           </div>
 
-          {loadingBookings && (
-            <p className="font-mono text-sm text-transit-on-surface-variant">Loading passengers...</p>
+          {view === 'not_boarded' && (
+            <p className="mb-4 text-sm text-transit-on-surface-variant">
+              Students still marked Booked. <span className="font-semibold text-transit-on-surface">Mark Not Boarded</span> sets
+              no-show and creates an unpaid fine (live to the student). Teachers are hidden here.
+            </p>
           )}
+
+          {loadingBookings && <LoadingScreen variant="section" label="Loading passengers…" />}
 
           {!loadingBookings && (
             <motion.div
@@ -288,17 +374,19 @@ export function Boarding() {
                   </tr>
                 </thead>
                 <tbody>
-                  {bookings.length === 0 && (
+                  {visibleBookings.length === 0 && (
                     <tr>
                       <td
                         colSpan={7}
                         className="px-4 py-8 text-center text-sm text-transit-on-surface-variant"
                       >
-                        No bookings for this trip.
+                        {view === 'not_boarded'
+                          ? 'No students left booked — everyone boarded or already no-show.'
+                          : 'No bookings for this trip.'}
                       </td>
                     </tr>
                   )}
-                  {bookings.map((booking) => (
+                  {visibleBookings.map((booking) => (
                     <tr key={booking.id} className={adminTableRowClass}>
                       <td className={`${adminTableCellClass} ${adminMonoClass}`}>{booking.seatNo}</td>
                       <td className={adminTableCellClass}>{booking.userName}</td>
@@ -315,17 +403,57 @@ export function Boarding() {
                         </span>
                       </td>
                       <td className={adminTableCellClass}>
-                        {canMarkBoarded(selected, booking) ? (
-                          <Button
-                            size="sm"
-                            disabled={pendingId === booking.id}
-                            onClick={() => markBoarded(booking)}
-                          >
-                            {pendingId === booking.id ? 'Saving...' : 'Mark Boarded'}
-                          </Button>
-                        ) : (
-                          <span className="text-xs text-transit-on-surface-variant">—</span>
-                        )}
+                        <div className="flex flex-wrap gap-2">
+                          {canMarkBoarded(selected, booking) && (
+                            <Button
+                              size="sm"
+                              disabled={pendingId === booking.id}
+                              onClick={() => void markBoarded(booking)}
+                              className={cn(
+                                'h-8 border-0 bg-emerald-600 text-white shadow-sm hover:bg-emerald-700',
+                                'dark:bg-emerald-500/90 dark:text-white dark:hover:bg-emerald-500',
+                              )}
+                            >
+                              {pendingId === booking.id ? 'Boarding…' : 'Mark Boarded'}
+                            </Button>
+                          )}
+                          {canMarkNotBoarded(selected, booking) && (
+                            <Button
+                              size="sm"
+                              disabled={pendingId === booking.id}
+                              onClick={() => void markNotBoarded(booking)}
+                              className={cn(
+                                'h-8 border-0 bg-amber-600 text-white shadow-sm hover:bg-amber-700',
+                                'dark:bg-amber-500/90 dark:text-white dark:hover:bg-amber-500',
+                              )}
+                            >
+                              {pendingId === booking.id ? 'Saving…' : 'Mark Not Boarded'}
+                            </Button>
+                          )}
+                          {!canMarkBoarded(selected, booking) &&
+                            !canMarkNotBoarded(selected, booking) &&
+                            (booking.status === 'boarded' ? (
+                              <span
+                                className={`${adminBadgeBaseClass} ${adminStatusChipClass.success}`}
+                              >
+                                Boarded
+                              </span>
+                            ) : booking.status === 'no_show' ? (
+                              <span
+                                className={`${adminBadgeBaseClass} ${adminStatusChipClass.warning}`}
+                              >
+                                No-show
+                              </span>
+                            ) : booking.status === 'booked' ? (
+                              <span className="text-xs text-transit-on-surface-variant">
+                                Waiting — board when trip is scheduled/boarding
+                              </span>
+                            ) : (
+                              <span className="text-xs text-transit-on-surface-variant">
+                                {formatBookingStatus(booking.status)}
+                              </span>
+                            ))}
+                        </div>
                       </td>
                     </tr>
                   ))}

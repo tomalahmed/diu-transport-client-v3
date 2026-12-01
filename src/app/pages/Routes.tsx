@@ -14,6 +14,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { LoadingScreen } from '../components/LoadingScreen';
 import { useAuth } from '../context/AuthContext';
 import { apiGet } from '../lib/api';
 import type { RouteItem } from '../lib/types';
@@ -274,7 +275,7 @@ export function Routes() {
       </div>
 
       <div className="container-transit mb-14 flex flex-col gap-6">
-        {loading && <p className="text-center text-transit-on-surface-variant">Loading routes...</p>}
+        {loading && <LoadingScreen variant="section" label="Loading routes…" />}
         {error && <p className="text-center text-transit-error">{error}</p>}
 
         {!loading && !error && filtered.length === 0 && (

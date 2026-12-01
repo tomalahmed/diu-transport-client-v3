@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Route, MapPin, Navigation, Plus, Edit2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { LoadingScreen } from '../../components/LoadingScreen';
 import { Button } from '../../components/ui/button';
 import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api';
 import { AdminCard } from '../components/AdminCard';
@@ -179,9 +180,7 @@ export function RouteManagement() {
         }
       />
 
-      {loading && (
-        <p className="font-mono text-sm text-transit-on-surface-variant">Loading routes...</p>
-      )}
+      {loading && <LoadingScreen variant="section" label="Loading routes…" />}
       {error && <p className="font-mono text-sm text-red-600 dark:text-red-300">{error}</p>}
 
       {!loading && !error && (
