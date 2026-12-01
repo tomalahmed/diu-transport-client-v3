@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { motion } from 'motion/react';
 import {
   AlertTriangle,
@@ -145,6 +145,8 @@ function routeBadge(route: string) {
 export function LiveTracking() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const focusBusId = searchParams.get('busId');
   const { user, isAuthenticated, isPortalUser, refreshActivePings } = useAuth();
   const isAdminView = location.pathname.startsWith('/admin/tracking');
   const canBookSeat = isPortalBookingRole(user?.role);
@@ -182,7 +184,10 @@ export function LiveTracking() {
         }
 
         setBuses(data);
-        setSelectedBus(data[0] ?? null);
+        const focused = focusBusId
+          ? data.find((bus) => bus.id === focusBusId)
+          : undefined;
+        setSelectedBus(focused ?? data[0] ?? null);
         setError(null);
       } catch (err) {
         if (isMounted) {
@@ -200,7 +205,7 @@ export function LiveTracking() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [focusBusId]);
 
   useEffect(() => {
     if (!isAuthenticated || isAdminView) {

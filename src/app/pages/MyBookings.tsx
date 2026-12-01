@@ -404,8 +404,8 @@ export function MyBookings() {
                 const cancellable = canCancelBooking(booking.status, trip?.departureAt, now);
                 const waitingOnCutoff = booking.status === 'booked' && !cancellable;
                 const trackHref = trip?.busId
-                  ? `/live-tracking?busId=${encodeURIComponent(trip.busId)}`
-                  : '/live-tracking';
+                  ? `/tracking?busId=${encodeURIComponent(trip.busId)}`
+                  : '/tracking';
                 const rebookHref = trip?.busId
                   ? `/booking?busId=${encodeURIComponent(trip.busId)}`
                   : '/booking';

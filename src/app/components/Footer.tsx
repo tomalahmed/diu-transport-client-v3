@@ -1,6 +1,22 @@
 import { Link } from 'react-router';
 import { Clock, Mail, MapPin } from 'lucide-react';
 
+const corridorLinks = [
+  { to: '/', label: 'Home' },
+  { to: '/routes', label: 'Campus Express Routes' },
+  { to: '/tracking', label: 'Live Tracking & GPS' },
+  { to: '/schedule', label: 'Schedules' },
+  { to: '/booking', label: 'Seat Booking' },
+  { to: '/my-bookings', label: 'My Bookings' },
+];
+
+const supportLinks = [
+  { to: '/contact', label: 'Contact Us' },
+  { to: '/drivers', label: 'Drivers' },
+  { to: '/policy', label: 'Transport Guidelines' },
+  { to: '/login', label: 'Student / Teacher Login' },
+];
+
 export function Footer() {
   return (
     <footer className="mt-14 w-full bg-transit-inverse text-transit-inverse-on">
@@ -30,13 +46,7 @@ export function Footer() {
             <span className="font-label-caps mb-1 uppercase tracking-wider text-transit-inverse-on/45">
               Corridor Services
             </span>
-            {[
-              { to: '/routes', label: 'Campus Express Routes' },
-              { to: '/tracking', label: 'Fleet Telemetry & GPS' },
-              { to: '/schedule', label: 'Peak & Off-Peak Schedules' },
-              { to: '/booking', label: 'Reserved Seat Dispatch' },
-              { to: '/policy', label: 'Passenger Code & Policy' },
-            ].map((link) => (
+            {corridorLinks.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
@@ -45,7 +55,7 @@ export function Footer() {
                 {link.label}
               </Link>
             ))}
-            <Link to="/admin" className="text-sm text-transit-secondary-container transition-colors hover:text-white">
+            <Link to="/admin/login" className="text-sm text-transit-secondary-container transition-colors hover:text-white">
               Admin Panel
             </Link>
           </div>
@@ -54,7 +64,16 @@ export function Footer() {
             <span className="font-label-caps mb-1 uppercase tracking-wider text-transit-inverse-on/45">
               Transit Support
             </span>
-            <div className="flex items-start gap-2">
+            {supportLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                className="text-sm text-transit-inverse-on/55 transition-colors hover:text-transit-inverse-on"
+              >
+                {link.label}
+              </Link>
+            ))}
+            <div className="mt-3 flex items-start gap-2">
               <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-transit-secondary-container" />
               <span className="text-xs text-transit-inverse-on/55">
                 Main Terminal, Ground Floor, Admin Block, DSC, Ashulia, Dhaka
@@ -64,10 +83,10 @@ export function Footer() {
               <Clock className="h-5 w-5 shrink-0 text-transit-secondary-container" />
               <span className="text-xs text-transit-inverse-on/55">Sat – Thu: 06:30 AM – 09:30 PM</span>
             </div>
-            <div className="flex items-center gap-2">
+            <Link to="/contact" className="flex items-center gap-2 transition-colors hover:text-transit-inverse-on">
               <Mail className="h-5 w-5 shrink-0 text-transit-secondary-container" />
               <span className="text-xs text-transit-inverse-on/55">transport@daffodilvarsity.edu.bd</span>
-            </div>
+            </Link>
           </div>
 
           <div className="flex flex-col gap-2">
@@ -88,7 +107,11 @@ export function Footer() {
 
         <div className="flex flex-col items-center justify-between gap-4 pt-6 text-xs text-transit-inverse-on/55 sm:flex-row">
           <p>© 2026 Daffodil International University. Transport Operations & Intelligence Division.</p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            <Link to="/contact" className="transition-colors hover:text-transit-inverse-on">
+              Contact
+            </Link>
+            <span className="text-transit-outline-variant">•</span>
             <Link to="/policy" className="transition-colors hover:text-transit-inverse-on">
               Safety Protocol
             </Link>
