@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { ArrowLeft, Bus, Lock, Mail } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { useAuth } from '../context/AuthContext';
+import { ApiError } from '../lib/api';
 
 export function StudentLogin() {
   const { login, logout, isAuthenticated, isPortalUser, loading } = useAuth();
@@ -11,6 +12,7 @@ export function StudentLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [needsVerification, setNeedsVerification] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const from = (location.state as { from?: { pathname?: string; search?: string } } | null)?.from;
@@ -26,6 +28,7 @@ export function StudentLogin() {
     event.preventDefault();
     setSubmitting(true);
     setError(null);
+    setNeedsVerification(false);
 
     try {
       const user = await login(email, password);
@@ -34,7 +37,13 @@ export function StudentLogin() {
         setError('Please use the admin login for staff accounts');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
+      const message = err instanceof Error ? err.message : 'Login failed';
+      setError(message);
+      setNeedsVerification(
+        err instanceof ApiError
+        && err.status === 403
+        && message === 'Verify your email before signing in',
+      );
     } finally {
       setSubmitting(false);
     }
@@ -95,6 +104,16 @@ export function StudentLogin() {
           </div>
 
           {error && <p className="text-sm text-transit-error">{error}</p>}
+          {needsVerification && (
+            <p className="text-center text-sm text-transit-on-surface-variant">
+              <Link
+                to={`/verify-email?email=${encodeURIComponent(email.trim())}`}
+                className="text-transit-primary hover:underline"
+              >
+                Enter or resend your verification code
+              </Link>
+            </p>
+          )}
 
           <Button
             type="submit"
@@ -110,12 +129,6 @@ export function StudentLogin() {
           <Link to="/register" className="text-transit-primary hover:underline">
             Register here
           </Link>
-        </p>
-
-        <p className="mt-3 text-center text-xs text-transit-on-surface-variant/80">
-          Demo student: ahmed@diu.edu.bd / student123
-          <br />
-          Demo teacher: teacher@diu.edu.bd / teacher123
         </p>
       </motion.div>
     </div>

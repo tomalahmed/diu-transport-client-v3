@@ -38,8 +38,9 @@ interface RegisterInput {
   name: string;
   email: string;
   password: string;
-  studentId?: string;
-  phone?: string;
+  studentId: string;
+  phone: string;
+  role: 'student' | 'teacher';
 }
 
 interface AuthContextValue {
@@ -58,7 +59,9 @@ interface AuthContextValue {
   clearAllAlerts: () => Promise<void>;
   refreshActivePings: () => Promise<void>;
   login: (email: string, password: string) => Promise<AuthUser>;
-  register: (input: RegisterInput) => Promise<AuthUser>;
+  register: (input: RegisterInput) => Promise<void>;
+  verifyEmail: (email: string, code: string) => Promise<AuthUser>;
+  resendVerification: (email: string) => Promise<string>;
   logout: () => Promise<void>;
 }
 
@@ -295,10 +298,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return data.user;
       },
       async register(input: RegisterInput) {
-        const data = await apiPost<{ token: string; user: AuthUser }>('/auth/register', input);
+        await apiPost<{ message: string }>('/auth/register', input);
+      },
+      async verifyEmail(email: string, code: string) {
+        const data = await apiPost<{ token: string; user: AuthUser }>('/auth/verify-email', {
+          email,
+          code,
+        });
         setAuthToken(data.token);
         setUser(data.user);
         return data.user;
+      },
+      async resendVerification(email: string) {
+        const data = await apiPost<{ message: string }>('/auth/resend-verification', { email });
+        return data.message;
       },
       async logout() {
         try {

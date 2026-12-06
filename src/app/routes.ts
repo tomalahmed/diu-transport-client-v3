@@ -42,6 +42,10 @@ export const router = createBrowserRouter([
     lazy: lazyComponent(() => import('./pages/StudentRegister'), 'StudentRegister'),
   },
   {
+    path: '/verify-email',
+    lazy: lazyComponent(() => import('./pages/VerifyEmail'), 'VerifyEmail'),
+  },
+  {
     path: '/admin/login',
     lazy: lazyComponent(() => import('./admin/pages/AdminLogin'), 'AdminLogin'),
   },

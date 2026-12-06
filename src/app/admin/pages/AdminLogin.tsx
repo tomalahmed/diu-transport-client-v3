@@ -17,7 +17,7 @@ export function AdminLogin() {
   const { login, logout, isAuthenticated, isAdmin, loading } = useAuth();
   const location = useLocation();
   const [email, setEmail] = useState('admin@diu.edu.bd');
-  const [password, setPassword] = useState('demo123');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -114,10 +114,6 @@ export function AdminLogin() {
             {submitting ? 'Signing in...' : 'Sign In'}
           </Button>
         </form>
-
-        <p className="mt-6 text-center font-mono text-xs text-transit-on-surface-variant/80">
-          Demo credentials: admin@diu.edu.bd / demo123
-        </p>
       </motion.div>
     </div>
   );

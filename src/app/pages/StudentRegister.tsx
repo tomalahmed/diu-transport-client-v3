@@ -1,21 +1,26 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { motion } from 'motion/react';
 import { Bus, Lock, Mail, User } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { useAuth } from '../context/AuthContext';
 
+const fieldClass =
+  'w-full rounded-lg border border-transit-outline-variant/50 bg-transit-surface-low py-2 text-transit-on-surface placeholder:text-transit-on-surface-variant/60 focus:outline-none focus:ring-2 focus:ring-transit-primary';
+
 export function StudentRegister() {
-  const { register, isAuthenticated, isStudent, loading } = useAuth();
+  const { register, isAuthenticated, isPortalUser, loading } = useAuth();
+  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [role, setRole] = useState('');
   const [studentId, setStudentId] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  if (!loading && isAuthenticated && isStudent) {
+  if (!loading && isAuthenticated && isPortalUser) {
     return <Navigate to="/tracking" replace />;
   }
 
@@ -24,8 +29,15 @@ export function StudentRegister() {
     setSubmitting(true);
     setError(null);
 
+    if (role !== 'student' && role !== 'teacher') {
+      setError('Role must be student or teacher');
+      setSubmitting(false);
+      return;
+    }
+
     try {
-      await register({ name, email, password, studentId, phone });
+      await register({ name, email, password, studentId, phone, role });
+      navigate(`/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed');
     } finally {
@@ -44,9 +56,9 @@ export function StudentRegister() {
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15">
             <Bus className="h-7 w-7 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <h1 className="text-2xl text-transit-on-surface">Student Registration</h1>
+          <h1 className="text-2xl text-transit-on-surface">Student/Teacher Registration</h1>
           <p className="mt-2 text-sm text-transit-on-surface-variant">
-            Create an account to track buses and get alerts
+            Create an account with your DIU email to track buses and get alerts
           </p>
         </div>
 
@@ -59,45 +71,77 @@ export function StudentRegister() {
                 type="text"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                className="w-full rounded-lg border border-transit-outline-variant/50 bg-transit-surface-low py-2 pr-4 pl-10 text-transit-on-surface placeholder:text-transit-on-surface-variant/60 focus:outline-none focus:ring-2 focus:ring-transit-primary"
+                className={`${fieldClass} pr-4 pl-10`}
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-2 block text-sm text-transit-on-surface">Email</label>
+            <label className="mb-2 block text-sm text-transit-on-surface">DIU Email</label>
             <div className="relative">
               <Mail className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-transit-on-surface-variant" />
               <input
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                className="w-full rounded-lg border border-transit-outline-variant/50 bg-transit-surface-low py-2 pr-4 pl-10 text-transit-on-surface placeholder:text-transit-on-surface-variant/60 focus:outline-none focus:ring-2 focus:ring-transit-primary"
+                className={`${fieldClass} pr-4 pl-10`}
+                placeholder="name@diu.edu.bd"
                 required
               />
             </div>
           </div>
 
+          <div>
+            <label className="mb-2 block text-sm text-transit-on-surface" htmlFor="register-role">
+              Role
+            </label>
+            <select
+              id="register-role"
+              value={role}
+              onChange={(event) => setRole(event.target.value)}
+              className={`${fieldClass} px-4`}
+              required
+            >
+              <option value="">Select role</option>
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+            </select>
+          </div>
+
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm text-transit-on-surface">Student ID</label>
+              <label className="mb-2 block text-sm text-transit-on-surface" htmlFor="register-id">
+                ID
+              </label>
               <input
+                id="register-id"
                 type="text"
+                inputMode="numeric"
+                pattern="\d{6,20}"
+                title="6 to 20 digits"
                 value={studentId}
                 onChange={(event) => setStudentId(event.target.value)}
-                className="w-full rounded-lg border border-transit-outline-variant/50 bg-transit-surface-low px-4 py-2 text-transit-on-surface placeholder:text-transit-on-surface-variant/60 focus:outline-none focus:ring-2 focus:ring-transit-primary"
-                placeholder="201-15-12345"
+                className={`${fieldClass} px-4`}
+                placeholder="2011512345"
+                required
               />
             </div>
             <div>
-              <label className="mb-2 block text-sm text-transit-on-surface">Phone</label>
+              <label className="mb-2 block text-sm text-transit-on-surface" htmlFor="register-phone">
+                Phone
+              </label>
               <input
-                type="tel"
+                id="register-phone"
+                type="text"
+                inputMode="numeric"
+                pattern="01\d{9}"
+                title="11 digits starting with 01"
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
-                className="w-full rounded-lg border border-transit-outline-variant/50 bg-transit-surface-low px-4 py-2 text-transit-on-surface placeholder:text-transit-on-surface-variant/60 focus:outline-none focus:ring-2 focus:ring-transit-primary"
-                placeholder="+880 1711-123456"
+                className={`${fieldClass} px-4`}
+                placeholder="01711123456"
+                required
               />
             </div>
           </div>
@@ -110,8 +154,8 @@ export function StudentRegister() {
                 type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="w-full rounded-lg border border-transit-outline-variant/50 bg-transit-surface-low py-2 pr-4 pl-10 text-transit-on-surface placeholder:text-transit-on-surface-variant/60 focus:outline-none focus:ring-2 focus:ring-transit-primary"
-                minLength={6}
+                className={`${fieldClass} pr-4 pl-10`}
+                minLength={8}
                 required
               />
             </div>
