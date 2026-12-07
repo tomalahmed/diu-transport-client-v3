@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Clock, Calendar, Plus, Edit2, Trash2, Bus } from 'lucide-react';
+import { Bus, Calendar, CalendarDays, Clock, Edit2, Plus, Repeat, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { LoadingScreen } from '../../components/LoadingScreen';
 import { Button } from '../../components/ui/button';
@@ -8,6 +8,7 @@ import { cn } from '../../components/ui/utils';
 import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api';
 import { AdminCard } from '../components/AdminCard';
 import { AdminPageHeader } from '../components/AdminPageHeader';
+import { AdminStat } from '../components/AdminStat';
 import {
   adminBadgeBaseClass,
   adminFieldClass,
@@ -173,18 +174,29 @@ export function Schedules() {
   };
 
   const statTiles = [
-    { label: 'Total Schedules', value: schedules.length },
+    {
+      label: 'Total Schedules',
+      value: schedules.length,
+      icon: Calendar,
+      tint: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
+    },
     {
       label: 'Weekday Schedules',
       value: schedules.filter((s) => s.dayType === 'weekday').length,
+      icon: CalendarDays,
+      tint: 'bg-sky-500/10 text-sky-700 dark:text-sky-300',
     },
     {
       label: 'Weekend Schedules',
       value: schedules.filter((s) => s.dayType === 'weekend').length,
+      icon: Clock,
+      tint: 'bg-violet-500/10 text-violet-700 dark:text-violet-300',
     },
     {
       label: 'Daily Trips',
       value: schedules.reduce((acc, s) => acc + s.totalTrips, 0),
+      icon: Repeat,
+      tint: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
     },
   ];
 
@@ -215,14 +227,7 @@ export function Schedules() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <AdminCard rim>
-                  <div className={`mb-2 text-2xl font-semibold tracking-tight ${adminMonoClass}`}>
-                    {tile.value}
-                  </div>
-                  <div className="font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
-                    {tile.label}
-                  </div>
-                </AdminCard>
+                <AdminStat label={tile.label} value={tile.value} icon={tile.icon} tint={tile.tint} />
               </motion.div>
             ))}
           </div>

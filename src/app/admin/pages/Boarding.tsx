@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { Bus, CircleCheck, ClipboardCheck, Ticket } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { LoadingScreen } from '../../components/LoadingScreen';
@@ -18,6 +19,7 @@ import {
 import type { SeatBookingRecord, TripSummary } from '../../lib/types';
 import { AdminCard } from '../components/AdminCard';
 import { AdminPageHeader } from '../components/AdminPageHeader';
+import { AdminStat } from '../components/AdminStat';
 import {
   adminBadgeBaseClass,
   adminFieldClass,
@@ -173,7 +175,7 @@ export function Boarding() {
   };
 
   return (
-    <div className="p-4 pt-16 text-transit-on-surface lg:p-8 lg:pt-8">
+    <div className="p-4 text-transit-on-surface sm:p-6 lg:p-8">
       <AdminPageHeader
         eyebrow="DAY-OF OPS"
         title="Boarding"
@@ -288,7 +290,10 @@ export function Boarding() {
 
           <div className="mb-8 grid gap-6 md:grid-cols-4">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <AdminCard rim>
+              <AdminCard className="h-full">
+                <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-700 dark:text-sky-300">
+                  <Bus className="h-5 w-5" aria-hidden="true" />
+                </span>
                 <div className={`mb-2 text-sm text-transit-on-surface-variant ${adminMonoClass}`}>
                   {selected.busId}
                 </div>
@@ -303,7 +308,10 @@ export function Boarding() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05 }}
             >
-              <AdminCard rim>
+              <AdminCard className="h-full">
+                <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/10 text-teal-700 dark:text-teal-300">
+                  <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
+                </span>
                 <div className="mb-2 font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
                   Trip status
                 </div>
@@ -317,32 +325,26 @@ export function Boarding() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
             >
-              <AdminCard rim>
-                <div
-                  className={`mb-2 text-2xl font-semibold tracking-tight text-cyan-600 dark:text-cyan-300 ${adminMonoClass}`}
-                >
-                  {bookedCount}
-                </div>
-                <div className="font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
-                  Still booked
-                </div>
-              </AdminCard>
+              <AdminStat
+                label="Still booked"
+                value={bookedCount}
+                icon={Ticket}
+                tint="bg-cyan-500/10 text-cyan-700 dark:text-cyan-300"
+                valueClass="text-cyan-600 dark:text-cyan-300"
+              />
             </motion.div>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 }}
             >
-              <AdminCard rim>
-                <div
-                  className={`mb-2 text-2xl font-semibold tracking-tight text-emerald-600 dark:text-emerald-300 ${adminMonoClass}`}
-                >
-                  {boardedCount}
-                </div>
-                <div className="font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
-                  Boarded
-                </div>
-              </AdminCard>
+              <AdminStat
+                label="Boarded"
+                value={boardedCount}
+                icon={CircleCheck}
+                tint="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                valueClass="text-emerald-600 dark:text-emerald-300"
+              />
             </motion.div>
           </div>
 

@@ -175,7 +175,7 @@ export function Routes() {
       <div className="pointer-events-none absolute top-[520px] -right-32 -z-10 h-[500px] w-[500px] rounded-full bg-transit-secondary-container/15 blur-[160px]" />
       <div className="pointer-events-none absolute top-[1100px] -left-32 -z-10 h-[550px] w-[550px] rounded-full bg-transit-tertiary-container/10 blur-[180px]" />
 
-      <div className="container-transit pt-9 pb-6">
+      <div className="page-stage container-transit pt-9 pb-6">
         <div className="mb-14 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="flex max-w-3xl flex-col gap-3">
             <div className="inline-flex w-fit items-center gap-2 rounded-full bg-transit-surface-high/80 px-4 py-1 text-transit-primary shadow-sm">
@@ -291,6 +291,7 @@ export function Routes() {
               className="group relative flex flex-col gap-6 rounded-3xl bg-transit-surface/85 p-6 shadow-xl backdrop-blur-xl transition-all duration-300 hover:shadow-2xl sm:p-9"
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
+              whileHover={{ y: -4 }}
               transition={{ duration: 0.35, delay: index * 0.05 }}
             >
               <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
@@ -493,7 +494,7 @@ export function Routes() {
 
       {stopModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-transit-on-surface/40 p-4 backdrop-blur-md">
-          <div className="flex w-full max-w-lg flex-col gap-4 rounded-3xl bg-transit-surface p-9 shadow-2xl">
+          <div className="page-pop flex w-full max-w-lg flex-col gap-4 rounded-3xl bg-transit-surface p-9 shadow-2xl">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-transit-primary-container text-transit-on-primary">

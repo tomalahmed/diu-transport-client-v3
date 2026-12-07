@@ -259,7 +259,7 @@ export function MyBookings() {
       <div className="pointer-events-none absolute -top-32 -left-20 h-96 w-96 rounded-full bg-transit-primary/5 blur-3xl" />
       <div className="pointer-events-none absolute top-1/3 -right-24 h-[30rem] w-[30rem] rounded-full bg-transit-secondary-container/10 blur-3xl" />
 
-      <div className="container-page relative py-10 md:py-14">
+      <div className="page-stage container-page relative py-10 md:py-14">
         <motion.div
           className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end"
           initial={{ opacity: 0, y: 16 }}
@@ -852,7 +852,7 @@ export function MyBookings() {
 
       {qrTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-transit-inverse/60 p-4 backdrop-blur-md">
-          <div className="relative flex w-full max-w-sm flex-col items-center rounded-xl bg-transit-surface p-8 shadow-2xl">
+          <div className="page-pop relative flex w-full max-w-sm flex-col items-center rounded-xl bg-transit-surface p-8 shadow-2xl">
             <button
               type="button"
               aria-label="Close"
@@ -898,7 +898,7 @@ export function MyBookings() {
 
       {cancelTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-transit-inverse/60 p-4 backdrop-blur-md">
-          <div className="relative flex w-full max-w-md flex-col rounded-xl bg-transit-surface p-8 shadow-2xl">
+          <div className="page-pop relative flex w-full max-w-md flex-col rounded-xl bg-transit-surface p-8 shadow-2xl">
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-transit-error dark:bg-red-500/15">
               <AlertTriangle className="h-7 w-7" />
             </div>

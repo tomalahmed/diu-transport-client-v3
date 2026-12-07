@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Receipt } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { LoadingScreen } from '../../components/LoadingScreen';
@@ -121,7 +122,7 @@ export function Fines() {
     .reduce((sum, fine) => sum + fine.amount, 0);
 
   return (
-    <div className="p-4 pt-16 text-transit-on-surface lg:p-8 lg:pt-8">
+    <div className="p-4 text-transit-on-surface sm:p-6 lg:p-8">
       <AdminPageHeader
         eyebrow="DAY-OF OPS"
         title="Student Fines"
@@ -135,7 +136,12 @@ export function Fines() {
           animate={{ opacity: 1, y: 0 }}
         >
           <AdminCard rim>
-            <h2 className="mb-2 text-lg font-semibold tracking-tight">Current no-show fine</h2>
+            <h2 className="mb-2 flex items-center gap-3 text-lg font-semibold tracking-tight">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-300">
+                <Receipt className="h-5 w-5" />
+              </span>
+              Current no-show fine
+            </h2>
             <p className="mb-4 text-sm text-transit-on-surface-variant">
               Changing this amount does not rewrite old fines. Next Depart uses the new value for new
               student no-shows only.

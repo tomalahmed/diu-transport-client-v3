@@ -38,7 +38,7 @@ export function Settings() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <AdminCard>
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-transit-primary/10">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-transit-primary/10">
                 <SettingsIcon className="h-5 w-5 text-transit-primary" />
               </div>
               <h2 className="text-xl font-semibold tracking-tight">General Settings</h2>
@@ -75,7 +75,7 @@ export function Settings() {
         >
           <AdminCard>
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10">
                 <Bell className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
               </div>
               <h2 className="text-xl font-semibold tracking-tight">Notification Settings</h2>
@@ -105,7 +105,7 @@ export function Settings() {
         >
           <AdminCard>
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-500/10">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10">
                 <Lock className="h-5 w-5 text-sky-600 dark:text-sky-300" />
               </div>
               <h2 className="text-xl font-semibold tracking-tight">Security Settings</h2>
@@ -147,7 +147,7 @@ export function Settings() {
         >
           <AdminCard>
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10">
                 <Database className="h-5 w-5 text-amber-600 dark:text-amber-300" />
               </div>
               <h2 className="text-xl font-semibold tracking-tight">System Configuration</h2>
@@ -185,7 +185,7 @@ export function Settings() {
         >
           <AdminCard>
             <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-500/10">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10">
                 <Mail className="h-5 w-5 text-red-600 dark:text-red-300" />
               </div>
               <h2 className="text-xl font-semibold tracking-tight">Email Configuration</h2>

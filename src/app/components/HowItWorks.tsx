@@ -79,6 +79,7 @@ export function HowItWorks() {
                 className={`group relative rounded-2xl border border-transit-outline-variant/40 bg-transit-surface-low/80 p-6 transition duration-300 hover:bg-transit-surface ${step.borderHover}`}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
+                whileHover={{ y: -6 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.35, delay: index * 0.07 }}
               >

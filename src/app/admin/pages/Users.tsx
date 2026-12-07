@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Plus, Edit2, Trash2, Search, User } from 'lucide-react';
+import { Edit2, GraduationCap, IdCard, Plus, Search, Shield, Trash2, User, Users as UsersIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { LoadingScreen } from '../../components/LoadingScreen';
 import { Button } from '../../components/ui/button';
@@ -8,6 +8,7 @@ import { cn } from '../../components/ui/utils';
 import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api';
 import { AdminCard } from '../components/AdminCard';
 import { AdminPageHeader } from '../components/AdminPageHeader';
+import { AdminStat } from '../components/AdminStat';
 import {
   adminBadgeBaseClass,
   adminFieldClass,
@@ -186,25 +187,38 @@ export function Users() {
   };
 
   const statTiles = [
-    { label: 'Total Users', value: users.length, valueClass: 'text-transit-on-surface' },
+    {
+      label: 'Total Users',
+      value: users.length,
+      icon: UsersIcon,
+      tint: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
+    },
     {
       label: 'Students',
       value: users.filter((u) => u.role === 'student').length,
+      icon: GraduationCap,
+      tint: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
       valueClass: 'text-emerald-600 dark:text-emerald-300',
     },
     {
       label: 'Teachers',
       value: users.filter((u) => u.role === 'teacher').length,
+      icon: User,
+      tint: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
       valueClass: 'text-amber-600 dark:text-amber-300',
     },
     {
       label: 'Drivers',
       value: users.filter((u) => u.role === 'driver').length,
+      icon: IdCard,
+      tint: 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300',
       valueClass: 'text-cyan-600 dark:text-cyan-300',
     },
     {
       label: 'Admins',
       value: users.filter((u) => u.role === 'admin').length,
+      icon: Shield,
+      tint: 'bg-violet-500/10 text-violet-700 dark:text-violet-300',
       valueClass: 'text-violet-600 dark:text-violet-300',
     },
   ];
@@ -236,14 +250,13 @@ export function Users() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
               >
-                <AdminCard rim>
-                  <div className={`mb-2 text-2xl font-semibold tracking-tight ${adminMonoClass} ${tile.valueClass}`}>
-                    {tile.value}
-                  </div>
-                  <div className="font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
-                    {tile.label}
-                  </div>
-                </AdminCard>
+                <AdminStat
+                  label={tile.label}
+                  value={tile.value}
+                  icon={tile.icon}
+                  tint={tile.tint}
+                  valueClass={tile.valueClass}
+                />
               </motion.div>
             ))}
           </div>

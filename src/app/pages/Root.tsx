@@ -1,7 +1,8 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { BusAssistantChat } from '../components/BusAssistantChat';
-import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { Navbar } from '../components/Navbar';
+import { RouteFade } from '../components/RouteFade';
 import { ScrollToTop } from '../components/ScrollToTop';
 import { useAuth } from '../context/AuthContext';
 
@@ -26,7 +27,9 @@ export function Root() {
     <div className="min-h-screen bg-transit-bg">
       <Navbar />
       <main className="pt-20">
-        <Outlet />
+        <RouteFade>
+          <Outlet />
+        </RouteFade>
       </main>
       <Footer />
       <ScrollToTop />

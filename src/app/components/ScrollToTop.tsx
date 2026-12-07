@@ -40,7 +40,7 @@ export function ScrollToTop() {
           exit={{ opacity: 0, scale: 0 }}
           transition={{ duration: 0.3 }}
           onClick={scrollToTop}
-          className="fixed bottom-5 right-5 z-50 bg-gradient-to-r from-blue-600 to-green-600 text-white p-4 rounded-full shadow-2xl hover:shadow-3xl transition-all duration-300 group"
+          className="fixed bottom-5 left-5 z-50 rounded-full bg-gradient-to-r from-blue-600 to-green-600 p-4 text-white shadow-2xl transition-all duration-300 group hover:shadow-3xl"
           whileHover={{ scale: 1.1, y: -5 }}
           whileTap={{ scale: 0.9 }}
         >

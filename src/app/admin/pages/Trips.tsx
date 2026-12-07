@@ -363,7 +363,7 @@ export function Trips() {
       : routes;
 
   return (
-    <div className="p-4 pt-16 text-transit-on-surface lg:p-8 lg:pt-8">
+    <div className="p-4 text-transit-on-surface sm:p-6 lg:p-8">
       <AdminPageHeader
         eyebrow="DISPATCH"
         title="Trips"

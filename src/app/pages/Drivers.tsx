@@ -96,7 +96,7 @@ const supervisors = [
 export function Drivers() {
   return (
     <div className="min-h-screen bg-transit-bg py-16 text-transit-on-surface">
-      <div className="container-page">
+      <div className="page-stage container-page">
         <motion.div
           className="mb-12 text-center"
           initial={{ opacity: 0, y: 20 }}
@@ -113,9 +113,10 @@ export function Drivers() {
           {drivers.map((driver, index) => (
             <motion.div
               key={driver.id}
-              className="group rounded-xl border border-transit-outline-variant/40 bg-transit-surface p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
+              className="group rounded-xl border border-transit-outline-variant/40 bg-transit-surface p-6 shadow-sm hover:shadow-lg"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
+              whileHover={{ y: -6 }}
               transition={{ duration: 0.35, delay: index * 0.04 }}
             >
               <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-emerald-500 text-2xl text-white">

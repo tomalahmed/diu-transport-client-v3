@@ -174,7 +174,7 @@ export function Schedule() {
       <div className="pointer-events-none absolute top-96 right-10 -z-10 h-[350px] w-[450px] bg-transit-tertiary-fixed/15 blur-3xl" />
       <div className="pointer-events-none absolute top-[680px] left-12 -z-10 h-[350px] w-[500px] bg-transit-primary/10 blur-3xl" />
 
-      <div className="container-transit flex flex-col gap-9 py-9">
+      <div className="page-stage container-transit flex flex-col gap-9 py-9">
         <section className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="flex max-w-2xl flex-col gap-1">
             <div className="inline-flex w-fit items-center gap-2 rounded-full bg-transit-surface-high px-4 py-1">
@@ -403,7 +403,7 @@ export function Schedule() {
         </section>
 
         <section className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-3">
-          <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-transit-surface/80 p-9 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-all duration-300 hover:shadow-[0_16px_36px_-6px_rgba(0,55,176,0.12)]">
+          <div className="lift-card group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-transit-surface/80 p-9 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-xl hover:shadow-[0_16px_36px_-6px_rgba(0,55,176,0.12)]">
             <div className="absolute -top-8 -right-8 h-32 w-32 rounded-full bg-transit-primary-fixed/30 blur-2xl transition-all group-hover:bg-transit-primary-fixed/50" />
             <div className="flex flex-col gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-transit-primary/10 text-transit-primary shadow-[0_0_12px_rgba(0,55,176,0.2)]">
@@ -432,7 +432,7 @@ export function Schedule() {
             </div>
           </div>
 
-          <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-transit-surface/80 p-9 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-all duration-300 hover:shadow-[0_16px_36px_-6px_rgba(0,106,72,0.12)]">
+          <div className="lift-card group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-transit-surface/80 p-9 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-xl hover:shadow-[0_16px_36px_-6px_rgba(0,106,72,0.12)]">
             <div className="absolute -top-8 -right-8 h-32 w-32 rounded-full bg-transit-tertiary-fixed/30 blur-2xl transition-all group-hover:bg-transit-tertiary-fixed/50" />
             <div className="flex flex-col gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-transit-tertiary/10 text-transit-tertiary shadow-[0_0_12px_rgba(0,106,72,0.2)]">
@@ -461,7 +461,7 @@ export function Schedule() {
             </div>
           </div>
 
-          <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-transit-surface/80 p-9 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-all duration-300 hover:shadow-[0_16px_36px_-6px_rgba(0,104,122,0.12)]">
+          <div className="lift-card group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-transit-surface/80 p-9 shadow-[0_8px_30px_-4px_rgba(15,23,42,0.06)] backdrop-blur-xl hover:shadow-[0_16px_36px_-6px_rgba(0,104,122,0.12)]">
             <div className="absolute -top-8 -right-8 h-32 w-32 rounded-full bg-transit-secondary-fixed/30 blur-2xl transition-all group-hover:bg-transit-secondary-fixed/50" />
             <div className="flex flex-col gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-transit-secondary/10 text-transit-secondary shadow-[0_0_12px_rgba(0,104,122,0.2)]">

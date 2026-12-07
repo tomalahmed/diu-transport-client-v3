@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { TrendingUp, Users, Bus, Clock, MapPin, Calendar } from 'lucide-react';
+import { BarChart3, Bus, Calendar, Clock, FileText, MapPin, Route, TrendingUp, Users } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { AdminCard } from '../components/AdminCard';
 import { AdminPageHeader } from '../components/AdminPageHeader';
@@ -91,7 +91,7 @@ export function Analytics() {
             transition={{ delay: index * 0.1 }}
           >
             <AdminCard rim className="h-full">
-              <div className={`mb-3 rounded-lg p-2.5 w-fit ${item.iconWrapClass}`}>
+              <div className={`mb-3 w-fit rounded-xl p-2.5 ${item.iconWrapClass}`}>
                 <item.icon className={`h-6 w-6 ${item.iconClass}`} />
               </div>
               <div className={`mb-1 text-3xl font-semibold tracking-tight ${adminMonoClass}`}>
@@ -111,7 +111,12 @@ export function Analytics() {
           animate={{ opacity: 1, x: 0 }}
         >
           <AdminCard>
-            <h2 className="mb-4 text-xl font-semibold tracking-tight">Weekly Passenger Trends</h2>
+            <h2 className="mb-4 flex items-center gap-3 text-xl font-semibold tracking-tight">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-transit-primary/10 text-transit-primary">
+                <BarChart3 className="h-5 w-5" />
+              </span>
+              Weekly Passenger Trends
+            </h2>
             <div className="flex h-64 items-end justify-around gap-4">
               {weeklyHeights.map((height, index) => (
                 <div key={weekDays[index]} className="flex flex-1 flex-col items-center gap-2">
@@ -135,7 +140,12 @@ export function Analytics() {
           animate={{ opacity: 1, x: 0 }}
         >
           <AdminCard>
-            <h2 className="mb-4 text-xl font-semibold tracking-tight">Route Performance</h2>
+            <h2 className="mb-4 flex items-center gap-3 text-xl font-semibold tracking-tight">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                <Route className="h-5 w-5" />
+              </span>
+              Route Performance
+            </h2>
             <div className="space-y-4">
               {routePerformance.map((item, index) => (
                 <div key={item.route}>
@@ -170,7 +180,7 @@ export function Analytics() {
           >
             <AdminCard className="h-full">
               <div className="mb-4 flex items-center gap-3">
-                <div className={`flex h-12 w-12 items-center justify-center rounded-lg ${item.iconWrapClass}`}>
+                <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${item.iconWrapClass}`}>
                   <item.icon className={`h-6 w-6 ${item.iconClass}`} />
                 </div>
                 <div>
@@ -195,7 +205,12 @@ export function Analytics() {
         transition={{ delay: 0.7 }}
       >
         <AdminCard rim className="p-8">
-          <h2 className="mb-4 text-2xl font-semibold tracking-tight">Generate Reports</h2>
+          <h2 className="mb-4 flex items-center gap-3 text-2xl font-semibold tracking-tight">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300">
+              <FileText className="h-5 w-5" />
+            </span>
+            Generate Reports
+          </h2>
           <p className="mb-6 text-sm text-transit-on-surface-variant">
             Export detailed analytics reports for specific time periods
           </p>

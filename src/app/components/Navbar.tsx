@@ -298,17 +298,16 @@ export function Navbar() {
                       <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-transit-primary/10 text-transit-primary">
                         <Bell className="h-5 w-5" />
                       </div>
-                      <p className="text-sm font-bold text-transit-on-surface">Sign in for notifications</p>
+                      <p className="text-sm font-bold text-transit-on-surface">Sign in to track buses</p>
                       <p className="mt-1.5 text-xs leading-relaxed text-transit-on-surface-variant">
-                        Track buses without an account. Login to receive arrival pings, waypoints, and fine updates
-                        in this bell.
+                        Live tracking, arrival pings, waypoints, and fine updates need a student or teacher account.
                       </p>
                       <div className="mt-4 flex flex-col gap-2">
                         <Link
                           to="/login"
                           state={{
                             from: {
-                              pathname: location.pathname === '/' ? '/tracking' : location.pathname,
+                              pathname: '/tracking',
                               search: location.search,
                             },
                           }}
@@ -316,14 +315,7 @@ export function Navbar() {
                           onClick={() => setAlertsOpen(false)}
                         >
                           <LogIn className="h-3.5 w-3.5" />
-                          Login to enable alerts
-                        </Link>
-                        <Link
-                          to="/tracking"
-                          className="text-xs font-semibold text-transit-primary hover:underline"
-                          onClick={() => setAlertsOpen(false)}
-                        >
-                          Continue to live map
+                          Login to track
                         </Link>
                       </div>
                     </div>

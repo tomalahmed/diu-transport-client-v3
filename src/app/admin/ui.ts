@@ -21,15 +21,15 @@ export const adminTitleClass = 'mb-2 text-3xl font-semibold tracking-tight text-
 export const adminSubtitleClass = 'text-sm text-transit-on-surface-variant';
 
 export const adminCardClass =
-  'rounded-xl border border-transit-outline-variant/40 bg-transit-surface';
+  'rounded-2xl border border-transit-outline-variant/40 bg-transit-surface shadow-sm';
 
 export const adminCardRimClass =
-  'rounded-xl border border-transit-outline-variant/40 border-t-transit-primary/50 bg-transit-surface';
+  'rounded-2xl border border-transit-outline-variant/40 bg-transit-surface shadow-sm';
 
 export const adminCardPaddingClass = 'p-6';
 
 export const adminTableWrapClass =
-  'overflow-x-auto rounded-xl border border-transit-outline-variant/40 bg-transit-surface';
+  'overflow-x-auto rounded-2xl border border-transit-outline-variant/40 bg-transit-surface shadow-sm';
 
 export const adminTableClass = 'w-full min-w-[640px] text-left text-sm';
 
@@ -67,7 +67,7 @@ export const adminModalOverlayClass =
   'fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4';
 
 export const adminModalPanelClass =
-  'max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-transit-outline-variant/40 bg-transit-surface text-transit-on-surface shadow-2xl';
+  'max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-transit-outline-variant/40 bg-transit-surface text-transit-on-surface shadow-2xl';
 
 export const adminModalHeaderClass = 'border-b border-transit-outline-variant/40 p-6';
 
@@ -75,7 +75,7 @@ export const adminModalFooterClass =
   'flex justify-end gap-3 border-t border-transit-outline-variant/40 p-6';
 
 export const adminIconActionClass =
-  'rounded-lg p-2 text-transit-primary transition-colors hover:bg-transit-primary/10';
+  'rounded-xl p-2 text-transit-primary transition-colors hover:bg-transit-primary/10';
 
 export const adminIconDangerClass =
-  'rounded-lg p-2 text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-300';
+  'rounded-xl p-2 text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-300';

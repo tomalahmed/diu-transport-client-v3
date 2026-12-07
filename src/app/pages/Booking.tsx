@@ -306,7 +306,7 @@ export function Booking() {
       <div className="pointer-events-none absolute -top-32 left-1/4 -z-10 h-96 w-96 rounded-full bg-transit-primary-container/10 blur-3xl" />
       <div className="pointer-events-none absolute top-1/2 right-10 -z-10 h-80 w-80 rounded-full bg-transit-secondary-container/15 blur-3xl" />
 
-      <div className="container-page py-10 md:py-14">
+      <div className="page-stage container-page py-10 md:py-14">
         <motion.div
           className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end"
           initial={{ opacity: 0, y: 16 }}
@@ -628,7 +628,7 @@ export function Booking() {
 
       {confirmOpen && confirmedSeatNo != null && selectedTrip && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-transit-inverse/60 p-4 backdrop-blur-md">
-          <div className="relative flex w-full max-w-md flex-col items-center rounded-2xl bg-transit-surface p-8 text-center shadow-2xl">
+          <div className="page-pop relative flex w-full max-w-md flex-col items-center rounded-2xl bg-transit-surface p-8 text-center shadow-2xl">
             <button
               type="button"
               aria-label="Close"

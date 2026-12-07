@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { motion } from 'motion/react';
 import {
   AlertTriangle,
@@ -180,6 +180,10 @@ export function LiveTracking() {
   useEffect(() => {
     let isMounted = true;
 
+    if (!isAdminView && !isAuthenticated) {
+      return;
+    }
+
     async function loadBuses() {
       try {
         setLoading(true);
@@ -211,7 +215,7 @@ export function LiveTracking() {
     return () => {
       isMounted = false;
     };
-  }, [focusBusId]);
+  }, [focusBusId, isAdminView, isAuthenticated]);
 
   useEffect(() => {
     if (!isAuthenticated || isAdminView) {
@@ -424,6 +428,16 @@ export function LiveTracking() {
     }
   }
 
+  if (!isAdminView && !isAuthenticated) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: { pathname: location.pathname, search: location.search } }}
+      />
+    );
+  }
+
   if (loading) {
     return (
       <LoadingScreen
@@ -493,7 +507,7 @@ export function LiveTracking() {
           </div>
         )}
 
-        <div className="mb-9 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className={`${isAdminView ? '' : 'page-rise '}mb-9 flex flex-col justify-between gap-6 md:flex-row md:items-end`}>
           <div className="flex max-w-2xl flex-col gap-1">
             {isAdminView ? (
               <p className="mb-2 font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-primary uppercase">
@@ -554,7 +568,7 @@ export function LiveTracking() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className={`${isAdminView ? '' : 'page-fade '}grid grid-cols-1 items-start gap-6 lg:grid-cols-12`}>
           <div className="flex flex-col gap-4 lg:col-span-5">
             <div className="flex flex-col gap-4 rounded-xl bg-transit-surface p-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -950,9 +964,8 @@ export function LiveTracking() {
                         <p className="text-sm font-semibold text-transit-on-surface">
                           Sign in to get arrival notifications
                         </p>
-                        <p className="mt-1 text-xs text-transit-on-surface-variant">
-                          Live map stays open for everyone. Wakeup pings, browser alerts, and the bell feed need a
-                          student or teacher account.
+                          <p className="mt-1 text-xs text-transit-on-surface-variant">
+                          Wakeup pings, browser alerts, and the bell feed need a student or teacher account.
                         </p>
                         <Link
                           to="/login"

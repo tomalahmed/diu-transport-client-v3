@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Route, MapPin, Navigation, Plus, Edit2, Trash2 } from 'lucide-react';
+import { Bus, Edit2, MapPin, Navigation, Plus, Route, Ruler, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { LoadingScreen } from '../../components/LoadingScreen';
 import { Button } from '../../components/ui/button';
 import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api';
 import { AdminCard } from '../components/AdminCard';
 import { AdminPageHeader } from '../components/AdminPageHeader';
+import { AdminStat } from '../components/AdminStat';
 import {
   adminFieldClass,
   adminIconActionClass,
@@ -151,18 +152,29 @@ export function RouteManagement() {
   };
 
   const statTiles = [
-    { label: 'Total Routes', value: routes.length },
+    {
+      label: 'Total Routes',
+      value: routes.length,
+      icon: Route,
+      tint: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+    },
     {
       label: 'Active Buses',
       value: routes.reduce((acc, route) => acc + route.activeBuses, 0),
+      icon: Bus,
+      tint: 'bg-sky-500/10 text-sky-700 dark:text-sky-300',
     },
     {
       label: 'Total Stops',
       value: routes.reduce((acc, route) => acc + route.stops.length, 0),
+      icon: MapPin,
+      tint: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
     },
     {
       label: 'Total Coverage',
       value: `${routes.reduce((acc, route) => acc + parseInt(route.distance, 10), 0)} km`,
+      icon: Ruler,
+      tint: 'bg-violet-500/10 text-violet-700 dark:text-violet-300',
     },
   ];
 
@@ -193,14 +205,7 @@ export function RouteManagement() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <AdminCard rim>
-                  <div className={`mb-2 text-2xl font-semibold tracking-tight ${adminMonoClass}`}>
-                    {tile.value}
-                  </div>
-                  <div className="font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
-                    {tile.label}
-                  </div>
-                </AdminCard>
+                <AdminStat label={tile.label} value={tile.value} icon={tile.icon} tint={tile.tint} />
               </motion.div>
             ))}
           </div>
@@ -217,8 +222,8 @@ export function RouteManagement() {
                   <div className="mb-4 flex items-start justify-between">
                     <div className="flex-1">
                       <div className="mb-3 flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-transit-primary/10">
-                          <Route className="h-5 w-5 text-transit-primary" />
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10">
+                          <Route className="h-5 w-5 text-emerald-700 dark:text-emerald-300" />
                         </div>
                         <div>
                           <h3 className="text-xl font-semibold tracking-tight">{route.name}</h3>

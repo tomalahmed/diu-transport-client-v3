@@ -25,7 +25,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="mt-14 w-full bg-transit-inverse text-transit-inverse-on">
+    <footer className="page-rise mt-14 w-full bg-transit-inverse text-transit-inverse-on">
       <div className="container-transit py-14">
         <div className="mb-9 grid grid-cols-1 gap-9 md:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-4">

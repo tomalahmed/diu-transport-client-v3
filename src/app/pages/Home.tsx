@@ -33,7 +33,7 @@ export function Home() {
   }, []);
 
   return (
-    <div className="bg-transit-bg">
+    <div className="page-stage bg-transit-bg">
       <TripStatusBanner className="container-page pt-6" />
       <Hero activeBuses={buses.length} />
       <Features />

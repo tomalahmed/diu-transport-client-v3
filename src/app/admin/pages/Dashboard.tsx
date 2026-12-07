@@ -171,7 +171,7 @@ export function Dashboard() {
           >
             <AdminCard rim className="h-full">
               <div className="mb-4 flex items-start justify-between">
-                <div className={`rounded-lg p-3 ${item.iconWrapClass}`}>
+                <div className={`rounded-xl p-3 ${item.iconWrapClass}`}>
                   <item.icon className={`h-6 w-6 ${item.iconClass}`} />
                 </div>
               </div>
@@ -196,8 +196,10 @@ export function Dashboard() {
           transition={{ duration: 0.5 }}
         >
           <AdminCard rim>
-            <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold tracking-tight">
-              <Bus className="h-5 w-5 text-transit-primary" />
+            <h2 className="mb-4 flex items-center gap-3 text-xl font-semibold tracking-tight">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-700 dark:text-sky-300">
+                <Bus className="h-5 w-5" />
+              </span>
               Active Buses
             </h2>
             <div className="overflow-x-auto">
@@ -255,8 +257,10 @@ export function Dashboard() {
           transition={{ duration: 0.5 }}
         >
           <AdminCard rim>
-            <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold tracking-tight">
-              <Clock className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
+            <h2 className="mb-4 flex items-center gap-3 text-xl font-semibold tracking-tight">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                <Clock className="h-5 w-5" />
+              </span>
               Recent Activities
             </h2>
             <div className="space-y-4">
@@ -300,7 +304,9 @@ export function Dashboard() {
             key={item.key}
             className={`border-t-2 ${item.accentClass}`}
           >
-            <item.icon className={`mb-3 h-8 w-8 ${item.iconClass}`} />
+            <span className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-transit-surface-low ${item.iconClass}`}>
+              <item.icon className="h-5 w-5" />
+            </span>
             <div className={`mb-1 text-2xl font-semibold tracking-tight ${adminMonoClass}`}>
               {stats.quickStats[item.key]}
             </div>

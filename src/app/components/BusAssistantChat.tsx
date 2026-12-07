@@ -111,17 +111,18 @@ export function BusAssistantChat() {
   }
 
   return createPortal(
-    <div className="pointer-events-none fixed bottom-24 right-5 z-[2147483000] flex flex-col items-end gap-3">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex justify-end p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:inset-x-auto sm:right-4 sm:bottom-4 sm:p-0">
+      <div className="flex w-full max-w-[24rem] flex-col items-end gap-3">
       {open && (
-        <div className="pointer-events-auto flex h-[min(32rem,calc(100vh-7rem))] w-[min(24rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-blue-700 px-4 py-3 text-white">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
+        <div className="assistant-panel-in pointer-events-auto flex h-[min(32rem,calc(100dvh-10.25rem-env(safe-area-inset-bottom)))] w-full min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-blue-700 px-3 py-3 text-white sm:px-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15">
                 <Bot className="h-5 w-5" />
               </div>
-              <div>
-                <div className="text-sm font-medium">DIU Bus Assistant</div>
-                <div className="text-xs text-blue-100">AI answers from live bus data and schedules</div>
+              <div className="min-w-0">
+                <div className="truncate text-sm font-medium">DIU Bus Assistant</div>
+                <div className="truncate text-xs text-blue-100">Live buses, routes, and schedules</div>
               </div>
             </div>
             <button
@@ -164,14 +165,14 @@ export function BusAssistantChat() {
           </div>
 
           <div className="border-t border-slate-200 bg-white p-3">
-            <div className="mb-3 flex flex-wrap gap-2">
+            <div className="mb-2 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {QUICK_CHIPS.map((chip) => (
                 <button
                   key={chip}
                   type="button"
                   disabled={loading}
                   onClick={() => void sendQuestion(chip)}
-                  className="rounded-full border border-slate-300 bg-white px-2.5 py-1 text-[11px] text-slate-700 transition hover:border-blue-400 hover:text-blue-700 disabled:opacity-50"
+                  className="shrink-0 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-[11px] whitespace-nowrap text-slate-700 transition hover:border-blue-400 hover:text-blue-700 disabled:opacity-50"
                 >
                   {chip}
                 </button>
@@ -213,11 +214,12 @@ export function BusAssistantChat() {
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-700 text-white shadow-lg ring-4 ring-blue-200 transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
+        className={`pointer-events-auto flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-700 text-white shadow-lg ring-4 ring-blue-200 transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 ${open ? '' : 'assistant-lift'}`}
         aria-label={open ? 'Close DIU Bus Assistant' : 'Open DIU Bus Assistant'}
       >
         {open ? <X className="h-6 w-6" /> : <Bot className="h-7 w-7" />}
       </button>
+      </div>
     </div>,
     document.body,
   );

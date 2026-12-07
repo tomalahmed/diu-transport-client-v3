@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Bus, Plus, Edit2, Trash2, Search } from 'lucide-react';
+import { Bus, CircleAlert, CircleCheck, Edit2, Plus, Search, Trash2, Wrench } from 'lucide-react';
 import { toast } from 'sonner';
 import { LoadingScreen } from '../../components/LoadingScreen';
 import { Button } from '../../components/ui/button';
@@ -8,6 +8,7 @@ import { cn } from '../../components/ui/utils';
 import { apiDelete, apiGet, apiPost, apiPut } from '../../lib/api';
 import { AdminCard } from '../components/AdminCard';
 import { AdminPageHeader } from '../components/AdminPageHeader';
+import { AdminStat } from '../components/AdminStat';
 import {
   adminBadgeBaseClass,
   adminFieldClass,
@@ -217,20 +218,31 @@ export function Buses() {
   );
 
   const statTiles = [
-    { label: 'Total Buses', value: buses.length, valueClass: 'text-transit-on-surface' },
+    {
+      label: 'Total Buses',
+      value: buses.length,
+      icon: Bus,
+      tint: 'bg-sky-500/10 text-sky-700 dark:text-sky-300',
+    },
     {
       label: 'Active',
       value: buses.filter((b) => b.status === 'active').length,
+      icon: CircleCheck,
+      tint: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
       valueClass: 'text-emerald-600 dark:text-emerald-300',
     },
     {
       label: 'In Maintenance',
       value: buses.filter((b) => b.status === 'maintenance').length,
+      icon: Wrench,
+      tint: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
       valueClass: 'text-amber-600 dark:text-amber-300',
     },
     {
       label: 'Offline / Delayed',
       value: buses.filter((b) => ['offline', 'delayed'].includes(b.status)).length,
+      icon: CircleAlert,
+      tint: 'bg-rose-500/10 text-rose-700 dark:text-rose-300',
       valueClass: 'text-red-600 dark:text-red-300',
     },
   ];
@@ -262,14 +274,13 @@ export function Buses() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <AdminCard rim>
-                  <div className={`mb-2 text-2xl font-semibold tracking-tight ${adminMonoClass} ${tile.valueClass}`}>
-                    {tile.value}
-                  </div>
-                  <div className="font-mono text-[11px] font-semibold tracking-[0.08em] text-transit-on-surface-variant uppercase">
-                    {tile.label}
-                  </div>
-                </AdminCard>
+                <AdminStat
+                  label={tile.label}
+                  value={tile.value}
+                  icon={tile.icon}
+                  tint={tile.tint}
+                  valueClass={tile.valueClass}
+                />
               </motion.div>
             ))}
           </div>

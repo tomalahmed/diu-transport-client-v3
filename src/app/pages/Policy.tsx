@@ -87,7 +87,7 @@ const policies = [
 export function Policy() {
   return (
     <div className="min-h-screen bg-transit-bg py-16 text-transit-on-surface">
-      <div className="container-page">
+      <div className="page-stage container-page">
         <motion.div
           className="mb-12 text-center"
           initial={{ opacity: 0, y: 20 }}
