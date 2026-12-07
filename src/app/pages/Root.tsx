@@ -1,8 +1,13 @@
-import { Outlet } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 import { BusAssistantChat } from '../components/BusAssistantChat';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { ScrollToTop } from '../components/ScrollToTop';
+import { useAuth } from '../context/AuthContext';
+
+function needsProfile(pathname: string) {
+  return pathname === '/tracking' || pathname === '/booking' || pathname === '/my-bookings';
+}
 
 /**
  * Public student/teacher portal shell.
@@ -10,6 +15,13 @@ import { ScrollToTop } from '../components/ScrollToTop';
  * Page allowlist lives in `lib/assistantVisibility.ts` — see docs/BUS_ASSISTANT_UX.md.
  */
 export function Root() {
+  const location = useLocation();
+  const { user, loading } = useAuth();
+
+  if (!loading && needsProfile(location.pathname) && user?.profileComplete === false) {
+    return <Navigate to="/complete-profile" replace />;
+  }
+
   return (
     <div className="min-h-screen bg-transit-bg">
       <Navbar />

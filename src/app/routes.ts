@@ -46,6 +46,14 @@ export const router = createBrowserRouter([
     lazy: lazyComponent(() => import('./pages/VerifyEmail'), 'VerifyEmail'),
   },
   {
+    path: '/auth/google/callback',
+    lazy: lazyComponent(() => import('./pages/GoogleCallback'), 'GoogleCallback'),
+  },
+  {
+    path: '/complete-profile',
+    lazy: lazyComponent(() => import('./pages/CompleteProfile'), 'CompleteProfile'),
+  },
+  {
     path: '/admin/login',
     lazy: lazyComponent(() => import('./admin/pages/AdminLogin'), 'AdminLogin'),
   },

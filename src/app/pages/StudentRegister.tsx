@@ -14,7 +14,7 @@ const ROLES = [
 ] as const;
 
 export function StudentRegister() {
-  const { register, isAuthenticated, isPortalUser, loading } = useAuth();
+  const { register, isAuthenticated, isPortalUser, user, loading } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -24,6 +24,10 @@ export function StudentRegister() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  if (!loading && isAuthenticated && user?.profileComplete === false) {
+    return <Navigate to="/complete-profile" replace />;
+  }
 
   if (!loading && isAuthenticated && isPortalUser) {
     return <Navigate to="/tracking" replace />;

@@ -1,4 +1,5 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+export const googleSignInUrl = `${API_URL}/auth/google`;
 const AUTH_TOKEN_KEY = 'diu_auth_token';
 const TAB_ID_KEY = 'diu_tab_id';
 const TAB_CHANNEL = 'diu_auth_tabs';
@@ -110,7 +111,7 @@ function redirectOnUnauthorized() {
   if (typeof window === 'undefined') return;
 
   const path = window.location.pathname;
-  if (path.startsWith('/login') || path.startsWith('/admin/login') || path.startsWith('/register')) {
+  if (path.startsWith('/login') || path.startsWith('/admin/login') || path.startsWith('/register') || path.startsWith('/auth/google/callback')) {
     return;
   }
 

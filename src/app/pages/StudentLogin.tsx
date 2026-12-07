@@ -1,19 +1,28 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
 import { motion } from 'motion/react';
 import { ArrowLeft, Bus, Lock, Mail } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { useAuth } from '../context/AuthContext';
-import { ApiError } from '../lib/api';
+import { ApiError, googleSignInUrl } from '../lib/api';
 
 const DEMO_ACCOUNTS = [
   { role: 'Student', email: 'ahmed@diu.edu.bd', password: 'student123' },
   { role: 'Teacher', email: 'teacher@diu.edu.bd', password: 'teacher123' },
 ] as const;
 
+const GOOGLE_NOTICES: Record<string, string> = {
+  domain: 'Use a DIU email address ending in @diu.edu.bd',
+  unverified: 'Google has not verified this email',
+  unavailable: 'Google sign-in is not available right now',
+  failed: 'Google sign-in did not complete. Try again.',
+  conflict: 'This email is linked to a different Google account',
+};
+
 export function StudentLogin() {
-  const { login, logout, isAuthenticated, isPortalUser, loading } = useAuth();
+  const { login, logout, isAuthenticated, isPortalUser, user, loading } = useAuth();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -24,6 +33,11 @@ export function StudentLogin() {
   const redirectTo = from?.pathname
     ? `${from.pathname}${from.search || ''}`
     : '/tracking';
+  const googleNotice = GOOGLE_NOTICES[searchParams.get('google') || ''] || null;
+
+  if (!loading && isAuthenticated && user?.profileComplete === false) {
+    return <Navigate to="/complete-profile" replace />;
+  }
 
   if (!loading && isAuthenticated && isPortalUser) {
     return <Navigate to={redirectTo} replace />;
@@ -43,8 +57,9 @@ export function StudentLogin() {
     setNeedsVerification(false);
 
     try {
-      const user = await login(email, password);
-      if (user.role !== 'student' && user.role !== 'teacher') {
+      const signedIn = await login(email, password);
+      if (signedIn.profileComplete === false) return;
+      if (signedIn.role !== 'student' && signedIn.role !== 'teacher') {
         await logout();
         setError('Please use the admin login for staff accounts');
       }
@@ -116,6 +131,7 @@ export function StudentLogin() {
             </div>
           </div>
 
+          {googleNotice && <p className="text-sm text-transit-error">{googleNotice}</p>}
           {error && <p className="text-sm text-transit-error">{error}</p>}
           {needsVerification && (
             <p className="text-center text-sm text-transit-on-surface-variant">
@@ -136,6 +152,21 @@ export function StudentLogin() {
             {submitting ? 'Signing in...' : 'Sign In'}
           </Button>
         </form>
+
+        <div className="mt-4 flex items-center gap-3">
+          <span className="h-px flex-1 bg-transit-outline-variant/40" />
+          <span className="text-xs text-transit-on-surface-variant">or</span>
+          <span className="h-px flex-1 bg-transit-outline-variant/40" />
+        </div>
+        <a
+          href={googleSignInUrl}
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-transit-outline-variant/50 bg-transit-surface-low px-4 py-2 text-sm font-medium text-transit-on-surface transition hover:bg-transit-surface-high"
+        >
+          <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.8-5.5 3.8-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.2 14.6 2.2 12 2.2 6.9 2.2 2.8 6.4 2.8 11.8S6.9 21.4 12 21.4c6.9 0 8.6-4.8 8.6-7.2 0-.5 0-.8-.1-1.2H12z" />
+          </svg>
+          Continue with Google
+        </a>
 
         <p className="mt-6 text-center text-sm text-transit-on-surface-variant">
           Don&apos;t have an account?{' '}

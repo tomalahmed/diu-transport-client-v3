@@ -32,6 +32,7 @@ interface AuthUser {
   studentId?: string;
   phone?: string;
   status?: string;
+  profileComplete?: boolean;
 }
 
 interface RegisterInput {
@@ -41,6 +42,12 @@ interface RegisterInput {
   studentId: string;
   phone: string;
   role: 'student' | 'teacher';
+}
+
+interface ProfileInput {
+  role: 'student' | 'teacher';
+  studentId: string;
+  phone: string;
 }
 
 interface AuthContextValue {
@@ -62,6 +69,8 @@ interface AuthContextValue {
   register: (input: RegisterInput) => Promise<void>;
   verifyEmail: (email: string, code: string) => Promise<AuthUser>;
   resendVerification: (email: string) => Promise<string>;
+  exchangeGoogle: (code: string) => Promise<AuthUser>;
+  completeProfile: (input: ProfileInput) => Promise<AuthUser>;
   logout: () => Promise<void>;
 }
 
@@ -312,6 +321,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async resendVerification(email: string) {
         const data = await apiPost<{ message: string }>('/auth/resend-verification', { email });
         return data.message;
+      },
+      async exchangeGoogle(code: string) {
+        const data = await apiPost<{ token: string; user: AuthUser }>('/auth/google/exchange', {
+          code,
+        });
+        setAuthToken(data.token);
+        setUser(data.user);
+        return data.user;
+      },
+      async completeProfile(input: ProfileInput) {
+        const data = await apiPost<{ user: AuthUser }>('/auth/complete-profile', input, true);
+        setUser(data.user);
+        return data.user;
       },
       async logout() {
         try {
