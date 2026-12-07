@@ -6,6 +6,11 @@ import { Button } from '../components/ui/button';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../lib/api';
 
+const DEMO_ACCOUNTS = [
+  { role: 'Student', email: 'ahmed@diu.edu.bd', password: 'student123' },
+  { role: 'Teacher', email: 'teacher@diu.edu.bd', password: 'teacher123' },
+] as const;
+
 export function StudentLogin() {
   const { login, logout, isAuthenticated, isPortalUser, loading } = useAuth();
   const location = useLocation();
@@ -22,6 +27,13 @@ export function StudentLogin() {
 
   if (!loading && isAuthenticated && isPortalUser) {
     return <Navigate to={redirectTo} replace />;
+  }
+
+  function applyDemo(account: (typeof DEMO_ACCOUNTS)[number]) {
+    setEmail(account.email);
+    setPassword(account.password);
+    setError(null);
+    setNeedsVerification(false);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -50,7 +62,7 @@ export function StudentLogin() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 px-4">
+    <div className="relative min-h-screen overflow-y-auto bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 px-4 py-8">
       <Link
         to="/"
         className="absolute top-4 left-4 z-10 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/20 sm:top-6 sm:left-6"
@@ -59,8 +71,9 @@ export function StudentLogin() {
         Back to website
       </Link>
 
+      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center">
       <motion.div
-        className="w-full max-w-md rounded-2xl border border-transit-outline-variant/30 bg-transit-surface p-8 text-transit-on-surface shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-transit-outline-variant/30 bg-transit-surface p-6 text-transit-on-surface shadow-2xl sm:p-8"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -130,7 +143,43 @@ export function StudentLogin() {
             Register here
           </Link>
         </p>
+
+        <div className="mt-6 border-t border-transit-outline-variant/30 pt-4">
+          <p className="mb-3 text-center text-sm text-transit-on-surface-variant">
+            Explore without registering
+          </p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {DEMO_ACCOUNTS.map((account) => {
+              const selected = email === account.email && password === account.password;
+              return (
+                <button
+                  key={account.email}
+                  type="button"
+                  onClick={() => applyDemo(account)}
+                  aria-pressed={selected}
+                  className={`rounded-xl border px-3 py-3 text-left transition ${
+                    selected
+                      ? 'border-transit-primary bg-transit-primary/10'
+                      : 'border-transit-outline-variant/40 bg-transit-surface-low hover:bg-transit-surface-high'
+                  }`}
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-medium text-transit-on-surface">{account.role}</span>
+                    <span className="text-xs text-transit-primary">{selected ? 'Filled' : 'Use'}</span>
+                  </span>
+                  <span className="mt-1 block truncate text-xs text-transit-on-surface-variant">
+                    {account.email}
+                  </span>
+                  <span className="mt-0.5 block font-mono text-xs text-transit-on-surface">
+                    {account.password}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </motion.div>
+      </div>
     </div>
   );
 }

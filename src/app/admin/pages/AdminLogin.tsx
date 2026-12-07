@@ -13,11 +13,16 @@ import {
   adminPageShellClass,
 } from '../ui';
 
+const DEMO_ACCOUNT = {
+  email: 'admin@diu.edu.bd',
+  password: 'demo123',
+};
+
 export function AdminLogin() {
   const { login, logout, isAuthenticated, isAdmin, loading } = useAuth();
   const location = useLocation();
-  const [email, setEmail] = useState('admin@diu.edu.bd');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(DEMO_ACCOUNT.email);
+  const [password, setPassword] = useState(DEMO_ACCOUNT.password);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -26,6 +31,14 @@ export function AdminLogin() {
 
   if (!loading && isAuthenticated && isAdmin) {
     return <Navigate to={redirectTo} replace />;
+  }
+
+  const demoFilled = email === DEMO_ACCOUNT.email && password === DEMO_ACCOUNT.password;
+
+  function applyDemo() {
+    setEmail(DEMO_ACCOUNT.email);
+    setPassword(DEMO_ACCOUNT.password);
+    setError(null);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -48,7 +61,7 @@ export function AdminLogin() {
   }
 
   return (
-    <div className={`relative flex min-h-screen items-center justify-center px-4 ${adminPageShellClass}`}>
+    <div className={`relative min-h-screen overflow-y-auto px-4 py-8 ${adminPageShellClass}`}>
       <Link
         to="/"
         className="absolute top-4 left-4 z-10 inline-flex items-center gap-2 rounded-xl border border-transit-outline-variant/40 bg-transit-surface px-3 py-2 text-sm font-semibold text-transit-on-surface transition hover:bg-transit-surface-high sm:top-6 sm:left-6"
@@ -57,8 +70,9 @@ export function AdminLogin() {
         Back to website
       </Link>
 
+      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center">
       <motion.div
-        className={`w-full max-w-md ${adminCardClass} border-t-transit-primary/50 p-8 shadow-2xl`}
+        className={`w-full max-w-md ${adminCardClass} border-t-transit-primary/50 p-6 shadow-2xl sm:p-8`}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -114,7 +128,32 @@ export function AdminLogin() {
             {submitting ? 'Signing in...' : 'Sign In'}
           </Button>
         </form>
+
+        <div className="mt-6 border-t border-transit-outline-variant/30 pt-4">
+          <button
+            type="button"
+            onClick={applyDemo}
+            aria-pressed={demoFilled}
+            className={`w-full rounded-xl border px-3 py-3 text-left transition ${
+              demoFilled
+                ? 'border-transit-primary bg-transit-primary/10'
+                : 'border-transit-outline-variant/40 bg-transit-surface-low hover:bg-transit-surface-high'
+            }`}
+          >
+            <span className="flex items-center justify-between gap-2">
+              <span className="text-sm font-medium text-transit-on-surface">Demo admin</span>
+              <span className="text-xs text-transit-primary">{demoFilled ? 'Filled' : 'Use'}</span>
+            </span>
+            <span className="mt-1 block truncate text-xs text-transit-on-surface-variant">
+              {DEMO_ACCOUNT.email}
+            </span>
+            <span className="mt-0.5 block font-mono text-xs text-transit-on-surface">
+              {DEMO_ACCOUNT.password}
+            </span>
+          </button>
+        </div>
       </motion.div>
+      </div>
     </div>
   );
 }
