@@ -26,7 +26,7 @@ Drop images into `docs/screenshots/` using these **exact filenames**. Markdown b
 | `ss-home.png` | Home / hero |
 | `ss-routes.png` | Routes |
 | `ss-schedule.png` | Schedule |
-| `ss-live-tracking.png` | Live Tracking (public map) |
+| `ss-live-tracking.png` | Live Tracking (signed-in map) |
 | `ss-login.png` | Student / teacher login |
 | `ss-booking.png` | Book a Seat |
 | `ss-my-bookings.png` | My Bookings |
@@ -52,7 +52,7 @@ docs/screenshots/
   ss-admin-fines.png
 ```
 
-### Preview (add files later)
+### Preview
 
 ![Home — ss-home.png](docs/screenshots/ss-home.png)
 
@@ -75,16 +75,22 @@ docs/screenshots/
 ## Features
 
 ### Public (no login)
-- Browse home, routes, schedule, drivers, contact, policy
-- **Live Tracking** — open the map and follow active buses without signing in
+
+- Browse home, routes, schedule, drivers, contact, and policy
+- DIU Bus Assistant on those pages (and on tracking and booking once signed in)
 
 ### Login required
+
+- **Live Tracking** — guests who open Track Bus are sent to login, then back to the map
 - **Notifications** — arrival pings, waypoints, and fine updates in the navbar bell
 - **Wakeup Ping** / browser alerts on Live Tracking
 - Seat booking and My Bookings
 - Unpaid fine blocking (students) synced live when admin marks paid
 
+Students and teachers register with a `@diu.edu.bd` email, confirm the 6-digit code, then sign in. Google sign-in uses the same DIU domain. Staff accounts use `/admin/login`. The login screens do not print demo passwords.
+
 ### Admin
+
 - Fleet, routes, schedules, trips, boarding, bookings monitor, fines
 - Depart starts a trip GPS simulation for that bus’s route while **BUS-003** demo stays on Route 3
 - Mark Boarded / Mark Not Boarded (no-show → fine)
@@ -98,7 +104,7 @@ docs/screenshots/
 - React Router (lazy routes)
 - Tailwind CSS + Radix / shadcn-style UI
 - Leaflet map, Socket.io client, Sonner toasts
-- Auth session via backend cookies / token flow in `AuthContext`
+- Auth token from the API, kept in the browser by `AuthContext`
 
 ---
 
@@ -158,10 +164,10 @@ src/app/
 
 ## Related backend
 
-API + Socket.io + GPS simulator live in **`diu-transport-backend-v3`**.
+API + Socket.io + GPS simulator live in `diu-transport-backend-v3`.
 
 Health check: `GET /api/health`
 
 ---
 
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-08
