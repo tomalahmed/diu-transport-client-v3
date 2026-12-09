@@ -18,8 +18,8 @@ const toggleTrackClass =
 
 function SettingsToggle({ defaultChecked = false }: { defaultChecked?: boolean }) {
   return (
-    <label className="relative inline-flex cursor-pointer items-center">
-      <input type="checkbox" className="peer sr-only" defaultChecked={defaultChecked} />
+    <label className="relative inline-flex cursor-not-allowed items-center opacity-60">
+      <input type="checkbox" className="peer sr-only" defaultChecked={defaultChecked} disabled />
       <div className={toggleTrackClass} />
     </label>
   );
@@ -31,10 +31,14 @@ export function Settings() {
       <AdminPageHeader
         eyebrow="OPS / CONFIG"
         title="Settings"
-        description="Manage system settings and configurations"
+        description="Preview only — settings persistence is coming soon"
       />
 
-      <div className="space-y-6">
+      <div className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
+        These controls are not wired to the API yet. Changes will not be saved.
+      </div>
+
+      <div className="pointer-events-none space-y-6 opacity-80">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <AdminCard>
             <div className="mb-6 flex items-center gap-3">
@@ -47,19 +51,19 @@ export function Settings() {
             <div className="space-y-4">
               <div>
                 <label className={adminLabelClass}>System Name</label>
-                <input type="text" className={adminFieldClass} defaultValue="DIU Transport" />
+                <input type="text" className={adminFieldClass} defaultValue="DIU Transport" disabled />
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <label className={adminLabelClass}>Default Language</label>
-                  <select className={adminFieldClass}>
+                  <select className={adminFieldClass} disabled>
                     <option>English</option>
                     <option>বাংলা</option>
                   </select>
                 </div>
                 <div>
                   <label className={adminLabelClass}>Timezone</label>
-                  <select className={adminFieldClass}>
+                  <select className={adminFieldClass} disabled>
                     <option>Asia/Dhaka (GMT+6)</option>
                   </select>
                 </div>
@@ -119,11 +123,13 @@ export function Settings() {
                     type="password"
                     className={adminFieldClass}
                     placeholder="New Password"
+                    disabled
                   />
                   <input
                     type="password"
                     className={adminFieldClass}
                     placeholder="Confirm Password"
+                    disabled
                   />
                 </div>
               </div>
@@ -157,21 +163,21 @@ export function Settings() {
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <label className={adminLabelClass}>Max Passengers Per Bus</label>
-                  <input type="number" className={adminFieldClass} defaultValue="50" />
+                  <input type="number" className={adminFieldClass} defaultValue="50" disabled />
                 </div>
                 <div>
                   <label className={adminLabelClass}>Default Frequency (mins)</label>
-                  <input type="number" className={adminFieldClass} defaultValue="20" />
+                  <input type="number" className={adminFieldClass} defaultValue="20" disabled />
                 </div>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <label className={adminLabelClass}>Operating Start Time</label>
-                  <input type="time" className={adminFieldClass} defaultValue="07:00" />
+                  <input type="time" className={adminFieldClass} defaultValue="07:00" disabled />
                 </div>
                 <div>
                   <label className={adminLabelClass}>Operating End Time</label>
-                  <input type="time" className={adminFieldClass} defaultValue="21:00" />
+                  <input type="time" className={adminFieldClass} defaultValue="21:00" disabled />
                 </div>
               </div>
             </div>
@@ -198,12 +204,13 @@ export function Settings() {
                   type="text"
                   className={adminFieldClass}
                   placeholder="smtp.example.com"
+                  disabled
                 />
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <label className={adminLabelClass}>Port</label>
-                  <input type="number" className={adminFieldClass} placeholder="587" />
+                  <input type="number" className={adminFieldClass} placeholder="587" disabled />
                 </div>
                 <div>
                   <label className={adminLabelClass}>From Email</label>
@@ -211,19 +218,22 @@ export function Settings() {
                     type="email"
                     className={adminFieldClass}
                     placeholder="transport@diu.edu.bd"
+                    disabled
                   />
                 </div>
               </div>
             </div>
           </AdminCard>
         </motion.div>
+      </div>
 
-        <div className="flex justify-end gap-3">
-          <Button type="button" variant="outline">
-            Reset to Defaults
-          </Button>
-          <Button type="button">Save All Settings</Button>
-        </div>
+      <div className="mt-6 flex justify-end gap-3">
+        <Button type="button" variant="outline" disabled title="Coming soon">
+          Reset to Defaults
+        </Button>
+        <Button type="button" disabled title="Coming soon">
+          Save All Settings (Coming soon)
+        </Button>
       </div>
     </div>
   );

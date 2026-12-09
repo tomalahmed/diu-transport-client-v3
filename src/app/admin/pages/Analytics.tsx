@@ -217,19 +217,21 @@ export function Analytics() {
             Generate Reports
           </h2>
           <p className="mb-6 text-sm text-transit-on-surface-variant">
-            Export detailed analytics reports for specific time periods
+            Report export is not available yet (coming soon)
           </p>
           <div className="flex flex-wrap gap-4">
-            <Button type="button" variant="outline">
+            <Button type="button" variant="outline" disabled title="Coming soon">
               Daily Report
             </Button>
-            <Button type="button" variant="outline">
+            <Button type="button" variant="outline" disabled title="Coming soon">
               Weekly Report
             </Button>
-            <Button type="button" variant="outline">
+            <Button type="button" variant="outline" disabled title="Coming soon">
               Monthly Report
             </Button>
-            <Button type="button">Custom Report</Button>
+            <Button type="button" disabled title="Coming soon">
+              Custom Report
+            </Button>
           </div>
         </AdminCard>
       </motion.div>

@@ -84,25 +84,25 @@ export function StudentLogin() {
         </AuthRailHeadline>
       )}
       railCard={(
-        <div className="flex flex-col gap-3 rounded-[8px] border border-white/15 bg-white/10 p-4">
+        <div className="flex flex-col gap-3 rounded-[8px] border border-white/20 bg-[#002a86] p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold tracking-[0.2px] text-white/90">Live Route Status</span>
+            <span className="text-xs font-semibold tracking-[0.2px] text-white">Live Route Status</span>
             <span className="inline-flex items-center rounded-full bg-[#A73A00] px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.25px] text-white">
               On Time
             </span>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-base font-semibold">DSC Campus → Mirpur 10</span>
-            <span className="text-xs text-white/75">Next departure in 6 min • Gate 2</span>
+            <span className="text-base font-semibold text-white">DSC Campus → Mirpur 10</span>
+            <span className="text-xs text-white">Next departure in 6 min • Gate 2</span>
           </div>
-          <div className="grid grid-cols-2 gap-3 border-t border-white/15 pt-2">
+          <div className="grid grid-cols-2 gap-3 border-t border-white/20 pt-2">
             <div className="flex flex-col">
-              <span className="text-lg font-semibold tabular-nums">14</span>
-              <span className="text-xs text-white/75">Active buses</span>
+              <span className="text-lg font-semibold tabular-nums text-white">14</span>
+              <span className="text-xs text-white">Active buses</span>
             </div>
             <div className="flex flex-col">
-              <span className="text-lg font-semibold tabular-nums">15 min</span>
-              <span className="text-xs text-white/75">Peak headway</span>
+              <span className="text-lg font-semibold tabular-nums text-white">15 min</span>
+              <span className="text-xs text-white">Peak headway</span>
             </div>
           </div>
         </div>

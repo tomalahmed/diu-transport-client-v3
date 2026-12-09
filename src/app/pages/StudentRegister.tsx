@@ -65,20 +65,20 @@ export function StudentRegister() {
         </AuthRailHeadline>
       )}
       railCard={(
-        <div className="flex flex-col gap-3 rounded-[8px] border border-white/15 bg-white/10 p-4">
-          <span className="text-xs font-semibold tracking-[0.2px] text-white/90">Verification Steps</span>
+        <div className="flex flex-col gap-3 rounded-[8px] border border-white/20 bg-[#002a86] p-4">
+          <span className="text-xs font-semibold tracking-[0.2px] text-white">Verification Steps</span>
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2.5">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#A73A00] font-mono text-[13px] text-white">1</span>
-              <span className="text-xs text-white/90">Enter your @diu.edu.bd email</span>
+              <span className="text-xs text-white">Enter your @diu.edu.bd email</span>
             </div>
             <div className="flex items-center gap-2.5">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 font-mono text-[13px] text-white">2</span>
-              <span className="text-xs text-white/80">Confirm 6-digit verification code</span>
+              <span className="text-xs text-white">Confirm 6-digit verification code</span>
             </div>
             <div className="flex items-center gap-2.5">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 font-mono text-[13px] text-white">3</span>
-              <span className="text-xs text-white/80">Book seats & track buses live</span>
+              <span className="text-xs text-white">Book seats & track buses live</span>
             </div>
           </div>
         </div>

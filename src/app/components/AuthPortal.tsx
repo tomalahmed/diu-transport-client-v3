@@ -64,7 +64,7 @@ export function AuthPortal({
 
             <div className="flex flex-col gap-4">
               {railCard}
-              <p className="text-xs text-white/70">
+              <p className="text-xs text-white">
                 Daffodil International University • Transport Portal
               </p>
             </div>
@@ -102,7 +102,7 @@ export function AuthRailHeadline({
   return (
     <>
       <h2 className={`${headlineClass} text-white`} style={headlineStyle}>{title}</h2>
-      <p className="text-pretty text-sm text-white/80">{children}</p>
+      <p className="text-pretty text-sm text-white">{children}</p>
     </>
   );
 }

@@ -12,7 +12,6 @@ import {
   Plus,
   RefreshCw,
   Search,
-  X,
 } from 'lucide-react';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { apiGet } from '../lib/api';
@@ -102,9 +101,6 @@ export function Routes() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<CorridorKey>('all');
   const [expressOnly, setExpressOnly] = useState(false);
-  const [stopModalOpen, setStopModalOpen] = useState(false);
-  const [submittingStop, setSubmittingStop] = useState(false);
-
   useEffect(() => {
     let mounted = true;
 
@@ -161,13 +157,6 @@ export function Routes() {
     { key: 'mirpur', label: 'Mirpur' },
     { key: 'mohakhali', label: 'Mohakhali' },
   ];
-
-  async function submitStopSuggestion() {
-    setSubmittingStop(true);
-    await new Promise((resolve) => window.setTimeout(resolve, 700));
-    setSubmittingStop(false);
-    setStopModalOpen(false);
-  }
 
   return (
     <div className="relative overflow-hidden bg-transit-bg">
@@ -475,11 +464,12 @@ export function Routes() {
             <div className="flex w-full shrink-0 flex-col items-center gap-2 sm:w-auto sm:flex-row">
               <button
                 type="button"
-                onClick={() => setStopModalOpen(true)}
-                className="flex w-full items-center justify-center gap-1 rounded-xl bg-transit-surface px-6 py-3 text-sm font-semibold text-transit-on-surface shadow-md transition hover:bg-transit-bg sm:w-auto"
+                disabled
+                title="Coming soon"
+                className="flex w-full cursor-not-allowed items-center justify-center gap-1 rounded-xl bg-transit-surface px-6 py-3 text-sm font-semibold text-transit-on-surface/60 shadow-md sm:w-auto"
               >
                 <Plus className="h-5 w-5" />
-                Request New Stop
+                Request New Stop (Coming soon)
               </button>
               <Link
                 to="/booking"
@@ -491,83 +481,6 @@ export function Routes() {
           </div>
         </div>
       </div>
-
-      {stopModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-transit-on-surface/40 p-4 backdrop-blur-md">
-          <div className="page-pop flex w-full max-w-lg flex-col gap-4 rounded-3xl bg-transit-surface p-9 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-transit-primary-container text-transit-on-primary">
-                  <MapPin className="h-5 w-5" />
-                </div>
-                <div>
-                  <h4 className="text-lg font-bold text-transit-on-surface">Request New Bus Stop</h4>
-                  <p className="text-xs text-transit-on-surface-variant">
-                    Submit a landmark suggestion to Transport Board
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="rounded-full p-1 text-transit-on-surface-variant hover:bg-transit-surface-high"
-                onClick={() => setStopModalOpen(false)}
-                aria-label="Close"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="flex flex-col gap-3">
-              <div>
-                <label className="font-label-caps mb-1 block uppercase text-transit-on-surface-variant">
-                  Target Corridor
-                </label>
-                <select className="w-full rounded-xl bg-transit-surface-low px-4 py-2.5 text-sm text-transit-on-surface focus:outline-none">
-                  {routes.map((route) => (
-                    <option key={route.id}>{route.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="font-label-caps mb-1 block uppercase text-transit-on-surface-variant">
-                  Proposed Stop Name / Landmark
-                </label>
-                <input
-                  className="w-full rounded-xl bg-transit-surface-low px-4 py-2.5 text-sm text-transit-on-surface focus:outline-none"
-                  placeholder="e.g. Asad Gate, Gabtoli Footover"
-                  type="text"
-                />
-              </div>
-              <div>
-                <label className="font-label-caps mb-1 block uppercase text-transit-on-surface-variant">
-                  Estimated Daily Commuters
-                </label>
-                <input
-                  className="w-full rounded-xl bg-transit-surface-low px-4 py-2.5 text-sm text-transit-on-surface focus:outline-none"
-                  placeholder="e.g. 15 students"
-                  type="number"
-                />
-              </div>
-            </div>
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                className="rounded-xl px-4 py-2 text-sm font-semibold text-transit-on-surface-variant hover:bg-transit-surface-low"
-                onClick={() => setStopModalOpen(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="rounded-xl bg-transit-primary px-6 py-2 text-sm font-semibold text-transit-on-primary shadow-md transition hover:bg-transit-primary-container disabled:opacity-70"
-                disabled={submittingStop}
-                onClick={submitStopSuggestion}
-              >
-                {submittingStop ? 'Submitted!' : 'Submit Suggestion'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
