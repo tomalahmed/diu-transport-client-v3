@@ -68,6 +68,11 @@ export interface DashboardStats {
     totalTrips: string;
     averageWaitTime: string;
   };
+  demo?: {
+    recentActivities?: boolean;
+    quickStats?: boolean;
+    changes?: boolean;
+  };
 }
 
 export interface BusStatusChangeEvent {

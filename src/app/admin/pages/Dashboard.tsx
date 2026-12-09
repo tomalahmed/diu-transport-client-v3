@@ -262,6 +262,7 @@ export function Dashboard() {
                 <Clock className="h-5 w-5" />
               </span>
               Recent Activities
+              <span className={`${adminBadgeBaseClass} ${adminStatusChipClass.warning}`}>Demo</span>
             </h2>
             <div className="space-y-4">
               {stats.recentActivities.map((activity, index) => {
@@ -304,9 +305,12 @@ export function Dashboard() {
             key={item.key}
             className={`border-t-2 ${item.accentClass}`}
           >
-            <span className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-transit-surface-low ${item.iconClass}`}>
-              <item.icon className="h-5 w-5" />
-            </span>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-transit-surface-low ${item.iconClass}`}>
+                <item.icon className="h-5 w-5" />
+              </span>
+              <span className={`${adminBadgeBaseClass} ${adminStatusChipClass.warning}`}>Demo</span>
+            </div>
             <div className={`mb-1 text-2xl font-semibold tracking-tight ${adminMonoClass}`}>
               {stats.quickStats[item.key]}
             </div>

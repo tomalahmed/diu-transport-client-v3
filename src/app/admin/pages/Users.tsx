@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Edit2, GraduationCap, IdCard, Plus, Search, Shield, Trash2, User, Users as UsersIcon } from 'lucide-react';
+import { Edit2, GraduationCap, Plus, Search, Shield, Trash2, User, Users as UsersIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { LoadingScreen } from '../../components/LoadingScreen';
 import { Button } from '../../components/ui/button';
@@ -29,13 +29,15 @@ import {
   adminTableWrapClass,
 } from '../ui';
 
+type ManageableRole = 'student' | 'teacher' | 'admin';
+
 interface UserData {
   id: string;
   name: string;
   email: string;
   studentId: string;
   phone: string;
-  role: 'student' | 'teacher' | 'driver' | 'admin';
+  role: ManageableRole | string;
   status: 'active' | 'inactive';
   registeredDate: string;
 }
@@ -46,7 +48,7 @@ const emptyForm = {
   password: '',
   studentId: '',
   phone: '',
-  role: 'student' as UserData['role'],
+  role: 'student' as ManageableRole,
   status: 'active' as UserData['status'],
 };
 
@@ -54,8 +56,6 @@ function roleBadgeClass(role: string) {
   switch (role) {
     case 'admin':
       return 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300';
-    case 'driver':
-      return adminStatusChipClass.info;
     case 'teacher':
       return adminStatusChipClass.warning;
     case 'student':
@@ -65,6 +65,10 @@ function roleBadgeClass(role: string) {
   }
 }
 
+function isManageableRole(role: string): role is ManageableRole {
+  return role === 'student' || role === 'teacher' || role === 'admin';
+}
+
 function statusBadgeClass(status: string) {
   return status === 'active' ? adminStatusChipClass.success : adminStatusChipClass.danger;
 }
@@ -72,7 +76,7 @@ function statusBadgeClass(status: string) {
 export function Users() {
   const [users, setUsers] = useState<UserData[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterRole, setFilterRole] = useState<'all' | 'student' | 'teacher' | 'driver' | 'admin'>('all');
+  const [filterRole, setFilterRole] = useState<'all' | ManageableRole>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
@@ -84,7 +88,7 @@ export function Users() {
     try {
       setLoading(true);
       const data = await apiGet<UserData[]>('/users', true);
-      setUsers(data);
+      setUsers(data.filter((user) => isManageableRole(user.role)));
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load users');
@@ -113,6 +117,7 @@ export function Users() {
   };
 
   const openEdit = (user: UserData) => {
+    if (!isManageableRole(user.role)) return;
     setEditingUser(user);
     setForm({
       name: user.name,
@@ -208,13 +213,6 @@ export function Users() {
       valueClass: 'text-amber-600 dark:text-amber-300',
     },
     {
-      label: 'Drivers',
-      value: users.filter((u) => u.role === 'driver').length,
-      icon: IdCard,
-      tint: 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300',
-      valueClass: 'text-cyan-600 dark:text-cyan-300',
-    },
-    {
       label: 'Admins',
       value: users.filter((u) => u.role === 'admin').length,
       icon: Shield,
@@ -228,7 +226,7 @@ export function Users() {
       <AdminPageHeader
         eyebrow="DIRECTORY"
         title="User Management"
-        description="Manage students, teachers, drivers, and administrators"
+        description="Manage students, teachers, and administrators"
         actions={
           <Button onClick={openAdd}>
             <Plus className="mr-2 h-4 w-4" />
@@ -242,7 +240,7 @@ export function Users() {
 
       {!loading && !error && (
         <>
-          <div className="mb-8 grid gap-6 md:grid-cols-5">
+          <div className="mb-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {statTiles.map((tile, index) => (
               <motion.div
                 key={tile.label}
@@ -281,7 +279,6 @@ export function Users() {
                 <option value="all">All Roles</option>
                 <option value="student">Students</option>
                 <option value="teacher">Teachers</option>
-                <option value="driver">Drivers</option>
                 <option value="admin">Admins</option>
               </select>
             </div>
@@ -428,11 +425,10 @@ export function Users() {
                   <select
                     className={adminFieldClass}
                     value={form.role}
-                    onChange={(e) => setForm({ ...form, role: e.target.value as UserData['role'] })}
+                    onChange={(e) => setForm({ ...form, role: e.target.value as ManageableRole })}
                   >
                     <option value="student">Student</option>
                     <option value="teacher">Teacher</option>
-                    <option value="driver">Driver</option>
                     <option value="admin">Admin</option>
                   </select>
                 </div>

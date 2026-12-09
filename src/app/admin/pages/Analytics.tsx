@@ -79,7 +79,7 @@ export function Analytics() {
       <AdminPageHeader
         eyebrow="OPS / REPORTS"
         title="Analytics & Reports"
-        description="View performance metrics and generate reports"
+        description="Demo metrics for thesis demos — not live aggregates"
       />
 
       <div className="mb-8 grid gap-6 md:grid-cols-4">
@@ -91,8 +91,13 @@ export function Analytics() {
             transition={{ delay: index * 0.1 }}
           >
             <AdminCard rim className="h-full">
-              <div className={`mb-3 w-fit rounded-xl p-2.5 ${item.iconWrapClass}`}>
-                <item.icon className={`h-6 w-6 ${item.iconClass}`} />
+              <div className="mb-3 flex items-start justify-between gap-2">
+                <div className={`w-fit rounded-xl p-2.5 ${item.iconWrapClass}`}>
+                  <item.icon className={`h-6 w-6 ${item.iconClass}`} />
+                </div>
+                <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-amber-700 uppercase dark:text-amber-300">
+                  Demo
+                </span>
               </div>
               <div className={`mb-1 text-3xl font-semibold tracking-tight ${adminMonoClass}`}>
                 {item.value}
