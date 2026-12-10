@@ -51,7 +51,7 @@ export interface DashboardStats {
     busesOnline: string;
   };
   recentActivities: Array<{
-    id: number;
+    id: string | number;
     type: 'info' | 'warning' | 'success';
     message: string;
     time: string;
@@ -68,10 +68,31 @@ export interface DashboardStats {
     totalTrips: string;
     averageWaitTime: string;
   };
-  demo?: {
-    recentActivities?: boolean;
-    quickStats?: boolean;
-    changes?: boolean;
+  analytics?: {
+    keyMetrics: {
+      onTimePerformance: string;
+      monthlyPassengers: string;
+      dailyTrips: string;
+      averageWaitTime: string;
+    };
+    weeklyPassengerTrends: Array<{
+      day: string;
+      count: number;
+      height: number;
+    }>;
+    routePerformance: Array<{
+      route: string;
+      percentage: number;
+      trips: number;
+    }>;
+    secondaryStats: {
+      tripsToday: string;
+      tripsTodayNote: string;
+      activeBuses: string;
+      activeBusesNote: string;
+      passengersToday: string;
+      passengersTodayNote: string;
+    };
   };
 }
 

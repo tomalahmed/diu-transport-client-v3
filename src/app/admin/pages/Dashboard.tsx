@@ -262,33 +262,36 @@ export function Dashboard() {
                 <Clock className="h-5 w-5" />
               </span>
               Recent Activities
-              <span className={`${adminBadgeBaseClass} ${adminStatusChipClass.warning}`}>Demo</span>
             </h2>
             <div className="space-y-4">
-              {stats.recentActivities.map((activity, index) => {
-                const typeClasses = activityTypeClasses(activity.type);
-                return (
-                  <motion.div
-                    key={activity.id}
-                    className="flex items-start gap-3 border-b border-transit-outline-variant/30 pb-4 last:border-0 last:pb-0"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: index * 0.05 }}
-                  >
-                    <div
-                      className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${typeClasses.wrap}`}
+              {stats.recentActivities.length === 0 ? (
+                <p className="text-sm text-transit-on-surface-variant">No recent activity yet</p>
+              ) : (
+                stats.recentActivities.map((activity, index) => {
+                  const typeClasses = activityTypeClasses(activity.type);
+                  return (
+                    <motion.div
+                      key={activity.id}
+                      className="flex items-start gap-3 border-b border-transit-outline-variant/30 pb-4 last:border-0 last:pb-0"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: index * 0.05 }}
                     >
-                      <AlertCircle className={`h-4 w-4 ${typeClasses.icon}`} />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm text-transit-on-surface">{activity.message}</p>
-                      <p className={`mt-1 text-xs text-transit-on-surface-variant ${adminMonoClass}`}>
-                        {activity.time}
-                      </p>
-                    </div>
-                  </motion.div>
-                );
-              })}
+                      <div
+                        className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${typeClasses.wrap}`}
+                      >
+                        <AlertCircle className={`h-4 w-4 ${typeClasses.icon}`} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm text-transit-on-surface">{activity.message}</p>
+                        <p className={`mt-1 text-xs text-transit-on-surface-variant ${adminMonoClass}`}>
+                          {activity.time}
+                        </p>
+                      </div>
+                    </motion.div>
+                  );
+                })
+              )}
             </div>
           </AdminCard>
         </motion.div>
@@ -309,7 +312,6 @@ export function Dashboard() {
               <span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-transit-surface-low ${item.iconClass}`}>
                 <item.icon className="h-5 w-5" />
               </span>
-              <span className={`${adminBadgeBaseClass} ${adminStatusChipClass.warning}`}>Demo</span>
             </div>
             <div className={`mb-1 text-2xl font-semibold tracking-tight ${adminMonoClass}`}>
               {stats.quickStats[item.key]}
