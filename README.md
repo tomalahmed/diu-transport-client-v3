@@ -25,6 +25,7 @@ Deploy pairing notes: see sibling docs `docs/DEPLOY_VERCEL_RENDER.md` in the pro
 
 <img width="1921" height="1372" alt="screencapture-diu-smart-transport-vercel-app-admin-2026-12-12-18_07_33 (1)" src="https://github.com/user-attachments/assets/2f8f412f-f501-4b41-ae35-595917a6c2bc" />
 
+<img width="1921" height="2390" alt="screencapture-diu-smart-transport-vercel-app-booking-2026-12-12-18_15_27 (1)" src="https://github.com/user-attachments/assets/1fb9562b-69ab-4752-a0e7-620975c05619" />
 
 
 ## Features
