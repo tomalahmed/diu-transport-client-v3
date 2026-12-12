@@ -19,58 +19,13 @@ Deploy pairing notes: see sibling docs `docs/DEPLOY_VERCEL_RENDER.md` in the pro
 
 ## Screenshots
 
-Drop images into `docs/screenshots/` using these **exact filenames**. Markdown below will light up once the files exist.
+<img width="1921" height="5201" alt="screencapture-diu-smart-transport-vercel-app-2026-12-12-18_04_32" src="https://github.com/user-attachments/assets/2da03b77-020f-4527-a5e2-7c30dae86728" />
 
-| Filename | Screen |
-|---|---|
-| `ss-home.png` | Home / hero |
-| `ss-routes.png` | Routes |
-| `ss-schedule.png` | Schedule |
-| `ss-live-tracking.png` | Live Tracking (signed-in map) |
-| `ss-login.png` | Student / teacher login |
-| `ss-booking.png` | Book a Seat |
-| `ss-my-bookings.png` | My Bookings |
-| `ss-notifications.png` | Navbar notifications bell |
-| `ss-admin-dashboard.png` | Admin dashboard |
-| `ss-admin-trips.png` | Admin trips (Depart / Complete) |
-| `ss-admin-boarding.png` | Admin boarding |
-| `ss-admin-fines.png` | Admin fines |
+<img width="1921" height="927" alt="screencapture-diu-smart-transport-vercel-app-login-2026-12-12-18_06_49" src="https://github.com/user-attachments/assets/39330f3b-9501-485f-9fc1-631f15530dc6" />
 
-```text
-docs/screenshots/
-  ss-home.png
-  ss-routes.png
-  ss-schedule.png
-  ss-live-tracking.png
-  ss-login.png
-  ss-booking.png
-  ss-my-bookings.png
-  ss-notifications.png
-  ss-admin-dashboard.png
-  ss-admin-trips.png
-  ss-admin-boarding.png
-  ss-admin-fines.png
-```
+<img width="1921" height="1372" alt="screencapture-diu-smart-transport-vercel-app-admin-2026-12-12-18_07_33 (1)" src="https://github.com/user-attachments/assets/2f8f412f-f501-4b41-ae35-595917a6c2bc" />
 
-### Preview
 
-![Home — ss-home.png](docs/screenshots/ss-home.png)
-
-![Live Tracking — ss-live-tracking.png](docs/screenshots/ss-live-tracking.png)
-
-![Book a Seat — ss-booking.png](docs/screenshots/ss-booking.png)
-
-![My Bookings — ss-my-bookings.png](docs/screenshots/ss-my-bookings.png)
-
-![Notifications — ss-notifications.png](docs/screenshots/ss-notifications.png)
-
-![Admin Trips — ss-admin-trips.png](docs/screenshots/ss-admin-trips.png)
-
-![Admin Boarding — ss-admin-boarding.png](docs/screenshots/ss-admin-boarding.png)
-
-![Admin Fines — ss-admin-fines.png](docs/screenshots/ss-admin-fines.png)
-
----
 
 ## Features
 
